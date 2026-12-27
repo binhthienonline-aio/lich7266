@@ -1041,7 +1041,7 @@ Nội dung bổ sung: ${text || 'Không có'}`
     function exportDataBackup() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = .createObject(blob);
+      a.href = URL.createObjectURL(blob);
       a.download = `dmx7266_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
     }
