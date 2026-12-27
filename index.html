@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+    @import ('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
       background: #f1f5f9;
@@ -298,7 +298,7 @@
      **********************************************************************/
     let appData = loadData();
     let doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY_DONE) || '{}');
-    let cloudCfg = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || '{"gasUrl":"","geminiKey":"","adminPass":"726699"}');
+    let cloudCfg = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || '{"gas":"","geminiKey":"","adminPass":"726699"}');
     let isAdmin = false;
     let onlyMine = false;
     let activeMainTab = 'day';
@@ -866,7 +866,7 @@
                 <option value="replace">Thay thế toàn bộ lịch ngày</option>
               </select>
             </div>
-            ${!cloudCfg.geminiKey && !cloudCfg.gasUrl ? `<p class="text-rose-600 font-bold">Chưa nhập Gemini API Key hoặc Link Apps Script! Bấm "Cấu hình" trước để bật AI.</p>` : ''}
+            ${!cloudCfg.geminiKey && !cloudCfg.gas ? `<p class="text-rose-600 font-bold">Chưa nhập Gemini API Key hoặc Link Apps Script! Bấm "Cấu hình" trước để bật AI.</p>` : ''}
           </div>`,
         confirmButtonText: 'Phân tích bằng AI',
         confirmButtonColor: '#0f172a',
@@ -882,7 +882,7 @@
       if ((!result.files || result.files.length === 0) && !result.text) {
         return Swal.fire({ icon: 'warning', title: 'Chưa có dữ liệu', text: 'Hãy chọn ảnh hoặc dán nội dung text.' });
       }
-      if (!cloudCfg.geminiKey && !cloudCfg.gasUrl) {
+      if (!cloudCfg.geminiKey && !cloudCfg.gas) {
         return openConfigModal();
       }
       await runAIExtraction(result.files, result.text, result.mode);
@@ -918,8 +918,8 @@ Nội dung bổ sung: ${text || 'Không có'}`
               if (jsonStr) break;
             }
           }
-        } else if (cloudCfg.gasUrl) {
-          const resp = await fetch(cloudCfg.gasUrl, {
+        } else if (cloudCfg.gas) {
+          const resp = await fetch(cloudCfg.gas, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'aiAnalyze', parts })
@@ -961,7 +961,7 @@ Nội dung bổ sung: ${text || 'Không có'}`
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.readAsData(file);
       });
     }
 
@@ -973,7 +973,7 @@ Nội dung bổ sung: ${text || 'Không có'}`
         title: 'Cấu hình Hệ thống & Cloud',
         html: `
           <div class="text-left space-y-2.5 text-xs">
-            <div><label class="font-bold">Link Google Apps Script (/exec)</label><input id="cGas" value="${escapeHtml(cloudCfg.gasUrl || '')}" placeholder="https://script.google.com/..." class="w-full border rounded-lg p-2 mt-0.5" /></div>
+            <div><label class="font-bold">Link Google Apps Script (/exec)</label><input id="cGas" value="${escapeHtml(cloudCfg.gas || '')}" placeholder="https://script.google.com/..." class="w-full border rounded-lg p-2 mt-0.5" /></div>
             <div><label class="font-bold">Gemini API Key (để AI đọc ảnh trực tiếp)</label><input id="cKey" type="password" value="${escapeHtml(cloudCfg.geminiKey || '')}" placeholder="AIzaSy..." class="w-full border rounded-lg p-2 mt-0.5" /></div>
             <div><label class="font-bold">Mật khẩu Admin</label><input id="cPass" value="${escapeHtml(getAdminPass())}" class="w-full border rounded-lg p-2 mt-0.5" /></div>
           </div>`,
@@ -982,7 +982,7 @@ Nội dung bổ sung: ${text || 'Không có'}`
         showCancelButton: true,
         cancelButtonText: 'Đóng',
         preConfirm: () => ({
-          gasUrl: document.getElementById('cGas').value.trim(),
+          gas: document.getElementById('cGas').value.trim(),
           geminiKey: document.getElementById('cKey').value.trim(),
           adminPass: document.getElementById('cPass').value.trim() || '726699'
         })
@@ -994,8 +994,8 @@ Nội dung bổ sung: ${text || 'Không có'}`
     }
 
     function syncToCloudIfConfigured() {
-      if (!cloudCfg.gasUrl) return;
-      fetch(cloudCfg.gasUrl, {
+      if (!cloudCfg.gas) return;
+      fetch(cloudCfg.gas, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'saveSchedule', data: appData })
@@ -1041,7 +1041,7 @@ Nội dung bổ sung: ${text || 'Không có'}`
     function exportDataBackup() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = .createObject(blob);
       a.download = `dmx7266_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
     }
