@@ -1093,7 +1093,7 @@
     function applyNoCodeSettings() {
       const s = appData.settings || DEFAULT_SETTINGS;
       const h1 = document.getElementById('appTitleHeading');
-      const cleanedTitle = (s.appTitle && !/tối thượng/i.test(s.appTitle) && s.appTitle !== 'LỊCH HÀNH ĐỘNG ĐMX 7266') ? s.appTitle : '7266 CHECK LIST';
+      const cleanedTitle = (s.appTitle && !/Hành Động/i.test(s.appTitle) && s.appTitle !== 'LỊCH HÀNH ĐỘNG ĐMX 7266') ? s.appTitle : '7266 CHECK LIST';
       if (h1) h1.textContent = cleanedTitle;
       document.title = cleanedTitle;
       const hdr = document.getElementById('appHeader');
