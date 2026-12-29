@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="9.8" />
+  <meta name="dmx-app-version" content="10.3" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -175,9 +175,6 @@
         <button onclick="openQrModal()" title="Mã QR dán quầy / kho" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 flex items-center justify-center active:scale-95 transition">
           <i class="fa-solid fa-qrcode text-sm"></i>
         </button>
-        <button onclick="openSearchModal()" title="Tìm nhanh lịch / Chiến Binh" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 flex items-center justify-center active:scale-95 transition">
-          <i class="fa-solid fa-magnifying-glass text-sm"></i>
-        </button>
         <button id="btnAdminHeader" onclick="handleAdminButton()" class="px-2.5 h-9 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center gap-1 active:scale-95 transition shadow">
           <i class="fa-solid fa-lock" id="adminLockIcon"></i>
           <span id="adminBtnLabel">Quản trị</span>
@@ -196,12 +193,7 @@
           <span id="staffPickerLabel" class="truncate text-amber-200">— Xem tất cả Chiến Binh —</span>
           <i class="fa-solid fa-table-cells-large text-amber-400 text-[11px] shrink-0"></i>
         </button>
-        <button id="btnNowSoon" onclick="toggleNowSoonFilter()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition">
-          Sắp tới
-        </button>
-        <button id="btnOnlyMine" onclick="toggleOnlyMine()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition">
-          Chỉ ca tôi
-        </button>
+
       </div>
     </div>
   </header>
@@ -215,9 +207,27 @@
       <span id="pinnedBannerText" class="flex-1 leading-snug"></span>
     </div>
 
+    <!-- KHU VỰC NỔI BẬT: TÌM THEO THÔNG TIN & CHỈ CA TÔI -->
+    <div id="personalQuickFocusBar" class="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-2.5 shadow-lg border-2 border-amber-300 dark:border-amber-400">
+      <div class="text-[10.5px] font-extrabold text-amber-200 mb-1.5 flex items-center gap-1.5 px-0.5">
+        <i class="fa-solid fa-bolt text-amber-300 animate-pulse"></i>
+        <span>THEO DÕI CÁ NHÂN NHANH — Bật để xem gọn đúng ca của bạn:</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnOnlyMine" onclick="toggleOnlyMine()" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-900 border-2 border-amber-300 shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-user-check text-emerald-600 text-sm"></i>
+          <span id="btnOnlyMineLabel">Chỉ ca tôi: TẮT</span>
+        </button>
+        <button type="button" id="btnProminentSearch" onclick="openSearchModal()" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-300 border-2 border-amber-300/90 shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-800">
+          <i class="fa-solid fa-magnifying-glass text-emerald-300 text-sm"></i>
+          <span>Tìm theo thông tin</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Ô CHAT TRỢ LÝ AI (LUÔN HIỂN THỊ CHO CẢ Chiến Binh & ADMIN) -->
     <section id="adminAiChatSection" class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg overflow-hidden">
-      <div class="bg-gradient-to-r from-indigo-700 via-slate-900 to-indigo-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div onclick="toggleAdminAiChat()" class="cursor-pointer bg-gradient-to-r from-indigo-700 via-slate-900 to-indigo-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-robot text-sm"></i>
@@ -228,16 +238,17 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="clearAiChatHistory()" title="Xóa lịch sử chat" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
+          <button type="button" onclick="event.stopPropagation();clearAiChatHistory()" title="Xóa lịch sử chat" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
             <i class="fa-solid fa-broom"></i>
           </button>
-          <button onclick="toggleAdminAiChat()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
+          <button type="button" onclick="event.stopPropagation();toggleAdminAiChat()" title="Phóng lớn / Thu nhỏ" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 text-[10px] font-extrabold flex items-center gap-1">
+            <span id="aiChatToggleText">Mở rộng</span>
             <i class="fa-solid fa-chevron-down" id="aiChatToggleIcon"></i>
           </button>
         </div>
       </div>
 
-      <div id="adminAiChatBody" class="p-3 space-y-2.5">
+      <div id="adminAiChatBody" class="p-3 space-y-2.5 hidden">
         <!-- NÚT HỎI NHANH (DÙNG CHUNG TOÀN NHÂN VIÊN, TỐI ƯU THEO NGƯỜI GỬI) -->
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">👤 Ca tôi hôm nay</button>
@@ -383,6 +394,7 @@
         <button onclick="openAdminFeedbackInboxModal()" class="font-bold text-pink-700 dark:text-pink-400"><i class="fa-solid fa-inbox mr-1"></i>Hộp góp ý <span id="feedbackBadgeCount" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">0</span></button>
         <button onclick="openTemplatesModal()" class="font-bold text-purple-700 dark:text-purple-400"><i class="fa-solid fa-layer-group mr-1"></i>Lịch mẫu</button>
         <button onclick="rolloverToNewWeek()" class="font-extrabold text-teal-700 dark:text-teal-300"><i class="fa-solid fa-calendar-week mr-1"></i>Sang tuần mới</button>
+        <button onclick="openDeleteLeaderboardDaysModal()" class="font-extrabold text-rose-600 dark:text-rose-400"><i class="fa-solid fa-trash-can mr-1"></i>Xóa ngày Bảng vàng</button>
         <button onclick="copyDayLineReport(true)" class="font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-bell mr-1"></i>Nhắc LINE</button>
         <button onclick="export30DayReportSheet()" class="font-extrabold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-table-list mr-1"></i>Xuất Sheet 30 ngày</button>
         <button onclick="exportToExcel()" class="font-bold text-teal-700 dark:text-teal-400"><i class="fa-solid fa-file-excel mr-1"></i>Xuất Excel</button>
@@ -744,6 +756,19 @@
       return found ? found.id : 'T2';
     }
 
+
+    // [v10.3] Lọc bỏ lịch tuần cũ (ví dụ Chủ nhật tuần trước thì tuần này hiển thị 0 ca)
+    function isTaskInCurrentWeek(t, refDate = new Date()) {
+      if (!t || !t.dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(t.dateStr)) return true;
+      const mon = getMondayOfCurrentWeek(refDate);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      return t.dateStr >= formatDateISO(mon) && t.dateStr <= formatDateISO(sun);
+    }
+
+    function getTasksForCurrentWeekDay(dayId, refDate = new Date()) {
+      return (appData.tasks || []).filter(t => t.day === dayId && isTaskInCurrentWeek(t, refDate));
+    }
+
     const DEFAULT_CATEGORIES = [
       { name: 'GIAO HÀNG', icon: 'fa-car-side', color: '#0ea5e9', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: false, enableScript: true, enableSwap: true, enableDrive: false, minPhotos: 0, minPhotosMorning: 0, minPhotosAfternoon: 0, lateGraceMinutes: 120, script: 'Kiểm tra phiếu giao, gọi trước xác nhận giờ hẹn và lắp đặt gọn gàng!' },
       { name: 'ADMIN ONLINE', icon: 'fa-headset', color: '#e11d48', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 3, minPhotosMorning: 3, minPhotosAfternoon: 3, lateGraceMinutes: 120, script: 'Đăng bài đúng khung giờ, trực inbox Fanpage & Zalo OA phản hồi khách nhanh trong vòng 5 phút!' },
@@ -989,7 +1014,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.8';
+    const APP_VERSION = '10.3';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -1893,11 +1918,19 @@
     }
 
     function toggleOnlyMine() {
-      if (!document.getElementById('staffFilter').value) return Swal.fire({ icon: 'info', title: 'Chọn tên Chiến Binh trước nhé!' });
+      if (!document.getElementById('staffFilter').value) {
+        Swal.fire({ icon: 'info', title: 'Chọn tên Chiến Binh trước nhé!' }).then(() => openStaffPickerModal());
+        return;
+      }
       onlyMine = !onlyMine;
-      document.getElementById('btnOnlyMine').className = onlyMine
-        ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white border border-emerald-400 shrink-0 transition'
-        : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition';
+      const btn = document.getElementById('btnOnlyMine');
+      const lbl = document.getElementById('btnOnlyMineLabel');
+      if (btn) {
+        btn.className = onlyMine
+          ? 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-300 text-slate-900 border-2 border-white shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition ring-2 ring-amber-200'
+          : 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-900 border-2 border-amber-300 shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition';
+      }
+      if (lbl) lbl.textContent = onlyMine ? 'Chỉ ca tôi: ĐANG BẬT ✓' : 'Chỉ ca tôi: TẮT';
       renderAll();
     }
 
@@ -1924,7 +1957,7 @@
       const name = document.getElementById('staffFilter').value, card = document.getElementById('mySummaryCard');
       if (!name) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
-      const myToday = (appData.tasks || []).filter(t => t.day === selectedDay && isMyTask(t.staff, name));
+      const myToday = getTasksForCurrentWeekDay(selectedDay).filter(t => isMyTask(t.staff, name));
       const dayLabel = `${WEEKDAYS.find(w => w.id === selectedDay)?.full || selectedDay} (${formatDateShort(getDateObjForWeekday(selectedDay))})`;
       document.getElementById('mySummaryTitle').textContent = `Chiến Binh ${name} (${dayLabel})`;
       if (!myToday.length) {
@@ -2022,7 +2055,7 @@
     function renderWeekdayPills() {
       document.getElementById('weekdayPills').innerHTML = WEEKDAYS.map(w => {
         const isToday = w.id === todayObj.id, isSelected = w.id === selectedDay;
-        const count = (appData.tasks || []).filter(t => t.day === w.id).length;
+        const count = getTasksForCurrentWeekDay(w.id).length;
         const dateShort = formatDateShort(getDateObjForWeekday(w.id));
         return `<button onclick="selectedDay='${w.id}';renderWeekdayPills();renderDayTimeline();renderMySummary()" class="shrink-0 min-w-[64px] px-2.5 py-2 rounded-2xl text-center transition border ${
           isSelected ? 'bg-slate-900 dark:bg-amber-400 text-amber-300 dark:text-slate-900 border-slate-900 dark:border-amber-400 shadow-md'
@@ -2142,7 +2175,7 @@
       const selectedStaff = document.getElementById('staffFilter').value;
       const dObj = getDateObjForWeekday(selectedDay);
       const dayLabel = `${WEEKDAYS.find(w => w.id === selectedDay)?.full || selectedDay} (${formatDateShort(dObj)})`;
-      let allOfDay = (appData.tasks || []).filter(t => t.day === selectedDay);
+      let allOfDay = getTasksForCurrentWeekDay(selectedDay);
       const totalAll = allOfDay.length;
       const doneAll = allOfDay.filter(t => isTaskDone(t.id)).length;
       const undoneAll = totalAll - doneAll;
@@ -2485,7 +2518,7 @@
     function renderWeekOverview() {
       const selectedStaff = document.getElementById('staffFilter').value;
       document.getElementById('weekSummaryList').innerHTML = WEEKDAYS.map(w => {
-        const tasks = (appData.tasks || []).filter(t => t.day === w.id);
+        const tasks = getTasksForCurrentWeekDay(w.id);
         const doneCnt = tasks.filter(t => isTaskDone(t.id)).length;
         const myCount = selectedStaff ? tasks.filter(t => isMyTask(t.staff, selectedStaff)).length : 0;
         const isToday = w.id === todayObj.id;
@@ -3165,6 +3198,68 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
       try {
         const jsonStr = await callGeminiProxyOrDirect({ parts, temperature: 0.1 });
         const parsed = JSON.parse(jsonStr.replace(/```json|```/g, '').trim());
+        const rawTasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+
+        // [v10.3] Kiểm tra xem dữ liệu nạp có ca nào chỉ có Thứ mà KHÔNG có ngày cụ thể không
+        const missingDateWeekdays = [...new Set(
+          rawTasks
+            .filter(t => !t.dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim()))
+            .map(t => String(t.day || '').toUpperCase().replace('THỨ ', 'T').replace('CHỦ NHẬT', 'CN').trim())
+            .filter(d => WEEKDAYS.some(w => w.id === d))
+        )];
+
+        if (missingDateWeekdays.length > 0) {
+          Swal.close();
+          const dateInputsHtml = missingDateWeekdays.map(wd => {
+            const wObj = WEEKDAYS.find(w => w.id === wd);
+            const suggested = formatDateISO(getDateObjForWeekday(wd));
+            return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-amber-50 border border-amber-300">
+              <div class="text-xs font-extrabold text-slate-800">${wObj ? wObj.full : wd} (${wd})</div>
+              <input id="cfmDate_${wd}" type="date" value="${suggested}" class="border rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+            </div>`;
+          }).join('');
+
+          const { value: confirmedDates } = await Swal.fire({
+            title: '⚠️ Xác nhận lại Ngày cho lịch nạp',
+            width: 480,
+            html: `<div class="text-left space-y-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold leading-snug">
+                Phát hiện <b>${missingDateWeekdays.length} thứ</b> chưa có ngày dương lịch rõ ràng. Vui lòng chọn đúng ngày để hệ thống hiển thị chuẩn, tránh lệch thứ!
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1">${dateInputsHtml}</div>
+            </div>`,
+            confirmButtonText: 'Xác nhận & Nạp vào lịch',
+            confirmButtonColor: '#059669',
+            showCancelButton: true,
+            cancelButtonText: 'Hủy',
+            preConfirm: () => {
+              const map = {};
+              for (const wd of missingDateWeekdays) {
+                const val = document.getElementById(`cfmDate_${wd}`)?.value;
+                if (!val) { Swal.showValidationMessage(`Vui lòng chọn ngày cho ${wd}!`); return false; }
+                const [yy, mm, dd] = val.split('-').map(Number);
+                const actualWd = getWeekdayIdFromDate(dd, mm, yy);
+                if (actualWd !== wd) {
+                  const actLabel = WEEKDAYS.find(w => w.id === actualWd)?.full || actualWd;
+                  const expLabel = WEEKDAYS.find(w => w.id === wd)?.full || wd;
+                  Swal.showValidationMessage(`Ngày ${dd}/${mm}/${yy} là ${actLabel}, không phải ${expLabel}! Vui lòng chọn lại đúng thứ.`);
+                  return false;
+                }
+                map[wd] = val;
+              }
+              return map;
+            }
+          });
+          if (!confirmedDates) return;
+          rawTasks.forEach(t => {
+            if (!t.dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim())) {
+              const wd = String(t.day || '').toUpperCase().replace('THỨ ', 'T').replace('CHỦ NHẬT', 'CN').trim();
+              if (confirmedDates[wd]) t.dateStr = confirmedDates[wd];
+            }
+          });
+          parsed.tasks = rawTasks;
+        }
+
         const { addedTasks, addedMonth } = applyAiPayloadToSchedule(parsed, res.mode);
         Swal.fire({ icon: 'success', title: `Đã nạp ${addedTasks} ca ngày${addedMonth ? ` & ${addedMonth} lượt Roadshow` : ''}!` });
       } catch (e) {
@@ -3184,7 +3279,9 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
       const isHidden = body.classList.contains('hidden');
       const show = forceShow !== undefined ? forceShow : isHidden;
       body.classList.toggle('hidden', !show);
-      if (icon) icon.className = show ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+      if (icon) icon.className = show ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+      const txtEl = document.getElementById('aiChatToggleText');
+      if (txtEl) txtEl.textContent = show ? 'Thu nhỏ' : 'Mở rộng';
       if (show) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
@@ -3276,8 +3373,7 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
     function buildFullWeekScheduleSummaryForAi() {
       return WEEKDAYS.map(w => {
         const dShort = formatDateShort(getDateObjForWeekday(w.id));
-        const dayTasks = (appData.tasks || [])
-          .filter(t => t.day === w.id)
+        const dayTasks = getTasksForCurrentWeekDay(w.id)
           .sort((a, b) => {
             const ta = timeToMinutes(a.start);
             const tb = timeToMinutes(b.start);
@@ -4028,6 +4124,87 @@ Quy tắc trả lời:
         confirmButtonText: 'Đã rõ & Sẵn sàng!',
         confirmButtonColor: '#0f172a'
       });
+    }
+
+    async function openDeleteLeaderboardDaysModal() {
+      if (userRole !== 'admin') return Swal.fire({ icon: 'info', title: 'Chỉ Admin chính mới được xóa dữ liệu Bảng vàng!' });
+      const dateKeys = Object.keys(historyLog || {}).sort().reverse();
+      const todayStr = getTodayDateStr();
+      const hasTodayDone = Object.values(doneMap || {}).some(v => v && v.done);
+      if (!dateKeys.length && !hasTodayDone) {
+        return Swal.fire({ icon: 'info', title: 'Chưa có dữ liệu ngày nào để xóa!', timer: 1600, showConfirmButton: false });
+      }
+      const rowsHtml = [
+        hasTodayDone ? `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
+          <span class="flex items-center gap-2 text-xs font-extrabold text-amber-900">
+            <input type="checkbox" id="delTodayDone" class="w-4 h-4 accent-rose-600" />
+            <span>Hôm nay (${todayStr}) — Dữ liệu đang chạy</span>
+          </span>
+          <span class="text-[10px] font-bold text-amber-700">${Object.values(doneMap).filter(v=>v&&v.done).length} lượt tick</span>
+        </label>` : '',
+        ...dateKeys.map(dk => {
+          const dayObj = historyLog[dk] || {};
+          const total = Object.values(dayObj).reduce((sum, v) => sum + Number((v && typeof v === 'object' ? v.total : v) || 0), 0);
+          return `<label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
+              <input type="checkbox" class="delHistCb w-4 h-4 accent-rose-600" value="${escapeHtml(dk)}" />
+              <span>${escapeHtml(dk)}</span>
+            </span>
+            <span class="text-[10px] font-bold text-slate-500">${total} ca</span>
+          </label>`;
+        })
+      ].filter(Boolean).join('');
+
+      const { value: picked } = await Swal.fire({
+        title: '🗑️ Xóa dữ liệu ngày Bảng vàng',
+        width: 480,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 leading-snug">
+            Chọn các ngày chạy demo hoặc ngày đông khách không làm kịp để loại bỏ khỏi <b>Bảng vàng</b> và <b>Báo cáo 30 ngày</b>.
+          </div>
+          <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">${rowsHtml}</div>
+        </div>`,
+        confirmButtonText: 'Xóa các ngày đã chọn',
+        confirmButtonColor: '#e11d48',
+        showCancelButton: true,
+        cancelButtonText: 'Hủy',
+        preConfirm: () => {
+          const dates = [...document.querySelectorAll('.delHistCb:checked')].map(el => el.value);
+          const delToday = !!document.getElementById('delTodayDone')?.checked;
+          if (!dates.length && !delToday) {
+            Swal.showValidationMessage('Vui lòng chọn ít nhất 1 ngày để xóa!');
+            return false;
+          }
+          return { dates, delToday };
+        }
+      });
+      if (!picked) return;
+
+      picked.dates.forEach(dk => { delete historyLog[dk]; });
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyLog));
+      if (cloudCfg.gasUrl) {
+        fetch(cloudCfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveHistoryLog', replace: true, historyLog })
+        }).catch(() => {});
+      }
+
+      if (picked.delToday) {
+        doneMap = {};
+        localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap));
+        if (cloudCfg.gasUrl) {
+          fetch(cloudCfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'saveDoneMap', doneMap: {} })
+          }).catch(() => {});
+        }
+      }
+
+      renderWeekdayPills();
+      renderAll();
+      Swal.fire({ icon: 'success', title: `Đã xóa ${picked.dates.length + (picked.delToday ? 1 : 0)} ngày khỏi Bảng vàng!`, timer: 1800, showConfirmButton: false });
     }
 
     function openLeaderboardModal() {
