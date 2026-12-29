@@ -129,7 +129,7 @@
     .task-card-compact .task-action-bar {
       padding-top: 4px;
     }
-    /* v9: Nút chọn tên chiến binh nổi bật trong hộp chữ nhật */
+    /* v9: Nút chọn tên Chiến Binh nổi bật trong hộp chữ nhật */
     .staff-pick-btn {
       transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
@@ -175,7 +175,7 @@
         <button onclick="openQrModal()" title="Mã QR dán quầy / kho" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 flex items-center justify-center active:scale-95 transition">
           <i class="fa-solid fa-qrcode text-sm"></i>
         </button>
-        <button onclick="openSearchModal()" title="Tìm nhanh lịch / chiến binh" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 flex items-center justify-center active:scale-95 transition">
+        <button onclick="openSearchModal()" title="Tìm nhanh lịch / Chiến Binh" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 flex items-center justify-center active:scale-95 transition">
           <i class="fa-solid fa-magnifying-glass text-sm"></i>
         </button>
         <button id="btnAdminHeader" onclick="handleAdminButton()" class="px-2.5 h-9 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center gap-1 active:scale-95 transition shadow">
@@ -185,15 +185,15 @@
       </div>
     </div>
 
-    <!-- THANH CHỌN CHIẾN BINH -->
+    <!-- THANH CHỌN Chiến Binh -->
     <div class="bg-slate-800/95 border-t border-slate-700/80">
       <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center gap-2">
         <span class="text-[11px] font-bold text-amber-300 shrink-0"><i class="fa-solid fa-user-check mr-1"></i>Tôi là:</span>
         <select id="staffFilter" onchange="onStaffFilterChange()" class="hidden">
-          <option value="">— Xem tất cả chiến binh —</option>
+          <option value="">— Xem tất cả Chiến Binh —</option>
         </select>
         <button id="btnOpenStaffPicker" type="button" onclick="openStaffPickerModal()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-xl px-3 py-1.5 border-2 border-amber-400/80 focus:outline-none flex items-center justify-between gap-2 shadow-sm active:scale-[0.98] transition">
-          <span id="staffPickerLabel" class="truncate text-amber-200">— Xem tất cả chiến binh —</span>
+          <span id="staffPickerLabel" class="truncate text-amber-200">— Xem tất cả Chiến Binh —</span>
           <i class="fa-solid fa-table-cells-large text-amber-400 text-[11px] shrink-0"></i>
         </button>
         <button id="btnNowSoon" onclick="toggleNowSoonFilter()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition">
@@ -215,7 +215,7 @@
       <span id="pinnedBannerText" class="flex-1 leading-snug"></span>
     </div>
 
-    <!-- Ô CHAT TRỢ LÝ AI (LUÔN HIỂN THỊ CHO CẢ CHIẾN BINH & ADMIN) -->
+    <!-- Ô CHAT TRỢ LÝ AI (LUÔN HIỂN THỊ CHO CẢ Chiến Binh & ADMIN) -->
     <section id="adminAiChatSection" class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg overflow-hidden">
       <div class="bg-gradient-to-r from-indigo-700 via-slate-900 to-indigo-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -275,7 +275,7 @@
     <div id="motivationBanner" class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-800 text-white p-3 shadow-md flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="text-[11px] font-extrabold text-amber-300" id="greetingLine">Chào ngày mới!</div>
-        <div class="text-xs text-slate-100 mt-0.5 leading-snug" id="motivationQuote">Chúc các chiến binh một ca làm việc vui vẻ, bùng nổ doanh số!</div>
+        <div class="text-xs text-slate-100 mt-0.5 leading-snug" id="motivationQuote">Chúc các Chiến Binh một ca làm việc vui vẻ, bùng nổ doanh số!</div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="openFeedbackModal()" class="px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
@@ -346,7 +346,7 @@
 
       <div class="grid grid-cols-4 gap-1.5 text-[10px] font-extrabold">
         <button onclick="openManageMembersModal()" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex flex-col items-center gap-1">
-          <i class="fa-solid fa-users text-blue-600 text-xs"></i>Chiến binh
+          <i class="fa-solid fa-users text-blue-600 text-xs"></i>Chiến Binh
         </button>
         <button onclick="openAddBigEventModal()" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex flex-col items-center gap-1">
           <i class="fa-solid fa-fire text-rose-500 text-xs"></i>Sự kiện
@@ -429,7 +429,7 @@
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800">
           <h3 class="text-sm font-extrabold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-            <i class="fa-solid fa-chart-simple"></i>Phân bổ số ca toàn tuần (Top 12 Chiến binh)
+            <i class="fa-solid fa-chart-simple"></i>Phân bổ số ca toàn tuần (Top 12 Chiến Binh)
           </h3>
           <div id="staffWorkloadStats" class="mt-3 space-y-2"></div>
         </div>
@@ -669,7 +669,7 @@
     ];
 
     /**********************************************************************
-     * CHUẨN HÓA TÊN CHIẾN BINH (TỰ BỎ ANH / CHỊ / C / A / CHÚ / CÔ...)
+     * CHUẨN HÓA TÊN Chiến Binh (TỰ BỎ ANH / CHỊ / C / A / CHÚ / CÔ...)
      **********************************************************************/
     function normalizeWarriorName(raw) {
       if (!raw) return '';
@@ -941,7 +941,7 @@
     const MOTIVATION_QUOTES = [
       'Mỗi ca làm tốt là thêm một niềm tin từ khách hàng.',
       'Chủ động một chút, cả ngày nhẹ nhàng và nhiều đơn!',
-      'Đoàn kết là sức mạnh — chiến binh ĐMX 7266 cùng về đích nhé.',
+      'Đoàn kết là sức mạnh — Chiến Binh ĐMX 7266 cùng về đích nhé.',
       'Làm gọn từng việc nhỏ, kết quả lớn tự khắc đến.',
       'Nụ cười tươi và sự tận tâm luôn là bí quyết giữ khách tốt nhất.'
     ];
@@ -955,7 +955,7 @@
       logoUrl: './icon.png',
       themeColor: '#0f172a',
       bannerEnabled: false,
-      bannerText: 'Chào các chiến binh ĐMX 7266! Chúc cả nhà một ngày bùng nổ doanh số!',
+      bannerText: 'Chào các Chiến Binh ĐMX 7266! Chúc cả nhà một ngày bùng nổ doanh số!',
       quotes: MOTIVATION_QUOTES,
       tabs: {
         day: { show: true, label: 'Ngày' },
@@ -967,7 +967,7 @@
       lineTemplates: {
         mySchedule: 'Lịch {DAY} của {NAME}:\n{LIST}\nCảm ơn cả nhà!',
         dailyReport: 'Lịch hành động ĐMX 7266 ({DAY}):\n{LIST}',
-        remindUndone: 'Nhờ các chiến binh kiểm tra giúp các ca chưa xong ({DAY}) ạ:\n{LIST}',
+        remindUndone: 'Nhờ các Chiến Binh kiểm tra giúp các ca chưa xong ({DAY}) ạ:\n{LIST}',
         swapWith: 'Dạ anh/chị ơi, {NAME} xin phép đổi ca {ACTION} ({TIME} - {DAY}) sang cho {WITH} do {REASON} ạ. Em cảm ơn!',
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
@@ -1225,7 +1225,7 @@
     function toggleTaskDone(id) {
       const now = new Date();
       const at = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      const by = document.getElementById('staffFilter').value || 'Chiến binh';
+      const by = document.getElementById('staffFilter').value || 'Chiến Binh';
       if (isTaskDone(id)) {
         delete doneMap[id];
       } else {
@@ -1267,7 +1267,7 @@
         }
         doneMap[id] = { done: true, at, by, late: isLate, lateMin };
         fireSparkles();
-        const myShifts = (appData.tasks || []).filter(t => t.day === selectedDay && (by !== 'Chiến binh' ? isMyTask(t.staff, by) : true));
+        const myShifts = (appData.tasks || []).filter(t => t.day === selectedDay && (by !== 'Chiến Binh' ? isMyTask(t.staff, by) : true));
         if (myShifts.length > 0 && myShifts.every(t => isTaskDone(t.id))) {
           setTimeout(() => fireFireworks(), 220);
           Swal.fire({ toast: true, position: 'top', icon: 'success', title: '🎆 BÙM! Bạn đã phá đảo toàn bộ ca hôm nay rồi!', showConfirmButton: false, timer: 2800 });
@@ -1452,14 +1452,14 @@
       const myName = document.getElementById('staffFilter')?.value;
       const gEl = document.getElementById('greetingLine');
       const qEl = document.getElementById('motivationQuote');
-      if (gEl) gEl.textContent = myName ? `${greet}, Chiến binh ${myName}!` : `${greet} các chiến binh ĐMX 7266!`;
+      if (gEl) gEl.textContent = myName ? `${greet}, Chiến Binh ${myName}!` : `${greet} các Chiến Binh ĐMX 7266!`;
       const qList = (appData.settings && Array.isArray(appData.settings.quotes) && appData.settings.quotes.length) ? appData.settings.quotes : MOTIVATION_QUOTES;
       if (qEl) qEl.textContent = qList[new Date().getDate() % qList.length];
     }
 
 
     /**********************************************************************
-     * v9: PHÁO HOA / PHÁO SÁNG, THÔNG BÁO HÓM HỈNH & HỘP CHỌN CHIẾN BINH
+     * v9: PHÁO HOA / PHÁO SÁNG, THÔNG BÁO HÓM HỈNH & HỘP CHỌN Chiến Binh
      **********************************************************************/
     const WITTY_DONE_MESSAGES = [
       '🎉 Xong gọn lẹ! Khách chưa kịp chớp mắt đã xong ca!',
@@ -1570,10 +1570,10 @@
       const lbl = document.getElementById('staffPickerLabel');
       if (!sel || !lbl) return;
       if (sel.value) {
-        lbl.textContent = `Chiến binh ${sel.value}`;
+        lbl.textContent = `Chiến Binh ${sel.value}`;
         lbl.className = 'truncate text-emerald-300 font-extrabold';
       } else {
-        lbl.textContent = '— Xem tất cả chiến binh —';
+        lbl.textContent = '— Xem tất cả Chiến Binh —';
         lbl.className = 'truncate text-amber-200 font-bold';
       }
     }
@@ -1590,7 +1590,7 @@
           toast: true,
           position: 'top',
           icon: 'success',
-          title: `🎆 Chào chiến binh ${name}! Chúc ca làm rực rỡ!`,
+          title: `🎆 Chào Chiến Binh ${name}! Chúc ca làm rực rỡ!`,
           showConfirmButton: false,
           timer: 2000
         });
@@ -1611,13 +1611,13 @@
       }).join('');
 
       Swal.fire({
-        title: '👥 Chọn tên Chiến binh',
+        title: '👥 Chọn tên Chiến Binh',
         width: 520,
         html: `<div class="space-y-2.5 text-left">
           <div class="p-2.5 rounded-2xl bg-slate-100 border-2 border-slate-200 grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[55vh] overflow-y-auto">
             <button type="button" onclick="selectWarriorFromModal('')" class="staff-pick-btn col-span-3 sm:col-span-4 py-2 px-3 rounded-xl border-2 text-xs font-extrabold ${
               !cur ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-600 border-dashed border-slate-300 hover:bg-slate-50'
-            }">👀 Xem tất cả chiến binh (${names.length})</button>
+            }">👀 Xem tất cả Chiến Binh (${names.length})</button>
             ${btnsHtml}
           </div>
           <p class="text-[11px] text-center text-emerald-700 font-bold">✨ Chạm vào tên của bạn để bắn pháo hoa chào mừng!</p>
@@ -1642,7 +1642,7 @@
       if (/lưu ý|cảnh báo|trễ|quá giờ|trùng/.test(s)) return '⚠️';
       if (/hoàn thành|xong|tuyệt|chúc/.test(s)) return '✅';
       if (/hướng dẫn|mẹo|cách|bước/.test(s)) return '💡';
-      if (/ai|tên|chiến binh|nhân viên|người/.test(s)) return '🧑‍💼';
+      if (/ai|tên|Chiến Binh|nhân viên|người/.test(s)) return '🧑‍💼';
       return '✨';
     }
 
@@ -1683,13 +1683,13 @@
       const inp = document.getElementById('aiChatInput');
       const welcome = document.getElementById('aiChatWelcome');
       const sender = document.getElementById('staffFilter')?.value || '';
-      if (title) title.textContent = sender ? `Trợ Lý AI — Chiến binh ${sender}` : 'Trợ Lý AI ĐMX 7266 (Dùng chung)';
+      if (title) title.textContent = sender ? `Trợ Lý AI — Chiến Binh ${sender}` : 'Trợ Lý AI ĐMX 7266 (Dùng chung)';
       if (sub) sub.textContent = 'Hỏi lịch hôm nay / ngày mai / cả tuần • Tìm người rảnh đổi ca • Hướng dẫn';
       if (imgBtn) imgBtn.classList.add('hidden');
       if (inp) inp.placeholder = sender ? `Hỏi nhanh lịch ca cho ${sender}, người rảnh đổi ca...` : 'Hỏi lịch trực, người rảnh đổi ca hoặc cách dùng web...';
       if (welcome) {
         welcome.innerHTML = sender
-          ? `<b>Chào Chiến binh ${escapeHtml(sender)}!</b> Em đã nắm sẵn toàn bộ lịch tuần (T2–CN). Bạn bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp lịch hôm nay, ngày mai, cả tuần hay người rảnh đổi ca nhé!`
+          ? `<b>Chào Chiến Binh ${escapeHtml(sender)}!</b> Em đã nắm sẵn toàn bộ lịch tuần (T2–CN). Bạn bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp lịch hôm nay, ngày mai, cả tuần hay người rảnh đổi ca nhé!`
           : '<b>Trợ Lý AI dùng chung cho toàn bộ nhân viên!</b> Chọn tên ở thanh <b>"Tôi là:"</b> để em cá nhân hóa câu trả lời, hoặc bấm các nút hỏi nhanh ở trên nhé.';
       }
     }
@@ -1795,7 +1795,7 @@
 
     function populateStaffDropdown() {
       const sel = document.getElementById('staffFilter'), cur = normalizeWarriorName(sel.value), names = getAllMembersList();
-      sel.innerHTML = `<option value="">— Tất cả chiến binh (${names.length}) —</option>` +
+      sel.innerHTML = `<option value="">— Tất cả Chiến Binh (${names.length}) —</option>` +
         names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       if (cur && names.includes(cur)) sel.value = cur;
       updateStaffPickerButtonLabel();
@@ -1816,7 +1816,7 @@
     }
 
     function toggleOnlyMine() {
-      if (!document.getElementById('staffFilter').value) return Swal.fire({ icon: 'info', title: 'Chọn tên chiến binh trước nhé!' });
+      if (!document.getElementById('staffFilter').value) return Swal.fire({ icon: 'info', title: 'Chọn tên Chiến Binh trước nhé!' });
       onlyMine = !onlyMine;
       document.getElementById('btnOnlyMine').className = onlyMine
         ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white border border-emerald-400 shrink-0 transition'
@@ -1849,7 +1849,7 @@
       card.classList.remove('hidden');
       const myToday = (appData.tasks || []).filter(t => t.day === selectedDay && isMyTask(t.staff, name));
       const dayLabel = `${WEEKDAYS.find(w => w.id === selectedDay)?.full || selectedDay} (${formatDateShort(getDateObjForWeekday(selectedDay))})`;
-      document.getElementById('mySummaryTitle').textContent = `Chiến binh ${name} (${dayLabel})`;
+      document.getElementById('mySummaryTitle').textContent = `Chiến Binh ${name} (${dayLabel})`;
       if (!myToday.length) {
         document.getElementById('mySummarySub').textContent = `Chưa có ca cố định trong ngày ${dayLabel}.`;
         document.getElementById('myProgressBar').style.width = '0%';
@@ -2149,7 +2149,7 @@
     async function openPhotoReportModal(categoryName, taskTitle, taskStaff) {
       const cat = getCatMeta(categoryName);
       const todayStr = getTodayDateStr();
-      const myName = document.getElementById('staffFilter').value || normalizeWarriorName(taskStaff) || 'Chiến binh';
+      const myName = document.getElementById('staffFilter').value || normalizeWarriorName(taskStaff) || 'Chiến Binh';
 
       const { value: form } = await Swal.fire({
         title: `Báo cáo ảnh — ${escapeHtml(categoryName)}`,
@@ -2164,7 +2164,7 @@
             <input id="prFiles" type="file" multiple accept="image/*" class="w-full border rounded-lg p-2 mt-1" />
           </div>
           <div>
-            <label class="font-bold">Chiến binh báo cáo</label>
+            <label class="font-bold">Chiến Binh báo cáo</label>
             <input id="prReporter" value="${escapeHtml(myName)}" class="w-full border rounded-lg p-2 mt-0.5" />
           </div>
           <div>
@@ -2489,7 +2489,7 @@
         <th class="bg-[#ffff00] w-[78px]">THỜI GIAN</th>
         <th class="bg-[#ffff00]">HÀNH ĐỘNG CHI TIẾT</th>
         <th class="bg-[#ff2e00] text-white w-[76px]">LEADER</th>
-        <th class="bg-[#00e676] w-[108px]">Chiến binh</th>
+        <th class="bg-[#00e676] w-[108px]">Chiến Binh</th>
         <th class="bg-[#ff3b30] text-white w-[76px]">Phát sinh</th>
         <th class="bg-[#00d4e5] w-[52px]">Check</th>
         ${cols.map(c => `<th class="bg-[#ff9800] text-white w-[42px]">${escapeHtml(c)}</th>`).join('')}
@@ -2553,7 +2553,7 @@
         const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
         const link = document.createElement('a'); link.download = `${prefix}_${getTodayDateStr()}.png`; link.href = canvas.toDataURL('image/png'); link.click();
         Swal.close();
-        Swal.fire({ icon: 'success', title: 'Đã tải ảnh PNG!', text: 'Gửi thẳng vào nhóm LINE cho các chiến binh xem ngay.', timer: 1600, showConfirmButton: false });
+        Swal.fire({ icon: 'success', title: 'Đã tải ảnh PNG!', text: 'Gửi thẳng vào nhóm LINE cho các Chiến Binh xem ngay.', timer: 1600, showConfirmButton: false });
       } catch (e) { Swal.fire({ icon: 'error', title: 'Lỗi xuất ảnh', text: e.message }); }
     }
 
@@ -2565,7 +2565,7 @@
           <input id="esTm" placeholder="Thời gian (VD: Mỗi ngày / 10/9)" class="w-full border rounded-lg p-2" />
           <input id="esAc" placeholder="Hành động chi tiết" class="w-full border rounded-lg p-2" />
           <input id="esLd" placeholder="Leader" class="w-full border rounded-lg p-2" />
-          <input id="esSt" placeholder="Chiến binh thực hiện" class="w-full border rounded-lg p-2" />
+          <input id="esSt" placeholder="Chiến Binh thực hiện" class="w-full border rounded-lg p-2" />
         </div>`,
         confirmButtonText: 'Thêm', showCancelButton: true,
         preConfirm: () => ({ id:'es-'+Date.now(), section:document.getElementById('esSec').value, time:document.getElementById('esTm').value.trim(), action:document.getElementById('esAc').value.trim(), leader:document.getElementById('esLd').value.trim(), staff:document.getElementById('esSt').value.trim(), issue:'', done:false, d9:false, d10:false, d11:false, d12:false })
@@ -2582,7 +2582,7 @@
           <input id="eesTm" value="${escapeHtml(r.time||'')}" placeholder="Thời gian" class="w-full border rounded-lg p-2" />
           <input id="eesAc" value="${escapeHtml(r.action||'')}" placeholder="Hành động chi tiết" class="w-full border rounded-lg p-2" />
           <input id="eesLd" value="${escapeHtml(r.leader||'')}" placeholder="Leader" class="w-full border rounded-lg p-2" />
-          <input id="eesSt" value="${escapeHtml(r.staff||'')}" placeholder="Chiến binh thực hiện" class="w-full border rounded-lg p-2" />
+          <input id="eesSt" value="${escapeHtml(r.staff||'')}" placeholder="Chiến Binh thực hiện" class="w-full border rounded-lg p-2" />
           <input id="eesIs" value="${escapeHtml(r.issue||'')}" placeholder="Phát sinh (nếu có)" class="w-full border rounded-lg p-2" />
         </div>`,
         confirmButtonText: 'Cập nhật', showCancelButton: true,
@@ -2686,20 +2686,20 @@
     }
 
     /**********************************************************************
-     * QUẢN LÝ CHIẾN BINH (THÊM / XÓA & NHẬP HÀNG LOẠT COPY/DÁN)
+     * QUẢN LÝ Chiến Binh (THÊM / XÓA & NHẬP HÀNG LOẠT COPY/DÁN)
      **********************************************************************/
     function renderMembersModalList() {
       const box = document.getElementById('mmListContainer');
       if (!box) return;
       const list = getAllMembersList();
-      document.getElementById('mmCountLabel').textContent = `${list.length} chiến binh`;
+      document.getElementById('mmCountLabel').textContent = `${list.length} Chiến Binh`;
       box.innerHTML = list.length
         ? list.map(n => `
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
             <span class="font-bold text-slate-800"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1.5 text-[10px]"></i>${escapeHtml(n)}</span>
             <button type="button" onclick="removeWarriorByName('${escapeHtml(n)}')" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">Xóa</button>
           </div>`).join('')
-        : '<p class="text-xs text-slate-500 text-center py-3">Chưa có chiến binh nào.</p>';
+        : '<p class="text-xs text-slate-500 text-center py-3">Chưa có Chiến Binh nào.</p>';
     }
 
     function addWarriorFromModal() {
@@ -2754,7 +2754,7 @@
 
     async function openManageMembersModal() {
       await Swal.fire({
-        title: 'Quản lý Chiến binh',
+        title: 'Quản lý Chiến Binh',
         width: 480,
         html: `<div class="text-left space-y-2.5 text-xs">
           <div class="flex gap-1.5">
@@ -2770,7 +2770,7 @@
             </div>
           </div>
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span id="mmCountLabel">0 chiến binh</span>
+            <span id="mmCountLabel">0 Chiến Binh</span>
             <span class="text-emerald-700">Tự bỏ anh/chị/c/a/chú/cô</span>
           </div>
           <div id="mmListContainer" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
@@ -2913,7 +2913,7 @@
     }
 
     async function openSearchModal() {
-      const { value: kw } = await Swal.fire({ title: 'Tìm nhanh ca / sự kiện / chiến binh', input: 'text', inputPlaceholder: 'Gõ tên (VD: Huy, Cường, Live Facebook...)', confirmButtonText: 'Tìm', showCancelButton: true });
+      const { value: kw } = await Swal.fire({ title: 'Tìm nhanh ca / sự kiện / Chiến Binh', input: 'text', inputPlaceholder: 'Gõ tên (VD: Huy, Cường, Live Facebook...)', confirmButtonText: 'Tìm', showCancelButton: true });
       if (!kw) return;
       const q = normalizeWarriorName(kw).toLowerCase() || kw.trim().toLowerCase();
       const hits = (appData.tasks || [])
@@ -3074,7 +3074,7 @@
         text: `Hôm nay là ${todayObj.full}, ngày ${getTodayDateStr()}. Lịch tuần này: ${getWeekReferenceContext()}.
 Hãy phân tích kỹ TẤT CẢ ảnh và văn bản sau để trích xuất lịch hành động ĐMX 7266.
 QUY TẮC BẮT BUỘC:
-1. Chỉ giữ TÊN CHIẾN BINH phía sau (bỏ anh/chị/a/c/chú/cô... vd: "Chị Nhung"->"Nhung", "anh Hùng"->"Hùng", "c Tú"->"Tú").
+1. Chỉ giữ TÊN Chiến Binh phía sau (bỏ anh/chị/a/c/chú/cô... vd: "Chị Nhung"->"Nhung", "anh Hùng"->"Hùng", "c Tú"->"Tú").
 2. Nếu chỉ có THỨ -> tự tính ra "dateStr" (YYYY-MM-DD) theo lịch tuần trên.
 3. Nếu chỉ có NGÀY -> tự tính ra "day" (T2|T3|T4|T5|T6|T7|CN).
 4. Nếu là ROADSHOW -> đưa vào cả "tasks" (để hiện timeline ngày) VÀ "monthEvents" (để hiện tab Tháng).
@@ -3240,7 +3240,7 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
       btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i>';
 
       const myName = document.getElementById('staffFilter')?.value || '';
-      const senderLabel = myName ? `Chiến binh ${myName}` : 'nhân viên (chưa chọn tên ở mục "Tôi là:")';
+      const senderLabel = myName ? `Chiến Binh ${myName}` : 'nhân viên (chưa chọn tên ở mục "Tôi là:")';
       const now = new Date();
       const nowTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       const tomorrowDate = new Date(now);
@@ -3255,7 +3255,7 @@ Thông tin thời gian thực:
 - Ngày mai: ${tomorrowObj.full} (${tomorrowObj.id}), ngày ${formatDateShort(tomorrowDate)} (${formatDateISO(tomorrowDate)}).
 - Bảng quy đổi tuần này: ${getWeekReferenceContext()}.
 - Người đang gửi câu hỏi: ${senderLabel}.
-- Danh sách Chiến binh: ${getAllMembersList().join(', ')}.
+- Danh sách Chiến Binh: ${getAllMembersList().join(', ')}.
 - Người đang rảnh khung giờ hiện tại (${nowTime}) hôm nay: ${freeNow.slice(0, 10).join(', ') || 'Không có dữ liệu'}.
 
 TOÀN BỘ LỊCH TUẦN (T2–CN, đã xếp theo thứ tự ngày & giờ):
@@ -3269,7 +3269,7 @@ Hướng dẫn nhanh về web:
 - Bấm nút xoay tròn trên đầu để tải lịch mới nhất.
 
 Quy tắc trả lời:
-1. Gọi người gửi thân thiện (nếu đã có tên thì gọi "Chiến binh ${myName}" hoặc "${myName}"). Luôn giao tiếp lễ phép, lịch sự, hóm hỉnh và thông minh; cuối câu nhớ thêm từ "ạ!" một cách tự nhiên.
+1. Gọi người gửi thân thiện (nếu đã có tên thì gọi "Chiến Binh ${myName}" hoặc "${myName}"). Luôn giao tiếp lễ phép, lịch sự, hóm hỉnh và thông minh; cuối câu nhớ thêm từ "ạ!" một cách tự nhiên.
 2. Luôn trả lời ngắn gọn, rõ ràng, sắp xếp theo thứ tự ngày & giờ (Sáng -> Chiều).
 3. Nếu người dùng hỏi ca của họ mà chưa chọn tên, nhắc nhẹ họ chọn tên ở thanh "Tôi là:" phía trên.
 4. KHÔNG xuất JSON sửa lịch.`;
@@ -3296,7 +3296,7 @@ Quy tắc trả lời:
     }
 
     /**********************************************************************
-     * THÊM / SỬA CA & ĐỔI LỊCH (CÓ LIST SỔ XUỐNG CHIẾN BINH)
+     * THÊM / SỬA CA & ĐỔI LỊCH (CÓ LIST SỔ XUỐNG Chiến Binh)
      **********************************************************************/
     async function openAddEditTaskModal(editId = null) {
       const ex = editId ? appData.tasks.find(t => t.id === editId) : null;
@@ -3314,13 +3314,13 @@ Quy tắc trả lời:
             <input id="fE" type="time" value="${ex?.end||'09:30'}" class="border rounded-lg p-2" />
           </div>
           <div>
-            <label class="font-bold text-[10px] text-slate-500">Chọn nhanh Chiến binh thêm vào ca:</label>
+            <label class="font-bold text-[10px] text-slate-500">Chọn nhanh Chiến Binh thêm vào ca:</label>
             <select id="fPickW" onchange="if(this.value){const i=document.getElementById('fSt');i.value=i.value?i.value+' - '+this.value:this.value;this.value='';}" class="w-full border rounded-lg p-1.5 mt-0.5 bg-slate-50">
-              <option value="">— Chọn chiến binh để thêm —</option>
+              <option value="">— Chọn Chiến Binh để thêm —</option>
               ${warriors.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
             </select>
           </div>
-          <input id="fSt" value="${escapeHtml(normalizeStaffString(ex?.staff||''))}" placeholder="Chiến binh (VD: Cường - Toàn)" class="w-full border rounded-lg p-2" />
+          <input id="fSt" value="${escapeHtml(normalizeStaffString(ex?.staff||''))}" placeholder="Chiến Binh (VD: Cường - Toàn)" class="w-full border rounded-lg p-2" />
           <input id="fTi" value="${escapeHtml(ex?.title||'')}" placeholder="Chi tiết hành động (VD: Roadshow lượt 1)" class="w-full border rounded-lg p-2" />
           <input id="fNo" value="${escapeHtml(ex?.note||'')}" placeholder="Ghi chú" class="w-full border rounded-lg p-2" />
           <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-emerald-50 border border-emerald-200">
@@ -3354,7 +3354,7 @@ Quy tắc trả lời:
         html: `<div class="text-left space-y-2.5 text-xs">
           <div class="p-2 rounded-lg bg-slate-100"><b>${escapeHtml(t.day)} (${formatDateShort(getDateObjForWeekday(t.day))}) • ${escapeHtml(t.timeLabel)}</b> — ${escapeHtml(t.action)}</div>
           <div>
-            <label class="font-bold">Chọn chiến binh đổi ca (không cần chữ anh/chị/c/a)</label>
+            <label class="font-bold">Chọn Chiến Binh đổi ca (không cần chữ anh/chị/c/a)</label>
             <select id="swWith" class="w-full border rounded-lg p-2 mt-1 bg-white font-semibold">
               <option value="">— Chưa có người nhận (Báo bận nhờ team hỗ trợ) —</option>
               ${warriors.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
@@ -3389,7 +3389,7 @@ Quy tắc trả lời:
     async function openAddMonthEventModal() {
       const { value: form } = await Swal.fire({
         title: 'Thêm lịch Tháng / Roadshow',
-        html: `<div class="text-left space-y-2 text-xs"><input id="meD" type="number" min="1" max="31" placeholder="Ngày" class="w-full border rounded-lg p-2" /><input id="meR" placeholder="Lượt" class="w-full border rounded-lg p-2" /><input id="meP" placeholder="Buổi" class="w-full border rounded-lg p-2" /><input id="meS" placeholder="Chiến binh" class="w-full border rounded-lg p-2" /><input id="meL" placeholder="Địa điểm" class="w-full border rounded-lg p-2" /></div>`,
+        html: `<div class="text-left space-y-2 text-xs"><input id="meD" type="number" min="1" max="31" placeholder="Ngày" class="w-full border rounded-lg p-2" /><input id="meR" placeholder="Lượt" class="w-full border rounded-lg p-2" /><input id="meP" placeholder="Buổi" class="w-full border rounded-lg p-2" /><input id="meS" placeholder="Chiến Binh" class="w-full border rounded-lg p-2" /><input id="meL" placeholder="Địa điểm" class="w-full border rounded-lg p-2" /></div>`,
         confirmButtonText: 'Thêm', showCancelButton: true,
         preConfirm: () => {
           const dNum = Number(document.getElementById('meD').value);
@@ -3556,7 +3556,7 @@ Quy tắc trả lời:
           detailRows.push({
             'Ngày': dateKey,
             'Thứ': thuLabel,
-            'Chiến binh': name,
+            'Chiến Binh': name,
             'Tổng ca xong': st.total,
             'Đúng giờ': st.onTime,
             'Trễ hạn': st.late,
@@ -3576,7 +3576,7 @@ Quy tắc trả lời:
         .sort((a, b) => (b[1].onTime - a[1].onTime) || (a[1].late - b[1].late) || (b[1].total - a[1].total))
         .map(([name, s], idx) => ({
           'Hạng': idx + 1,
-          'Chiến binh': name,
+          'Chiến Binh': name,
           'Số ngày có báo cáo': s.days.size,
           'Tổng ca xong': s.total,
           'Đúng giờ': s.onTime,
@@ -3633,7 +3633,7 @@ Quy tắc trả lời:
             icon: 'success',
             title: 'Đã xuất Google Sheet 30 ngày!',
             html: `<div class="text-xs text-slate-700 leading-relaxed space-y-2">
-              <p>Đã đồng bộ dữ liệu <b>${d.daysCount ?? daysCount} ngày</b> • <b>${d.rowsCount ?? detailRows.length} dòng chi tiết</b> • <b>${d.membersCount ?? summaryRows.length} chiến binh</b>.</p>
+              <p>Đã đồng bộ dữ liệu <b>${d.daysCount ?? daysCount} ngày</b> • <b>${d.rowsCount ?? detailRows.length} dòng chi tiết</b> • <b>${d.membersCount ?? summaryRows.length} Chiến Binh</b>.</p>
               <div class="flex flex-col gap-2 pt-2">
                 <a href="${escapeHtml(d.sheetUrl)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-block">📊 Mở Google Sheet 30 ngày</a>
                 <button type="button" onclick="download30DayExcelLocal()" class="px-4 py-2 rounded-xl bg-slate-800 text-amber-300 font-bold">⬇️ Tải thêm file Excel (.xlsx)</button>
@@ -3670,7 +3670,7 @@ Quy tắc trả lời:
       let list = (appData.tasks||[]).filter(t=>t.day===selectedDay).sort((a,b)=>timeToMinutes(a.start)-timeToMinutes(b.start));
       if (onlyUndone) list = list.filter(t => !isTaskDone(t.id));
       const lt = (appData.settings && appData.settings.lineTemplates) || DEFAULT_SETTINGS.lineTemplates;
-      const body = list.length ? list.map(t=>`- ${t.timeLabel}: ${t.action} (${normalizeStaffString(t.staff)})`).join('\n') : 'Hôm nay tất cả ca đã hoàn thành. Cảm ơn các chiến binh!';
+      const body = list.length ? list.map(t=>`- ${t.timeLabel}: ${t.action} (${normalizeStaffString(t.staff)})`).join('\n') : 'Hôm nay tất cả ca đã hoàn thành. Cảm ơn các Chiến Binh!';
       const msg = onlyUndone ? (lt.remindUndone || DEFAULT_SETTINGS.lineTemplates.remindUndone).replace('{DAY}', selectedDay).replace('{LIST}', body) : (lt.dailyReport || DEFAULT_SETTINGS.lineTemplates.dailyReport).replace('{DAY}', selectedDay).replace('{LIST}', body);
       navigator.clipboard.writeText(msg);
       Swal.fire({ icon:'success', title: onlyUndone ? 'Đã copy nhắc việc LINE!' : 'Đã copy lịch gửi LINE!', timer:1000, showConfirmButton:false });
@@ -3926,7 +3926,7 @@ Quy tắc trả lời:
         ? ranked.map(([n, s], i) => `<div class="flex items-center justify-between gap-2 py-2 border-b text-xs"><span class="font-bold">${i < 3 ? `[${medals[i]}] ` : `${i+1}. `}${escapeHtml(n)}</span><div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${s.onTime} đúng giờ</span>${s.late > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">${s.late} trễ</span>` : ''}</div></div>`).join('')
         : '<p class="text-xs text-slate-500">Chưa có dữ liệu hoàn thành. Hãy tick ca đầu tiên nhé!</p>';
       Swal.fire({
-        title: 'Bảng vàng Chiến binh',
+        title: 'Bảng vàng Chiến Binh',
         html: `<p class="text-[11px] text-slate-500 mb-2">Xếp hạng ưu tiên số ca <b>đúng giờ</b> (tối đa sau 2h kể từ giờ kết thúc ca).</p><div class="max-h-72 overflow-y-auto">${html}</div>`,
         showDenyButton: true,
         denyButtonText: 'Xuất Sheet 30 ngày',
@@ -3951,7 +3951,7 @@ Quy tắc trả lời:
         const lines = [];
         if (lateTasks.length) lines.push('Ca trễ chưa tick: ' + lateTasks.map(t => `${t.action} (${normalizeStaffString(t.staff)})`).join(', '));
         if (noPhoto.length) lines.push('Ca chưa up ảnh: ' + noPhoto.slice(0, 8).map(t => `${t.action} (${normalizeStaffString(t.staff)})`).join(', '));
-        const msg = lines.length ? `Nhờ các chiến binh hỗ trợ cập nhật giúp mình nhé ạ:\n` + lines.map(l => `- ${l}`).join('\n') + '\nCảm ơn cả nhà!' : 'Hôm nay anh em đã hoàn thành rất đầy đủ ạ. Cảm ơn cả nhà!';
+        const msg = lines.length ? `Nhờ các Chiến Binh hỗ trợ cập nhật giúp mình nhé ạ:\n` + lines.map(l => `- ${l}`).join('\n') + '\nCảm ơn cả nhà!' : 'Hôm nay anh em đã hoàn thành rất đầy đủ ạ. Cảm ơn cả nhà!';
         navigator.clipboard.writeText(msg);
         Swal.fire({ icon: 'success', title: 'Đã copy nhắc việc LINE!', timer: 1000, showConfirmButton: false });
       });
@@ -3986,7 +3986,7 @@ Quy tắc trả lời:
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
       Swal.fire({
         title: 'Mã QR dán quầy / kho',
-        html: `<div class="flex flex-col items-center gap-2"><img src="${qrSrc}" alt="QR Code" class="w-52 h-52 rounded-xl border p-1 bg-white" /><p class="text-[11px] text-slate-600 break-all">${escapeHtml(url)}</p><p class="text-[10px] text-emerald-700 font-bold">In mã này dán ở quầy thu ngân để các chiến binh quét mở lịch nhanh!</p></div>`,
+        html: `<div class="flex flex-col items-center gap-2"><img src="${qrSrc}" alt="QR Code" class="w-52 h-52 rounded-xl border p-1 bg-white" /><p class="text-[11px] text-slate-600 break-all">${escapeHtml(url)}</p><p class="text-[10px] text-emerald-700 font-bold">In mã này dán ở quầy thu ngân để các Chiến Binh quét mở lịch nhanh!</p></div>`,
         confirmButtonText: 'Đóng'
       });
     }
@@ -4026,7 +4026,7 @@ Quy tắc trả lời:
             </select>
           </div>
           <div>
-            <label class="font-bold">Tên chiến binh (có thể để trống nếu ẩn danh)</label>
+            <label class="font-bold">Tên Chiến Binh (có thể để trống nếu ẩn danh)</label>
             <input id="fbSender" value="${escapeHtml(myName)}" placeholder="VD: Cường (hoặc để trống = Ẩn danh)" class="w-full border rounded-xl p-2 mt-0.5" />
           </div>
           <div>
