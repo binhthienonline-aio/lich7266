@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ĐMX 7266 — Lịch Hành Động & AI Trợ Lý v9.2</title>
-  <meta name="dmx-app-version" content="9.2.0" />
+  <title>7266 CHECK LIST</title>
+  <meta name="description" content="7266 CHECK LIST" />
+  <meta property="og:title" content="7266 CHECK LIST" />
+  <meta property="og:description" content="7266 CHECK LIST" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="7266 CHECK LIST" />
+  <meta name="twitter:description" content="7266 CHECK LIST" />
+  <meta name="dmx-app-version" content="9.3.1" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -13,7 +20,7 @@
   <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ĐMX 7266" />
+  <meta name="apple-mobile-web-app-title" content="7266 CHECK LIST" />
   <meta name="theme-color" content="#0f172a" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -93,7 +100,7 @@
           <span id="appLogoFallback" class="hidden w-full h-full items-center justify-center font-extrabold text-sm">ĐMX</span>
         </div>
         <div class="min-w-0">
-          <h1 id="appTitleHeading" class="text-sm font-extrabold leading-tight truncate tracking-tight">LỊCH HÀNH ĐỘNG ĐMX 7266</h1>
+          <h1 id="appTitleHeading" class="text-sm font-extrabold leading-tight truncate tracking-tight">7266 CHECK LIST</h1>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
             <span id="cloudDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400" title="Trạng thái kết nối Cloud"></span>
             <span id="realtimeClock" class="font-medium truncate">Đang tải...</span>
@@ -150,15 +157,74 @@
       <span id="pinnedBannerText" class="flex-1 leading-snug"></span>
     </div>
 
+    <!-- Ô CHAT TRỢ LÝ AI (LUÔN HIỂN THỊ CHO CẢ CHIẾN BINH & ADMIN) -->
+    <section id="adminAiChatSection" class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-700 via-slate-900 to-indigo-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-sm"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate" id="aiChatHeaderTitle">Trợ Lý AI ĐMX 7266 (Hỏi lịch & Hướng dẫn)</div>
+            <div class="text-[10px] text-indigo-200 truncate" id="aiChatHeaderSub">Hỏi lịch trực, tìm người rảnh đổi ca, xem hướng dẫn dùng web</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="clearAiChatHistory()" title="Xóa lịch sử chat" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
+            <i class="fa-solid fa-broom"></i>
+          </button>
+          <button onclick="toggleAdminAiChat()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
+            <i class="fa-solid fa-chevron-down" id="aiChatToggleIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminAiChatBody" class="p-3 space-y-2.5">
+        <!-- NÚT HỎI NHANH -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="quickAskAi('Hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">Lịch hôm nay</button>
+          <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">Ca của tôi</button>
+          <button type="button" onclick="quickAskAi('Hiện tại có ai đang rảnh để đổi ca không?')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold">Ai rảnh đổi ca?</button>
+          <button type="button" onclick="quickAskAi('Hướng dẫn ngắn gọn cách dùng web, báo cáo ảnh và đổi ca.')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold">Hướng dẫn dùng web</button>
+        </div>
+
+        <div id="aiChatMessages" class="max-h-60 overflow-y-auto space-y-2 pr-1 text-xs">
+          <div id="aiChatWelcome" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-slate-800 dark:text-indigo-100 leading-relaxed">
+            <b>Trợ Lý AI sẵn sàng hỗ trợ!</b> Bạn có thể bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp: lịch trực hôm nay, ca của bạn, ai đang rảnh để đổi ca, hoặc cách nộp ảnh báo cáo.
+          </div>
+        </div>
+
+        <!-- XEM TRƯỚC ẢNH ĐÍNH KÈM (ADMIN) -->
+        <div id="aiChatImagePreview" class="hidden flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- THANH NHẬP CHAT -->
+        <div class="flex items-end gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-700">
+          <label id="aiChatImageBtn" title="Gửi ảnh lịch (dành cho Admin)" class="hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition">
+            <i class="fa-solid fa-image"></i>
+            <input id="aiChatFileInput" type="file" multiple accept="image/*" class="hidden" onchange="onAiChatFilesSelected(this)" />
+          </label>
+          <textarea id="aiChatInput" rows="2" placeholder="Hỏi lịch trực, người rảnh đổi ca hoặc cách dùng web... (Enter để gửi)" onkeydown="handleAiChatKey(event)" class="flex-1 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs rounded-xl px-3 py-2 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          <button id="btnSendAiChat" onclick="sendAdminAiChat()" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow active:scale-95 transition">
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- THẺ LỜI CHÀO ĐỘNG LỰC & BẢNG VÀNG -->
     <div id="motivationBanner" class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-800 text-white p-3 shadow-md flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="text-[11px] font-extrabold text-amber-300" id="greetingLine">Chào ngày mới!</div>
         <div class="text-xs text-slate-100 mt-0.5 leading-snug" id="motivationQuote">Chúc các chiến binh một ca làm việc vui vẻ, bùng nổ doanh số!</div>
       </div>
-      <button onclick="openLeaderboardModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[10px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
-        <i class="fa-solid fa-trophy"></i>Bảng vàng
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openFeedbackModal()" class="px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+          <i class="fa-solid fa-comment-dots"></i>Góp ý
+        </button>
+        <button onclick="openLeaderboardModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[10px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+          <i class="fa-solid fa-trophy"></i>Bảng vàng
+        </button>
+      </div>
     </div>
 
     <!-- THẺ TÓM TẮT CÁ NHÂN & ĐẾM NGƯỢC CA SẮP TỚI -->
@@ -237,6 +303,7 @@
         <button onclick="toggleAdminAiChat(true)" class="font-extrabold text-indigo-700 dark:text-indigo-400"><i class="fa-solid fa-robot mr-1"></i>Chat AI điều phối</button>
         <button onclick="copyDayLineReport(false)" class="font-bold text-blue-700 dark:text-sky-400"><i class="fa-solid fa-share-nodes mr-1"></i>Copy lịch</button>
         <button onclick="openAdminAlertCenterModal()" class="font-bold text-rose-700 dark:text-rose-400"><i class="fa-solid fa-shield-halved mr-1"></i>Cảnh báo đỏ</button>
+        <button onclick="openAdminFeedbackInboxModal()" class="font-bold text-pink-700 dark:text-pink-400"><i class="fa-solid fa-inbox mr-1"></i>Hộp góp ý <span id="feedbackBadgeCount" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">0</span></button>
         <button onclick="openTemplatesModal()" class="font-bold text-purple-700 dark:text-purple-400"><i class="fa-solid fa-layer-group mr-1"></i>Lịch mẫu</button>
         <button onclick="rolloverToNewWeek()" class="font-extrabold text-teal-700 dark:text-teal-300"><i class="fa-solid fa-calendar-week mr-1"></i>Sang tuần mới</button>
         <button onclick="copyDayLineReport(true)" class="font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-bell mr-1"></i>Nhắc LINE</button>
@@ -275,8 +342,6 @@
         </button>
       </div>
 
-      <div id="conflictAlert" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 px-3 py-2.5 text-xs text-rose-800 dark:text-rose-200 font-semibold space-y-1.5"></div>
-
       <div id="dayTimelineCapture" class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200" id="dayHeaderTitle">Lịch hôm nay</span>
@@ -287,6 +352,8 @@
         </div>
         <div id="dayTimelineContainer" class="space-y-3"></div>
       </div>
+
+      <div id="conflictAlert" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 px-3 py-2.5 text-xs text-rose-800 dark:text-rose-200 font-semibold space-y-1.5"></div>
     </section>
 
     <!-- TAB 2: TUẦN -->
@@ -395,60 +462,6 @@
       </div>
     </section>
 
-    <!-- Ô CHAT TRỢ LÝ AI (LUÔN HIỂN THỊ CHO CẢ CHIẾN BINH & ADMIN) -->
-    <section id="adminAiChatSection" class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg overflow-hidden">
-      <div class="bg-gradient-to-r from-indigo-700 via-slate-900 to-indigo-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-robot text-sm"></i>
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold truncate" id="aiChatHeaderTitle">Trợ Lý AI ĐMX 7266 (Hỏi lịch & Hướng dẫn)</div>
-            <div class="text-[10px] text-indigo-200 truncate" id="aiChatHeaderSub">Hỏi lịch trực, tìm người rảnh đổi ca, xem hướng dẫn dùng web</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="clearAiChatHistory()" title="Xóa lịch sử chat" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
-            <i class="fa-solid fa-broom"></i>
-          </button>
-          <button onclick="toggleAdminAiChat()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">
-            <i class="fa-solid fa-chevron-down" id="aiChatToggleIcon"></i>
-          </button>
-        </div>
-      </div>
-
-      <div id="adminAiChatBody" class="p-3 space-y-2.5">
-        <!-- NÚT HỎI NHANH -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" onclick="quickAskAi('Hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">Lịch hôm nay</button>
-          <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">Ca của tôi</button>
-          <button type="button" onclick="quickAskAi('Hiện tại có ai đang rảnh để đổi ca không?')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold">Ai rảnh đổi ca?</button>
-          <button type="button" onclick="quickAskAi('Hướng dẫn ngắn gọn cách dùng web, báo cáo ảnh và đổi ca.')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold">Hướng dẫn dùng web</button>
-        </div>
-
-        <div id="aiChatMessages" class="max-h-80 overflow-y-auto space-y-2 pr-1 text-xs">
-          <div id="aiChatWelcome" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-slate-800 dark:text-indigo-100 leading-relaxed">
-            <b>Trợ Lý AI sẵn sàng hỗ trợ!</b> Bạn có thể bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp: lịch trực hôm nay, ca của bạn, ai đang rảnh để đổi ca, hoặc cách nộp ảnh báo cáo.
-          </div>
-        </div>
-
-        <!-- XEM TRƯỚC ẢNH ĐÍNH KÈM (ADMIN) -->
-        <div id="aiChatImagePreview" class="hidden flex items-center gap-2 overflow-x-auto pb-1"></div>
-
-        <!-- THANH NHẬP CHAT -->
-        <div class="flex items-end gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-700">
-          <label id="aiChatImageBtn" title="Gửi ảnh lịch (dành cho Admin)" class="hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition">
-            <i class="fa-solid fa-image"></i>
-            <input id="aiChatFileInput" type="file" multiple accept="image/*" class="hidden" onchange="onAiChatFilesSelected(this)" />
-          </label>
-          <textarea id="aiChatInput" rows="2" placeholder="Hỏi lịch trực, người rảnh đổi ca hoặc cách dùng web... (Enter để gửi)" onkeydown="handleAiChatKey(event)" class="flex-1 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs rounded-xl px-3 py-2 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-          <button id="btnSendAiChat" onclick="sendAdminAiChat()" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow active:scale-95 transition">
-            <i class="fa-solid fa-paper-plane text-xs"></i>
-          </button>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- THANH ĐIỀU HƯỚNG 5 TAB DƯỚI ĐÁY -->
@@ -485,6 +498,7 @@
     const STORAGE_KEY_PHOTOS = 'dmx7266_v5_photos';
     const STORAGE_KEY_HISTORY = 'dmx7266_v5_history';
     const STORAGE_KEY_TEMPLATES = 'dmx7266_v5_templates';
+    const STORAGE_KEY_FEEDBACK = 'dmx7266_v93_feedback';
     const STORAGE_KEY_LASTDATE = 'dmx7266_v5_lastdate';
 
     const AI_MODELS_PRIORITY = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
@@ -607,9 +621,7 @@
       { name: 'RAO MỜI', icon: 'fa-bullhorn', color: '#eab308', textDark: true, driveUrl: '', script: 'Kịch bản ngắn: Chào cô chú anh chị, ĐMX 7266 đang có ưu đãi sốc trong ngày, mời ghé tham quan!' },
       { name: 'LIVE FACEBOOK', icon: 'fa-brands fa-facebook', color: '#2563eb', textDark: false, driveUrl: '', script: 'Chuẩn bị ánh sáng, micro, kiểm tra sản phẩm mẫu trước giờ lên sóng Facebook 10 phút.' },
       { name: 'LIVE TIKTOK', icon: 'fa-brands fa-tiktok', color: '#111827', textDark: false, driveUrl: '', script: 'Lên sóng TikTok đúng lượt L1/L2, ghim giỏ hàng và tương tác bình luận liên tục.' },
-      { name: 'ROADSHOW', icon: 'fa-motorcycle', color: '#4f46e5', textDark: false, driveUrl: '', script: 'Kiểm tra cờ, loa, sạc đầy trước khi xuất phát. Chạy đúng lộ trình 25-30p, chụp 2-3 ảnh check-in.' },
-      { name: 'TRUYỀN THÔNG', icon: 'fa-share-nodes', color: '#0284c7', textDark: false, driveUrl: '' },
-      { name: 'VẬN HÀNH', icon: 'fa-screwdriver-wrench', color: '#059669', textDark: false, driveUrl: '' }
+      { name: 'ROADSHOW', icon: 'fa-motorcycle', color: '#4f46e5', textDark: false, driveUrl: '', script: 'Kiểm tra cờ, loa, sạc đầy trước khi xuất phát. Chạy đúng lộ trình 25-30p, chụp 2-3 ảnh check-in.' }
     ];
 
     const SECTION_STYLES = {
@@ -808,6 +820,7 @@
     let photoLog = JSON.parse(localStorage.getItem(STORAGE_KEY_PHOTOS) || '{}');
     let historyLog = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '{}');
     let templates = JSON.parse(localStorage.getItem(STORAGE_KEY_TEMPLATES) || '[]');
+    let feedbackList = JSON.parse(localStorage.getItem(STORAGE_KEY_FEEDBACK) || '[]');
     let lastCloudUpdatedAt = 0;
     let isPullingCloud = false;
     let tabHistoryStack = [];
@@ -825,7 +838,7 @@
     let userRole = 'guest';
     let undoSnapshot = null;
     const DEFAULT_SETTINGS = {
-      appTitle: 'LỊCH HÀNH ĐỘNG ĐMX 7266',
+      appTitle: '7266 CHECK LIST',
       logoUrl: './icon.png',
       themeColor: '#0f172a',
       bannerEnabled: false,
@@ -846,7 +859,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.2.0';
+    const APP_VERSION = '9.3.1';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -884,6 +897,18 @@
             changed = true;
           }
         });
+        // Loại bỏ tab TRUYỀN THÔNG & VẬN HÀNH
+        const beforeLen = data.categories.length;
+        data.categories = data.categories.filter(c => {
+          const u = String(c.name || '').trim().toUpperCase();
+          return u !== 'TRUYỀN THÔNG' && u !== 'VẬN HÀNH';
+        });
+        if (data.categories.length !== beforeLen) {
+          changed = true;
+          if (typeof activeCategory === 'string' && (activeCategory.toUpperCase() === 'TRUYỀN THÔNG' || activeCategory.toUpperCase() === 'VẬN HÀNH')) {
+            activeCategory = 'ALL';
+          }
+        }
         // Đảm bảo không trùng tên nếu bản cũ đã có cả 2
         const seen = new Set();
         data.categories = data.categories.filter(c => {
@@ -1068,7 +1093,9 @@
     function applyNoCodeSettings() {
       const s = appData.settings || DEFAULT_SETTINGS;
       const h1 = document.getElementById('appTitleHeading');
-      if (h1 && s.appTitle) h1.textContent = s.appTitle;
+      const cleanedTitle = (s.appTitle && !/tối thượng/i.test(s.appTitle) && s.appTitle !== 'LỊCH HÀNH ĐỘNG ĐMX 7266') ? s.appTitle : '7266 CHECK LIST';
+      if (h1) h1.textContent = cleanedTitle;
+      document.title = cleanedTitle;
       const hdr = document.getElementById('appHeader');
       if (hdr && s.themeColor) hdr.style.backgroundColor = s.themeColor;
       const logo = document.getElementById('appLogoImg');
@@ -1411,6 +1438,7 @@
       updateClock();
       updateMotivationBanner();
       updateAiChatRoleUI();
+      updateFeedbackBadge();
       setInterval(updateClock, 30000);
       populateStaffDropdown();
       renderWeekdayPills();
@@ -2052,12 +2080,19 @@
     /**********************************************************************
      * CẢNH BÁO TRÙNG LỊCH KÈM ĐỀ XUẤT NGƯỜI RẢNH & NÚT SỬA NHANH ADMIN
      **********************************************************************/
+    function isExemptFromConflict(actionName) {
+      const a = String(actionName || '').trim().toUpperCase();
+      return a === 'GIAO HÀNG' || a === 'ADMIN ONLINE' || a === 'ADMIN' || a.includes('ADMIN');
+    }
+
     function detectConflicts(list) {
       const box = document.getElementById('conflictAlert');
       const conflicts = [];
       for (let i = 0; i < list.length; i++) {
         for (let j = i + 1; j < list.length; j++) {
           const a = list[i], b = list[j];
+          // Lịch Giao Hàng và Admin không tính trùng lịch với các lịch khác
+          if (isExemptFromConflict(a.action) || isExemptFromConflict(b.action)) continue;
           const s1 = timeToMinutes(a.start), e1 = timeToMinutes(a.end), s2 = timeToMinutes(b.start), e2 = timeToMinutes(b.end);
           if (s1 !== -1 && s2 !== -1 && s1 < e2 && s2 < e1) {
             const pA = String(a.staff || '').split(/[-–,/]/).map(s => normalizeWarriorName(s)).filter(Boolean);
@@ -2612,7 +2647,7 @@
           dayId = selectedDay;
           dateStr = formatDateISO(getDateObjForWeekday(dayId));
         }
-        let actionName = String(t.action || 'VẬN HÀNH').toUpperCase().trim();
+        let actionName = String(t.action || (appData.categories && appData.categories[0] ? appData.categories[0].name : 'GIAO HÀNG')).toUpperCase().trim();
         if (actionName === 'LIVESTREAM') actionName = 'LIVE FACEBOOK';
         if (actionName === 'LIVESTREAM TIKTOK') actionName = 'LIVE TIKTOK';
         return {
@@ -3098,6 +3133,7 @@ Hãy trả lời ngắn gọn, thân thiện, thực tế bằng tiếng Việt.
             if (d.photoLog && typeof d.photoLog === 'object') { photoLog = d.photoLog; localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(photoLog)); }
             if (d.historyLog && typeof d.historyLog === 'object') { historyLog = d.historyLog; localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyLog)); }
             if (Array.isArray(d.templates) && d.templates.length) { templates = d.templates; localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates)); }
+            if (Array.isArray(d.feedbackList)) { feedbackList = d.feedbackList; localStorage.setItem(STORAGE_KEY_FEEDBACK, JSON.stringify(feedbackList)); updateFeedbackBadge(); }
             if (d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
             applyNoCodeSettings(); populateStaffDropdown(); renderCategoryPills(); renderWeekdayPills(); renderAll();
           }
@@ -3385,6 +3421,159 @@ Hãy trả lời ngắn gọn, thân thiện, thực tế bằng tiếng Việt.
       Swal.fire({
         title: 'Mã QR dán quầy / kho',
         html: `<div class="flex flex-col items-center gap-2"><img src="${qrSrc}" alt="QR Code" class="w-52 h-52 rounded-xl border p-1 bg-white" /><p class="text-[11px] text-slate-600 break-all">${escapeHtml(url)}</p><p class="text-[10px] text-emerald-700 font-bold">In mã này dán ở quầy thu ngân để các chiến binh quét mở lịch nhanh!</p></div>`,
+        confirmButtonText: 'Đóng'
+      });
+    }
+
+
+    /**********************************************************************
+     * [v9.3] HỘP GÓP Ý NHÂN VIÊN (ĐỒNG BỘ CLOUD + DỰ PHÒNG COPY LINE)
+     **********************************************************************/
+    function updateFeedbackBadge() {
+      const badge = document.getElementById('feedbackBadgeCount');
+      if (!badge) return;
+      const newCount = (feedbackList || []).filter(x => x.status !== 'done').length;
+      if (newCount > 0) {
+        badge.textContent = String(newCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function openFeedbackModal() {
+      const myName = document.getElementById('staffFilter')?.value || '';
+      const { value: form, isDenied } = await Swal.fire({
+        title: 'Góp ý xây dựng 7266 CHECK LIST',
+        width: 460,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 leading-snug">
+            Mọi góp ý về tính năng, báo lỗi web hay đề xuất lịch đều giúp siêu thị vận hành mượt hơn!
+          </div>
+          <div>
+            <label class="font-bold">Chủ đề</label>
+            <select id="fbCat" class="w-full border rounded-xl p-2 mt-0.5 bg-white">
+              <option value="Góp ý tính năng">Góp ý tính năng mới</option>
+              <option value="Báo lỗi web">Báo lỗi web / hiển thị</option>
+              <option value="Đề xuất lịch / vận hành">Đề xuất lịch / vận hành</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold">Tên chiến binh (có thể để trống nếu ẩn danh)</label>
+            <input id="fbSender" value="${escapeHtml(myName)}" placeholder="VD: Cường (hoặc để trống = Ẩn danh)" class="w-full border rounded-xl p-2 mt-0.5" />
+          </div>
+          <div>
+            <label class="font-bold">Nội dung góp ý</label>
+            <textarea id="fbMsg" rows="4" placeholder="Nhập góp ý ngắn gọn, rõ ràng..." class="w-full border rounded-xl p-2 mt-0.5"></textarea>
+          </div>
+        </div>`,
+        confirmButtonText: 'Gửi góp ý',
+        confirmButtonColor: '#e11d48',
+        showDenyButton: true,
+        denyButtonText: 'Copy gửi LINE',
+        denyButtonColor: '#059669',
+        showCancelButton: true,
+        cancelButtonText: 'Đóng',
+        preConfirm: () => {
+          const message = document.getElementById('fbMsg').value.trim();
+          if (!message) { Swal.showValidationMessage('Vui lòng nhập nội dung góp ý nhé!'); return false; }
+          return {
+            id: 'fb-' + Date.now(),
+            createdAt: new Date().toISOString(),
+            category: document.getElementById('fbCat').value,
+            sender: document.getElementById('fbSender').value.trim() || 'Ẩn danh',
+            message,
+            status: 'new'
+          };
+        }
+      });
+
+      if (isDenied) {
+        const msgTxt = (document.getElementById('fbMsg')?.value || '').trim();
+        const catTxt = document.getElementById('fbCat')?.value || 'Góp ý';
+        const sndTxt = (document.getElementById('fbSender')?.value || '').trim() || 'Ẩn danh';
+        const lineText = `[GÓP Ý ${catTxt}] từ ${sndTxt}: ${msgTxt || '(chưa nhập nội dung)'}`;
+        navigator.clipboard.writeText(lineText);
+        return Swal.fire({ icon: 'success', title: 'Đã copy góp ý gửi LINE!', timer: 1300, showConfirmButton: false });
+      }
+      if (!form) return;
+
+      feedbackList.unshift(form);
+      if (feedbackList.length > 200) feedbackList = feedbackList.slice(0, 200);
+      localStorage.setItem(STORAGE_KEY_FEEDBACK, JSON.stringify(feedbackList));
+      updateFeedbackBadge();
+
+      if (cloudCfg.gasUrl) {
+        try {
+          const r = await fetch(cloudCfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'saveFeedback', item: form })
+          });
+          const d = await r.json();
+          if (d && Array.isArray(d.feedbackList)) {
+            feedbackList = d.feedbackList;
+            localStorage.setItem(STORAGE_KEY_FEEDBACK, JSON.stringify(feedbackList));
+            updateFeedbackBadge();
+          }
+          if (d && d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
+        } catch (_) {}
+      }
+
+      Swal.fire({ icon: 'success', title: 'Cảm ơn bạn đã góp ý!', text: 'Admin sẽ xem và phản hồi sớm nhất.', timer: 1800, showConfirmButton: false });
+    }
+
+    function syncFeedbackListToCloud() {
+      localStorage.setItem(STORAGE_KEY_FEEDBACK, JSON.stringify(feedbackList));
+      updateFeedbackBadge();
+      if (cloudCfg.gasUrl) {
+        fetch(cloudCfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveFeedbackList', feedbackList })
+        }).catch(() => {});
+      }
+    }
+
+    function toggleFeedbackDone(id) {
+      const it = feedbackList.find(x => x.id === id);
+      if (!it) return;
+      it.status = it.status === 'done' ? 'new' : 'done';
+      syncFeedbackListToCloud();
+      openAdminFeedbackInboxModal();
+    }
+
+    function deleteFeedbackItem(id) {
+      feedbackList = feedbackList.filter(x => x.id !== id);
+      syncFeedbackListToCloud();
+      openAdminFeedbackInboxModal();
+    }
+
+    function openAdminFeedbackInboxModal() {
+      const listHtml = feedbackList.length
+        ? feedbackList.map(fb => {
+            const isDone = fb.status === 'done';
+            const dt = fb.createdAt ? new Date(fb.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+            return `<div class="p-2.5 rounded-xl border text-left text-xs space-y-1 ${isDone ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-amber-50 border-amber-300'}">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-extrabold">${escapeHtml(fb.category || 'Góp ý')}</span>
+                <span class="text-[10px] text-slate-500 font-semibold">${escapeHtml(dt)}</span>
+              </div>
+              <div class="font-bold text-blue-700">${escapeHtml(fb.sender || 'Ẩn danh')}</div>
+              <div class="text-slate-800 whitespace-pre-wrap leading-snug">${escapeHtml(fb.message || '')}</div>
+              <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/70">
+                <button type="button" onclick="toggleFeedbackDone('${escapeHtml(fb.id)}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white'}">${isDone ? 'Mở lại' : 'Đã xử lý'}</button>
+                <button type="button" onclick="deleteFeedbackItem('${escapeHtml(fb.id)}')" class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Xóa</button>
+              </div>
+            </div>`;
+          }).join('')
+        : '<p class="text-xs text-slate-500 py-4 text-center">Chưa có góp ý nào.</p>';
+
+      Swal.fire({
+        title: `Hộp góp ý (${feedbackList.filter(x => x.status !== 'done').length} mới)`,
+        width: 520,
+        html: `<div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">${listHtml}</div>`,
         confirmButtonText: 'Đóng'
       });
     }
