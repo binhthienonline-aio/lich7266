@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="9.4" />
+  <meta name="dmx-app-version" content="9.5" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -616,7 +616,7 @@
     }
 
     const DEFAULT_CATEGORIES = [
-      { name: 'GIAO HÀNG', icon: 'fa-car-side', color: '#0ea5e9', textDark: false, driveUrl: '', script: 'Kiểm tra phiếu giao, gọi trước xác nhận giờ hẹn, lắp đặt gọn gàng và chụp ảnh nghiệm thu đầy đủ!' },
+      { name: 'GIAO HÀNG', icon: 'fa-car-side', color: '#0ea5e9', textDark: false, driveUrl: '', enablePhoto: false, enableScript: true, enableSwap: true, enableDrive: false, lateGraceMinutes: 120, script: 'Kiểm tra phiếu giao, gọi trước xác nhận giờ hẹn và lắp đặt gọn gàng!' },
       { name: 'ADMIN ONLINE', icon: 'fa-headset', color: '#e11d48', textDark: false, driveUrl: '', script: 'Đăng bài đúng khung giờ, trực inbox Fanpage & Zalo OA phản hồi khách nhanh trong vòng 5 phút!' },
       { name: 'RAO MỜI', icon: 'fa-bullhorn', color: '#eab308', textDark: true, driveUrl: '', script: 'Kịch bản ngắn: Chào cô chú anh chị, ĐMX 7266 đang có ưu đãi sốc trong ngày, mời ghé tham quan!' },
       { name: 'LIVE FACEBOOK', icon: 'fa-brands fa-facebook', color: '#2563eb', textDark: false, driveUrl: '', script: 'Chuẩn bị ánh sáng, micro, kiểm tra sản phẩm mẫu trước giờ lên sóng Facebook 10 phút.' },
@@ -859,7 +859,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.4';
+    const APP_VERSION = '9.5';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -882,6 +882,19 @@
     function migrateLegacyLiveData(data) {
       if (!data || typeof data !== 'object') return false;
       let changed = false;
+      if (Array.isArray(data.categories) && !data.catFlagsV95) {
+        data.categories.forEach(c => {
+          const isGh = String(c.name || '').trim().toUpperCase() === 'GIAO HÀNG';
+          if (isGh) { c.enablePhoto = false; c.enableDrive = false; }
+          if (c.enablePhoto === undefined) c.enablePhoto = !isGh;
+          if (c.enableScript === undefined) c.enableScript = true;
+          if (c.enableSwap === undefined) c.enableSwap = true;
+          if (c.enableDrive === undefined) c.enableDrive = !isGh;
+          if (c.lateGraceMinutes === undefined) c.lateGraceMinutes = 120;
+        });
+        data.catFlagsV95 = true;
+        changed = true;
+      }
       if (Array.isArray(data.members) && !data.removedNoPhoneV94) {
         const dropSet = new Set(['minh', 'quyện', 'quyen', 'tường', 'tuong']);
         const prevLen = data.members.length;
@@ -992,7 +1005,22 @@
           if (!p.eventSheetRows) p.eventSheetRows = JSON.parse(JSON.stringify(DEFAULT_DATA.eventSheetRows));
           if (!p.checklistBoards) p.checklistBoards = JSON.parse(JSON.stringify(DEFAULT_DATA.checklistBoards));
           migrateLegacyLiveData(p);
-          p.categories = p.categories.map(c => ({ ...c, driveUrl: c.driveUrl || '', script: c.script || '', defaultStart: c.defaultStart || '09:00', defaultEnd: c.defaultEnd || '09:30', minPhotos: Number(c.minPhotos || 1) }));
+          p.categories = p.categories.map(c => {
+            const isGh = String(c.name || '').trim().toUpperCase() === 'GIAO HÀNG';
+            return {
+              ...c,
+              driveUrl: c.driveUrl || '',
+              script: c.script || '',
+              defaultStart: c.defaultStart || '09:00',
+              defaultEnd: c.defaultEnd || '09:30',
+              minPhotos: Number(c.minPhotos || 1),
+              enablePhoto: c.enablePhoto !== undefined ? !!c.enablePhoto : !isGh,
+              enableScript: c.enableScript !== undefined ? !!c.enableScript : true,
+              enableSwap: c.enableSwap !== undefined ? !!c.enableSwap : true,
+              enableDrive: c.enableDrive !== undefined ? !!c.enableDrive : !isGh,
+              lateGraceMinutes: c.lateGraceMinutes !== undefined ? Number(c.lateGraceMinutes) : 120
+            };
+          });
           p.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings || {});
           p.settings.tabs = Object.assign({}, DEFAULT_SETTINGS.tabs, (p.settings && p.settings.tabs) || {});
           p.settings.lineTemplates = Object.assign({}, DEFAULT_SETTINGS.lineTemplates, (p.settings && p.settings.lineTemplates) || {});
@@ -1037,14 +1065,26 @@
       if (isTaskDone(id)) {
         delete doneMap[id];
       } else {
-        doneMap[id] = { done: true, at, by };
+        const taskObj = (appData.tasks || []).find(t => t.id === id);
+        let isLate = false, lateMin = 0;
+        if (taskObj) {
+          const catMeta = getCatMeta(taskObj.action);
+          const grace = Number(catMeta.lateGraceMinutes !== undefined ? catMeta.lateGraceMinutes : 120);
+          const endMin = timeToMinutes(taskObj.end);
+          const nowMin = now.getHours() * 60 + now.getMinutes();
+          if (endMin !== -1 && taskObj.day === todayObj.id && nowMin > endMin + grace) {
+            isLate = true;
+            lateMin = nowMin - (endMin + grace);
+          }
+        }
+        doneMap[id] = { done: true, at, by, late: isLate, lateMin };
         fireSparkles();
         const myShifts = (appData.tasks || []).filter(t => t.day === selectedDay && (by !== 'Chiến binh' ? isMyTask(t.staff, by) : true));
         if (myShifts.length > 0 && myShifts.every(t => isTaskDone(t.id))) {
           setTimeout(() => fireFireworks(), 220);
           Swal.fire({ toast: true, position: 'top', icon: 'success', title: '🎆 BÙM! Bạn đã phá đảo toàn bộ ca hôm nay rồi!', showConfirmButton: false, timer: 2800 });
         } else {
-          Swal.fire({ toast: true, position: 'top', icon: 'success', title: getNextWittyDoneMessage(), showConfirmButton: false, timer: 2400 });
+          Swal.fire({ toast: true, position: 'top', icon: doneMap[id].late ? 'warning' : 'success', title: doneMap[id].late ? `⏰ Đã xong nhưng trễ hạn ${doneMap[id].lateMin}p (ghi nhận Bảng vàng)` : getNextWittyDoneMessage(), showConfirmButton: false, timer: 2600 });
         }
       }
       // [v9.2] Gửi tick hoàn thành theo TỪNG ca (taskId) để không ghi đè mất tick của người khác
@@ -1769,7 +1809,7 @@
                   </span>
                   ${t.note ? `<span class="text-[9px] text-amber-700 dark:text-amber-400 font-semibold truncate">• ${escapeHtml(t.note)}</span>` : ''}
                 </div>
-                ${doneMeta ? `<div class="text-[8.5px] text-emerald-700 dark:text-emerald-400 font-bold mt-0.5"><i class="fa-solid fa-check-double mr-0.5"></i>Xong ${escapeHtml(doneMeta.at)} (${escapeHtml(doneMeta.by)})</div>` : ''}
+                ${doneMeta ? `<div class="text-[8.5px] ${doneMeta.late ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'} font-bold mt-0.5"><i class="fa-solid ${doneMeta.late ? 'fa-clock' : 'fa-check-double'} mr-0.5"></i>Xong ${escapeHtml(doneMeta.at)} (${escapeHtml(doneMeta.by)})${doneMeta.late ? ` • Trễ ${doneMeta.lateMin || ''}p` : ' • Đúng giờ'}</div>` : ''}
               </div>
               <button onclick="toggleTaskDone('${t.id}')" title="Đánh dấu hoàn thành" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition active:scale-90 ${done ? 'bg-emerald-600 border-emerald-600 text-white shadow' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-300'}">
                 <i class="fa-solid fa-check text-[11px]"></i>
@@ -1778,12 +1818,10 @@
 
             <div class="task-action-bar flex items-center justify-between gap-1 border-t border-slate-100 dark:border-slate-800 flex-wrap">
               <div class="flex items-center gap-1 flex-wrap">
-                <button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition">
-                  <i class="fa-solid fa-camera text-[9px]"></i>${pl && pl.count ? `${pl.count} ảnh` : 'Ảnh'}
-                </button>
-                ${meta.script ? `<button onclick="openScriptModal('${escapeHtml(t.action)}')" title="Xem kịch bản / lộ trình" class="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-scroll text-[9px]"></i>KB</button>` : ''}
-                <button onclick="openSwapRequestModal('${t.id}')" title="Xin đổi ca / báo bận qua LINE" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-right-left text-[9px]"></i>Đổi ca</button>
-                ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" title="Mở thư mục Drive" class="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-[9px]"><i class="fa-brands fa-google-drive"></i></a>` : ''}
+                ${meta.enablePhoto !== false ? `<button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-camera text-[9px]"></i>${pl && pl.count ? `${pl.count} ảnh` : 'Ảnh'}</button>` : ''}
+                ${(meta.enableScript !== false && meta.script) ? `<button onclick="openScriptModal('${escapeHtml(t.action)}')" title="Xem kịch bản / lộ trình" class="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-scroll text-[9px]"></i>KB</button>` : ''}
+                ${meta.enableSwap !== false ? `<button onclick="openSwapRequestModal('${t.id}')" title="Xin đổi ca / báo bận qua LINE" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-right-left text-[9px]"></i>Đổi ca</button>` : ''}
+                ${(meta.enableDrive !== false && link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" title="Mở thư mục Drive" class="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-[9px]"><i class="fa-brands fa-google-drive"></i></a>` : ''}
               </div>
               ${isAdmin ? `
                 <div class="flex items-center gap-1">
@@ -1897,7 +1935,7 @@
           </div>
           <div>
             <label class="font-bold">Chọn ảnh nghiệm thu (chụp trực tiếp hoặc từ máy)</label>
-            <input id="prFiles" type="file" multiple accept="image/*" capture="environment" class="w-full border rounded-lg p-2 mt-1" />
+            <input id="prFiles" type="file" multiple accept="image/*" class="w-full border rounded-lg p-2 mt-1" />
           </div>
           <div>
             <label class="font-bold">Chiến binh báo cáo</label>
@@ -2536,7 +2574,13 @@
           <div class="grid grid-cols-3 gap-1.5">
             <input id="catStart_${idx}" type="time" value="${escapeHtml(c.defaultStart||'09:00')}" class="border rounded-lg p-1 text-[10px]" />
             <input id="catEnd_${idx}" type="time" value="${escapeHtml(c.defaultEnd||'09:30')}" class="border rounded-lg p-1 text-[10px]" />
-            <input id="catMinPh_${idx}" type="number" min="0" value="${Number(c.minPhotos||1)}" class="border rounded-lg p-1 text-[10px]" placeholder="Ảnh min" />
+            <input id="catGrace_${idx}" type="number" min="0" step="15" value="${c.lateGraceMinutes !== undefined ? Number(c.lateGraceMinutes) : 120}" class="border rounded-lg p-1 text-[10px]" title="Số phút cho phép báo cáo sau giờ kết thúc (mặc định 120p = 2h)" placeholder="Hạn trễ (p)" />
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap text-[10px] font-bold text-slate-700 pt-0.5">
+            <label class="flex items-center gap-1"><input id="catPhoto_${idx}" type="checkbox" ${c.enablePhoto !== false ? 'checked' : ''} />Chụp ảnh</label>
+            <label class="flex items-center gap-1"><input id="catKb_${idx}" type="checkbox" ${c.enableScript !== false ? 'checked' : ''} />Kịch bản</label>
+            <label class="flex items-center gap-1"><input id="catSwap_${idx}" type="checkbox" ${c.enableSwap !== false ? 'checked' : ''} />Đổi ca</label>
+            <label class="flex items-center gap-1"><input id="catDrv_${idx}" type="checkbox" ${c.enableDrive !== false ? 'checked' : ''} />Nút Drive</label>
           </div>
         </div>`).join('');
 
@@ -2558,7 +2602,11 @@
           scripts: cats.map((_, idx) => document.getElementById(`catScript_${idx}`).value.trim()),
           dStarts: cats.map((_, idx) => document.getElementById(`catStart_${idx}`).value),
           dEnds: cats.map((_, idx) => document.getElementById(`catEnd_${idx}`).value),
-          minPhs: cats.map((_, idx) => Number(document.getElementById(`catMinPh_${idx}`).value || 1)),
+          graces: cats.map((_, idx) => Number(document.getElementById(`catGrace_${idx}`).value || 120)),
+          enPhotos: cats.map((_, idx) => document.getElementById(`catPhoto_${idx}`).checked),
+          enKbs: cats.map((_, idx) => document.getElementById(`catKb_${idx}`).checked),
+          enSwaps: cats.map((_, idx) => document.getElementById(`catSwap_${idx}`).checked),
+          enDrvs: cats.map((_, idx) => document.getElementById(`catDrv_${idx}`).checked),
           newName: document.getElementById('newCatName').value.trim().toUpperCase(),
           newColor: document.getElementById('newCatColor').value,
           newDrive: document.getElementById('newCatDrive').value.trim()
@@ -2579,7 +2627,11 @@
         c.script = res.scripts[idx];
         c.defaultStart = res.dStarts[idx];
         c.defaultEnd = res.dEnds[idx];
-        c.minPhotos = res.minPhs[idx];
+        c.lateGraceMinutes = res.graces[idx];
+        c.enablePhoto = res.enPhotos[idx];
+        c.enableScript = res.enKbs[idx];
+        c.enableSwap = res.enSwaps[idx];
+        c.enableDrive = res.enDrvs[idx];
       });
       if (Object.keys(renameMap).length) {
         (appData.tasks || []).forEach(t => {
@@ -3367,13 +3419,32 @@ Hãy trả lời ngắn gọn, thân thiện, thực tế bằng tiếng Việt.
     }
 
     function openLeaderboardModal() {
-      const score = {};
-      Object.values(historyLog).forEach(dayMap => { Object.entries(dayMap || {}).forEach(([n, c]) => { score[normalizeWarriorName(n)] = (score[normalizeWarriorName(n)] || 0) + c; }); });
-      Object.values(doneMap).forEach(v => { if (v && typeof v === 'object' && v.done && v.by) score[normalizeWarriorName(v.by)] = (score[normalizeWarriorName(v.by)] || 0) + 1; });
-      const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const stats = {};
+      const ensure = (n) => {
+        const k = normalizeWarriorName(n);
+        if (!stats[k]) stats[k] = { onTime: 0, late: 0, total: 0 };
+        return stats[k];
+      };
+      Object.values(historyLog).forEach(dayMap => {
+        Object.entries(dayMap || {}).forEach(([n, c]) => {
+          const s = ensure(n);
+          s.onTime += Number(c || 0);
+          s.total += Number(c || 0);
+        });
+      });
+      Object.values(doneMap).forEach(v => {
+        if (v && typeof v === 'object' && v.done && v.by) {
+          const s = ensure(v.by);
+          if (v.late) s.late += 1; else s.onTime += 1;
+          s.total += 1;
+        }
+      });
+      const ranked = Object.entries(stats).sort((a, b) => (b[1].onTime - a[1].onTime) || (a[1].late - b[1].late) || (b[1].total - a[1].total)).slice(0, 12);
       const medals = ['Vàng', 'Bạc', 'Đồng'];
-      const html = ranked.length ? ranked.map(([n, c], i) => `<div class="flex items-center justify-between py-2 border-b text-xs"><span class="font-bold">${i < 3 ? `[${medals[i]}] ` : `${i+1}. `}${escapeHtml(n)}</span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${c} ca xong</span></div>`).join('') : '<p class="text-xs text-slate-500">Chưa có dữ liệu hoàn thành. Hãy tick ca đầu tiên nhé!</p>';
-      Swal.fire({ title: 'Bảng vàng Chiến binh', html: `<div class="max-h-72 overflow-y-auto">${html}</div>`, confirmButtonText: 'Đóng' });
+      const html = ranked.length
+        ? ranked.map(([n, s], i) => `<div class="flex items-center justify-between gap-2 py-2 border-b text-xs"><span class="font-bold">${i < 3 ? `[${medals[i]}] ` : `${i+1}. `}${escapeHtml(n)}</span><div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${s.onTime} đúng giờ</span>${s.late > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">${s.late} trễ</span>` : ''}</div></div>`).join('')
+        : '<p class="text-xs text-slate-500">Chưa có dữ liệu hoàn thành. Hãy tick ca đầu tiên nhé!</p>';
+      Swal.fire({ title: 'Bảng vàng Chiến binh', html: `<p class="text-[11px] text-slate-500 mb-2">Xếp hạng ưu tiên số ca <b>đúng giờ</b> (tối đa sau 2h kể từ giờ kết thúc ca).</p><div class="max-h-72 overflow-y-auto">${html}</div>`, confirmButtonText: 'Đóng' });
     }
 
     function openAdminAlertCenterModal() {
