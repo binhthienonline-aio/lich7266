@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="9.7" />
+  <meta name="dmx-app-version" content="9.8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -42,8 +42,51 @@
     .card-shadow { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08); }
     .dark .card-shadow { box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4); }
     .my-shift-glow {
-      border: 2px solid #10b981 !important;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.26) !important;
+      position: relative;
+      border: 3px solid #f59e0b !important;
+      background: linear-gradient(90deg, rgba(254, 243, 199, 0.55) 0%, rgba(255, 255, 255, 1) 50%, rgba(254, 243, 199, 0.55) 100%) !important;
+      animation: myShiftFlashLight 1.15s ease-in-out infinite !important;
+      z-index: 2;
+    }
+    .dark .my-shift-glow {
+      border: 3px solid #fde047 !important;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.96) 50%, rgba(245, 158, 11, 0.22) 100%) !important;
+      animation: myShiftFlashDark 1.15s ease-in-out infinite !important;
+      z-index: 2;
+    }
+    @keyframes myShiftFlashLight {
+      0%, 100% {
+        border-color: #ea580c !important;
+        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55), 0 0 18px rgba(245, 158, 11, 0.8), 0 4px 14px rgba(234, 88, 12, 0.45) !important;
+      }
+      50% {
+        border-color: #facc15 !important;
+        box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.75), 0 0 26px rgba(250, 204, 21, 0.95), 0 4px 16px rgba(245, 158, 11, 0.55) !important;
+      }
+    }
+    @keyframes myShiftFlashDark {
+      0%, 100% {
+        border-color: #f97316 !important;
+        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.7), 0 0 20px rgba(249, 115, 22, 0.85), inset 0 0 12px rgba(249, 115, 22, 0.2) !important;
+      }
+      50% {
+        border-color: #fde047 !important;
+        box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.9), 0 0 30px rgba(253, 224, 71, 0.95), inset 0 0 16px rgba(253, 224, 71, 0.28) !important;
+      }
+    }
+    .my-shift-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #ffffff !important;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+      animation: pulseBadge 1.15s infinite;
     }
     .now-badge { animation: pulseBadge 1.5s infinite; }
     @keyframes pulseBadge {
@@ -309,6 +352,7 @@
         <button onclick="openTemplatesModal()" class="font-bold text-purple-700 dark:text-purple-400"><i class="fa-solid fa-layer-group mr-1"></i>Lịch mẫu</button>
         <button onclick="rolloverToNewWeek()" class="font-extrabold text-teal-700 dark:text-teal-300"><i class="fa-solid fa-calendar-week mr-1"></i>Sang tuần mới</button>
         <button onclick="copyDayLineReport(true)" class="font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-bell mr-1"></i>Nhắc LINE</button>
+        <button onclick="export30DayReportSheet()" class="font-extrabold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-table-list mr-1"></i>Xuất Sheet 30 ngày</button>
         <button onclick="exportToExcel()" class="font-bold text-teal-700 dark:text-teal-400"><i class="fa-solid fa-file-excel mr-1"></i>Xuất Excel</button>
         <button onclick="exportDataBackup()" class="font-bold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-download mr-1"></i>Sao lưu</button>
         <button onclick="importDataBackup()" class="font-bold text-indigo-700 dark:text-indigo-400"><i class="fa-solid fa-upload mr-1"></i>Nạp JSON</button>
@@ -496,7 +540,7 @@
     const STORAGE_KEY_DONE = 'dmx7266_v4_done';
     const STORAGE_KEY_STAFF = 'dmx7266_v4_staff';
     const STORAGE_KEY_CFG = 'dmx7266_v4_cfg';
-    const STORAGE_KEY_THEME = 'dmx7266_v4_theme';
+    const STORAGE_KEY_THEME = 'dmx7266_v98_theme';
     const STORAGE_KEY_PHOTOS = 'dmx7266_v5_photos';
     const STORAGE_KEY_HISTORY = 'dmx7266_v5_history';
     const STORAGE_KEY_TEMPLATES = 'dmx7266_v5_templates';
@@ -913,7 +957,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.7';
+    const APP_VERSION = '9.8';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -1584,7 +1628,7 @@
       if (icon) icon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
       localStorage.setItem(STORAGE_KEY_THEME, theme);
     }
-    function toggleTheme() { applyTheme((localStorage.getItem(STORAGE_KEY_THEME) || 'light') === 'dark' ? 'light' : 'dark'); }
+    function toggleTheme() { applyTheme((localStorage.getItem(STORAGE_KEY_THEME) || 'dark') === 'dark' ? 'light' : 'dark'); }
 
     function updateAiChatRoleUI() {
       const title = document.getElementById('aiChatHeaderTitle');
@@ -1605,7 +1649,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'light');
+      applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'dark');
       applyNoCodeSettings();
       checkDailyAutoReset();
       updateClock();
@@ -1928,7 +1972,7 @@
             <div class="flex items-start justify-between gap-1.5">
               <div class="min-w-0 leading-tight">
                 <div class="text-[11px] font-extrabold text-slate-900 dark:text-white truncate ${done ? 'line-through' : ''}">
-                  ${isPinned ? '<i class="fa-solid fa-thumbtack text-amber-500 mr-1 text-[9px]"></i>' : ''}${escapeHtml(t.title || t.action)}
+                  ${mine ? '<span class="my-shift-pill mr-1"><i class="fa-solid fa-bolt"></i>CA CỦA BẠN</span>' : ''}${isPinned ? '<i class="fa-solid fa-thumbtack text-amber-500 mr-1 text-[9px]"></i>' : ''}${escapeHtml(t.title || t.action)}
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                   <span class="text-[10.5px] font-bold text-blue-700 dark:text-sky-400 truncate">
@@ -2373,7 +2417,7 @@
                 </div>
                 <div class="flex-1 p-2.5 flex flex-col justify-between gap-1.5 min-w-0">
                   <div>
-                    <div class="text-xs font-extrabold truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escapeHtml(ev.location)}</div>
+                    <div class="text-xs font-extrabold truncate">${mine ? '<span class="my-shift-pill mr-1"><i class="fa-solid fa-bolt"></i>CA CỦA BẠN</span>' : ''}<i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escapeHtml(ev.location)}</div>
                     <div class="text-[11px] font-bold text-blue-700 dark:text-sky-400 mt-0.5">${escapeHtml(cleanStaff)} • <span class="text-slate-500 dark:text-slate-400 font-semibold">${escapeHtml(ev.period)}</span></div>
                   </div>
                   <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
@@ -3405,7 +3449,166 @@ Quy tắc trả lời:
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.tasks || []), 'LichNgay');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.categories || []), 'HanhDong_Drive');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.eventSheetRows || []), 'SuKienTongQuan');
-      XLSX.writeFile(wb, `DMX7266_v8_${getTodayDateStr()}.xlsx`);
+      XLSX.writeFile(wb, `DMX7266_v98_${getTodayDateStr()}.xlsx`);
+    }
+
+    function build30DayReportRows() {
+      const today = new Date();
+      const validDates = [];
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        validDates.push(formatDateISO(d));
+      }
+      const validSet = new Set(validDates);
+      const todayStr = getTodayDateStr();
+      const dailyStats = {}; // date -> name -> { total, onTime, late, photos }
+      const ensure = (dateKey, name) => {
+        const n = normalizeWarriorName(name);
+        if (!n) return null;
+        if (!dailyStats[dateKey]) dailyStats[dateKey] = {};
+        if (!dailyStats[dateKey][n]) dailyStats[dateKey][n] = { total: 0, onTime: 0, late: 0, photos: 0 };
+        return dailyStats[dateKey][n];
+      };
+
+      // Merge historyLog (last 30 days)
+      Object.entries(historyLog || {}).forEach(([dateKey, dayMap]) => {
+        if (!validSet.has(dateKey)) return;
+        Object.entries(dayMap || {}).forEach(([name, val]) => {
+          const st = ensure(dateKey, name);
+          if (!st) return;
+          if (val && typeof val === 'object') {
+            st.total += Number(val.total || (Number(val.onTime || 0) + Number(val.late || 0)));
+            st.onTime += Number(val.onTime || 0);
+            st.late += Number(val.late || 0);
+            st.photos += Number(val.photos || 0);
+          } else {
+            const c = Number(val || 0);
+            st.total += c;
+            st.onTime += c;
+          }
+        });
+      });
+
+      // Merge today's live doneMap
+      Object.values(doneMap || {}).forEach(v => {
+        if (v && typeof v === 'object' && v.done && v.by) {
+          const st = ensure(todayStr, v.by);
+          if (!st) return;
+          st.total += 1;
+          if (v.late) st.late += 1; else st.onTime += 1;
+        }
+      });
+
+      const detailRows = [];
+      const sumMap = {};
+      Object.keys(dailyStats).sort().reverse().forEach(dateKey => {
+        const [yy, mm, dd] = dateKey.split('-').map(Number);
+        const wObj = WEEKDAYS.find(w => w.jsDay === new Date(yy, mm - 1, dd).getDay());
+        const thuLabel = wObj ? wObj.full : '';
+        Object.entries(dailyStats[dateKey]).forEach(([name, st]) => {
+          const rate = st.total > 0 ? Math.round((st.onTime / st.total) * 100) : 0;
+          detailRows.push({
+            'Ngày': dateKey,
+            'Thứ': thuLabel,
+            'Chiến binh': name,
+            'Tổng ca xong': st.total,
+            'Đúng giờ': st.onTime,
+            'Trễ hạn': st.late,
+            'Tỷ lệ đúng giờ (%)': rate,
+            'Số ảnh báo cáo': st.photos
+          });
+          if (!sumMap[name]) sumMap[name] = { days: new Set(), total: 0, onTime: 0, late: 0, photos: 0 };
+          sumMap[name].days.add(dateKey);
+          sumMap[name].total += st.total;
+          sumMap[name].onTime += st.onTime;
+          sumMap[name].late += st.late;
+          sumMap[name].photos += st.photos;
+        });
+      });
+
+      const summaryRows = Object.entries(sumMap)
+        .sort((a, b) => (b[1].onTime - a[1].onTime) || (a[1].late - b[1].late) || (b[1].total - a[1].total))
+        .map(([name, s], idx) => ({
+          'Hạng': idx + 1,
+          'Chiến binh': name,
+          'Số ngày có báo cáo': s.days.size,
+          'Tổng ca xong': s.total,
+          'Đúng giờ': s.onTime,
+          'Trễ hạn': s.late,
+          'Tỷ lệ đúng giờ (%)': s.total > 0 ? Math.round((s.onTime / s.total) * 100) : 0,
+          'Tổng ảnh báo cáo': s.photos
+        }));
+
+      return { detailRows, summaryRows, daysCount: Object.keys(dailyStats).length };
+    }
+
+    function download30DayExcelLocal() {
+      if (typeof XLSX === 'undefined') return Swal.fire({ icon: 'error', title: 'Không tải được thư viện Excel!' });
+      const { detailRows, summaryRows } = build30DayReportRows();
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ 'Thông báo': 'Chưa có dữ liệu 30 ngày' }]), 'TONG_HOP_30_NGAY');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ 'Thông báo': 'Chưa có dữ liệu 30 ngày' }]), 'BAO_CAO_30_NGAY');
+      XLSX.writeFile(wb, `DMX7266_BaoCao_30Ngay_${getTodayDateStr()}.xlsx`);
+    }
+
+    async function export30DayReportSheet() {
+      const { detailRows, summaryRows, daysCount } = build30DayReportRows();
+      if (!cloudCfg.gasUrl) {
+        download30DayExcelLocal();
+        return Swal.fire({
+          icon: 'success',
+          title: 'Đã tải file Excel báo cáo 30 ngày!',
+          text: 'Chưa gắn link Apps Script (/exec) nên hệ thống xuất file .xlsx trực tiếp về máy.'
+        });
+      }
+
+      Swal.fire({
+        title: 'Đang xuất báo cáo 30 ngày lên Google Sheet...',
+        html: 'Tạo & cập nhật 2 tab <b>TONG_HOP_30_NGAY</b> và <b>BAO_CAO_30_NGAY</b>',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const r = await fetch(cloudCfg.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'export30DayReportSheet',
+            historyLog,
+            doneMap,
+            photoLog,
+            members: getAllMembersList()
+          })
+        });
+        const d = await r.json();
+        if (d && d.status === 'ok' && d.sheetUrl) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Đã xuất Google Sheet 30 ngày!',
+            html: `<div class="text-xs text-slate-700 leading-relaxed space-y-2">
+              <p>Đã đồng bộ dữ liệu <b>${d.daysCount ?? daysCount} ngày</b> • <b>${d.rowsCount ?? detailRows.length} dòng chi tiết</b> • <b>${d.membersCount ?? summaryRows.length} chiến binh</b>.</p>
+              <div class="flex flex-col gap-2 pt-2">
+                <a href="${escapeHtml(d.sheetUrl)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-block">📊 Mở Google Sheet 30 ngày</a>
+                <button type="button" onclick="download30DayExcelLocal()" class="px-4 py-2 rounded-xl bg-slate-800 text-amber-300 font-bold">⬇️ Tải thêm file Excel (.xlsx)</button>
+              </div>
+            </div>`,
+            confirmButtonText: 'Đóng'
+          });
+          return;
+        }
+        throw new Error((d && d.message) || 'Backend chưa hỗ trợ action export30DayReportSheet (hãy cập nhật Code.gs v9.8)');
+      } catch (err) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Chưa đồng bộ được Google Sheet',
+          html: `<div class="text-xs text-slate-700 leading-relaxed">${escapeHtml(err.message)}<br/><br/>Bạn vẫn có thể tải ngay file Excel 30 ngày về máy.</div>`,
+          confirmButtonText: 'Tải Excel 30 ngày ngay',
+          confirmButtonColor: '#059669',
+          showCancelButton: true,
+          cancelButtonText: 'Đóng'
+        }).then(res => { if (res.isConfirmed) download30DayExcelLocal(); });
+      }
     }
 
     function copyMyScheduleLine() {
@@ -3676,7 +3879,14 @@ Quy tắc trả lời:
       const html = ranked.length
         ? ranked.map(([n, s], i) => `<div class="flex items-center justify-between gap-2 py-2 border-b text-xs"><span class="font-bold">${i < 3 ? `[${medals[i]}] ` : `${i+1}. `}${escapeHtml(n)}</span><div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${s.onTime} đúng giờ</span>${s.late > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">${s.late} trễ</span>` : ''}</div></div>`).join('')
         : '<p class="text-xs text-slate-500">Chưa có dữ liệu hoàn thành. Hãy tick ca đầu tiên nhé!</p>';
-      Swal.fire({ title: 'Bảng vàng Chiến binh', html: `<p class="text-[11px] text-slate-500 mb-2">Xếp hạng ưu tiên số ca <b>đúng giờ</b> (tối đa sau 2h kể từ giờ kết thúc ca).</p><div class="max-h-72 overflow-y-auto">${html}</div>`, confirmButtonText: 'Đóng' });
+      Swal.fire({
+        title: 'Bảng vàng Chiến binh',
+        html: `<p class="text-[11px] text-slate-500 mb-2">Xếp hạng ưu tiên số ca <b>đúng giờ</b> (tối đa sau 2h kể từ giờ kết thúc ca).</p><div class="max-h-72 overflow-y-auto">${html}</div>`,
+        showDenyButton: true,
+        denyButtonText: 'Xuất Sheet 30 ngày',
+        denyButtonColor: '#059669',
+        confirmButtonText: 'Đóng'
+      }).then(r => { if (r.isDenied) export30DayReportSheet(); });
     }
 
     function openAdminAlertCenterModal() {
