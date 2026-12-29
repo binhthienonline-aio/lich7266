@@ -1643,13 +1643,16 @@
       Swal.close();
       if (name) {
         fireFireworks();
+        const welcomeMsg = (typeof getRandomWelcomeMessage === 'function')
+          ? getRandomWelcomeMessage()
+          : 'Chúc ca làm rực rỡ!';
         Swal.fire({
           toast: true,
           position: 'top',
           icon: 'success',
-          title: `🎆 Chào Chiến Binh ${name}! Chúc ca làm rực rỡ!`,
+          title: `🎆 Chào Chiến Binh ${name}! ${welcomeMsg}`,
           showConfirmButton: false,
-          timer: 2000
+          timer: 3500
         });
       }
     }
