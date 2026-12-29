@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="9.3.1" />
+  <meta name="dmx-app-version" content="9.4" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -632,7 +632,7 @@
     };
 
     const DEFAULT_DATA = {
-      members: ['Thiên','Cường','Thảo','Toàn','Nhật','Hùng','Nhi','Hiền','Loan','Lam','Tâm','Quyền','Tân','Nhung','Lượng','Phượng','Huy','Nhất','Tường','Quyện','Tú','Minh'],
+      members: ['Thiên','Cường','Thảo','Toàn','Nhật','Hùng','Nhi','Hiền','Loan','Lam','Tâm','Quyền','Tân','Nhung','Lượng','Phượng','Huy','Nhất','Tú'],
       categories: DEFAULT_CATEGORIES,
       eventSheetTitle: 'ĐMM Hòa Hiệp Trung - HÀNH ĐỘNG VƯỢT TRỘI DOANH THU 10 NGÀY EVENT',
       eventDayCols: ['N9', 'N10', 'N11', 'N12'],
@@ -859,7 +859,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.3.1';
+    const APP_VERSION = '9.4';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -882,6 +882,13 @@
     function migrateLegacyLiveData(data) {
       if (!data || typeof data !== 'object') return false;
       let changed = false;
+      if (Array.isArray(data.members) && !data.removedNoPhoneV94) {
+        const dropSet = new Set(['minh', 'quyện', 'quyen', 'tường', 'tuong']);
+        const prevLen = data.members.length;
+        data.members = data.members.filter(m => !dropSet.has(String(m || '').trim().toLowerCase()));
+        data.removedNoPhoneV94 = true;
+        if (data.members.length !== prevLen) changed = true;
+      }
       if (Array.isArray(data.categories)) {
         data.categories.forEach(c => {
           const upper = String(c.name || '').trim().toUpperCase();
@@ -1093,7 +1100,7 @@
     function applyNoCodeSettings() {
       const s = appData.settings || DEFAULT_SETTINGS;
       const h1 = document.getElementById('appTitleHeading');
-      const cleanedTitle = (s.appTitle && !/Hành Động/i.test(s.appTitle) && s.appTitle !== 'LỊCH HÀNH ĐỘNG ĐMX 7266') ? s.appTitle : '7266 CHECK LIST';
+      const cleanedTitle = (s.appTitle && !/tối thượng/i.test(s.appTitle) && s.appTitle !== 'LỊCH HÀNH ĐỘNG ĐMX 7266') ? s.appTitle : '7266 CHECK LIST';
       if (h1) h1.textContent = cleanedTitle;
       document.title = cleanedTitle;
       const hdr = document.getElementById('appHeader');
