@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="9.5" />
+  <meta name="dmx-app-version" content="9.6" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -180,12 +180,14 @@
       </div>
 
       <div id="adminAiChatBody" class="p-3 space-y-2.5">
-        <!-- NÚT HỎI NHANH -->
+        <!-- NÚT HỎI NHANH (DÙNG CHUNG TOÀN NHÂN VIÊN, TỐI ƯU THEO NGƯỜI GỬI) -->
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" onclick="quickAskAi('Hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">Lịch hôm nay</button>
-          <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">Ca của tôi</button>
-          <button type="button" onclick="quickAskAi('Hiện tại có ai đang rảnh để đổi ca không?')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold">Ai rảnh đổi ca?</button>
-          <button type="button" onclick="quickAskAi('Hướng dẫn ngắn gọn cách dùng web, báo cáo ảnh và đổi ca.')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold">Hướng dẫn dùng web</button>
+          <button type="button" onclick="quickAskAi('Lịch hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">📅 Lịch hôm nay</button>
+          <button type="button" onclick="quickAskAi('Ngày mai có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-200 text-[10px] font-bold">⏭️ Lịch ngày mai</button>
+          <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">👤 Ca tôi hôm nay</button>
+          <button type="button" onclick="quickAskAi('Liệt kê toàn bộ lịch ca cả tuần của tôi theo thứ tự ngày.')" class="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-700 text-teal-700 dark:text-teal-200 text-[10px] font-bold">🗓️ Ca cả tuần của tôi</button>
+          <button type="button" onclick="quickAskAi('Hiện tại có ai đang rảnh để đổi ca giúp tôi không?')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold">🔄 Ai rảnh đổi ca?</button>
+          <button type="button" onclick="quickAskAi('Hướng dẫn ngắn gọn cách dùng web, báo cáo ảnh và đổi ca.')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold">💡 Hướng dẫn web</button>
         </div>
 
         <div id="aiChatMessages" class="max-h-60 overflow-y-auto space-y-2 pr-1 text-xs">
@@ -859,7 +861,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '9.5';
+    const APP_VERSION = '9.6';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -1463,18 +1465,15 @@
       const imgBtn = document.getElementById('aiChatImageBtn');
       const inp = document.getElementById('aiChatInput');
       const welcome = document.getElementById('aiChatWelcome');
-      if (isAdmin) {
-        if (title) title.textContent = 'Trợ Lý AI Điều Phối Lịch (Quyền Admin)';
-        if (sub) sub.textContent = 'Gửi ảnh lịch / dán text • Tự đổi Thứ ↔ Ngày & tạo nút Cộng dồn / Thay thế';
-        if (imgBtn) imgBtn.classList.remove('hidden');
-        if (inp) inp.placeholder = 'Dán lịch, gửi ảnh hoặc hỏi AI... (Enter để gửi, Shift+Enter xuống dòng)';
-        if (welcome) welcome.innerHTML = '<b>AI Trợ Lý (Admin) sẵn sàng!</b> Admin cứ dán tin nhắn lịch hoặc bấm <b>kẹp ảnh</b> để gửi nhiều ảnh cùng lúc. Em tự bỏ chữ <i>anh/chị/c/a/chú</i>, tự đổi <b>Thứ ↔ Ngày</b> và tạo nút <b>Cộng dồn / Thay thế</b> 1 chạm!';
-      } else {
-        if (title) title.textContent = 'Trợ Lý AI ĐMX 7266 (Hỏi lịch & Hướng dẫn)';
-        if (sub) sub.textContent = 'Hỏi lịch trực, tìm người rảnh đổi ca, xem hướng dẫn dùng web';
-        if (imgBtn) imgBtn.classList.add('hidden');
-        if (inp) inp.placeholder = 'Hỏi lịch trực, người rảnh đổi ca hoặc cách dùng web... (Enter để gửi)';
-        if (welcome) welcome.innerHTML = '<b>Trợ Lý AI sẵn sàng hỗ trợ!</b> Bạn có thể bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp: lịch trực hôm nay, ca của bạn, ai đang rảnh để đổi ca, hoặc cách nộp ảnh báo cáo.';
+      const sender = document.getElementById('staffFilter')?.value || '';
+      if (title) title.textContent = sender ? `Trợ Lý AI — Chiến binh ${sender}` : 'Trợ Lý AI ĐMX 7266 (Dùng chung)';
+      if (sub) sub.textContent = 'Hỏi lịch hôm nay / ngày mai / cả tuần • Tìm người rảnh đổi ca • Hướng dẫn';
+      if (imgBtn) imgBtn.classList.add('hidden');
+      if (inp) inp.placeholder = sender ? `Hỏi nhanh lịch ca cho ${sender}, người rảnh đổi ca...` : 'Hỏi lịch trực, người rảnh đổi ca hoặc cách dùng web...';
+      if (welcome) {
+        welcome.innerHTML = sender
+          ? `<b>Chào Chiến binh ${escapeHtml(sender)}!</b> Em đã nắm sẵn toàn bộ lịch tuần (T2–CN). Bạn bấm các nút hỏi nhanh ở trên hoặc hỏi trực tiếp lịch hôm nay, ngày mai, cả tuần hay người rảnh đổi ca nhé!`
+          : '<b>Trợ Lý AI dùng chung cho toàn bộ nhân viên!</b> Chọn tên ở thanh <b>"Tôi là:"</b> để em cá nhân hóa câu trả lời, hoặc bấm các nút hỏi nhanh ở trên nhé.';
       }
     }
 
@@ -1595,6 +1594,7 @@
     function onStaffFilterChange() {
       localStorage.setItem(STORAGE_KEY_STAFF, document.getElementById('staffFilter').value);
       updateStaffPickerButtonLabel();
+      updateAiChatRoleUI();
       renderAll();
     }
 
@@ -2665,15 +2665,37 @@
       Swal.fire({ icon: 'success', title: `Đã nhân bản ${cloned.length} ca sang ${target}!` });
     }
 
+    function getTaskSortTimestamp(t) {
+      if (t.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(t.dateStr)) {
+        const [yy, mm, dd] = t.dateStr.split('-').map(Number);
+        return new Date(yy, mm - 1, dd).getTime();
+      }
+      return getDateObjForWeekday(t.day).getTime();
+    }
+
     async function openSearchModal() {
-      const { value: kw } = await Swal.fire({ title: 'Tìm nhanh ca / sự kiện / chiến binh', input: 'text', inputPlaceholder: 'Gõ tên (VD: Cường, Live Facebook, Nhung...)', confirmButtonText: 'Tìm', showCancelButton: true });
+      const { value: kw } = await Swal.fire({ title: 'Tìm nhanh ca / sự kiện / chiến binh', input: 'text', inputPlaceholder: 'Gõ tên (VD: Huy, Cường, Live Facebook...)', confirmButtonText: 'Tìm', showCancelButton: true });
       if (!kw) return;
       const q = normalizeWarriorName(kw).toLowerCase() || kw.trim().toLowerCase();
-      const hits = (appData.tasks || []).filter(t => (t.staff + ' ' + t.title + ' ' + t.action + ' ' + t.note).toLowerCase().includes(q));
+      const hits = (appData.tasks || [])
+        .filter(t => (t.staff + ' ' + t.title + ' ' + t.action + ' ' + t.note + ' ' + t.day).toLowerCase().includes(q))
+        .sort((a, b) => {
+          const da = getTaskSortTimestamp(a);
+          const db = getTaskSortTimestamp(b);
+          if (da !== db) return da - db;
+          const ta = timeToMinutes(a.start);
+          const tb = timeToMinutes(b.start);
+          if (ta !== tb) return (ta === -1 ? 9999 : ta) - (tb === -1 ? 9999 : tb);
+          return getActionPriority(a.action) - getActionPriority(b.action);
+        });
       const html = hits.length
-        ? hits.slice(0, 25).map(t => `<div class="text-left p-2 border-b text-xs"><b>${t.day} (${formatDateShort(getDateObjForWeekday(t.day))}) • ${t.timeLabel}</b> [${t.action}]<br/>${escapeHtml(normalizeStaffString(t.staff))} — ${escapeHtml(t.title)}</div>`).join('')
+        ? hits.slice(0, 60).map(t => {
+            const dShort = formatDateShort(t.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(t.dateStr) ? new Date(t.dateStr + 'T00:00:00') : getDateObjForWeekday(t.day));
+            const isDone = isTaskDone(t.id);
+            return `<div class="text-left p-2 border-b text-xs ${isDone ? 'opacity-60' : ''}"><b>${t.day} (${dShort}) • ${escapeHtml(t.timeLabel || (t.start + '-' + t.end))}</b> <span class="px-1 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">[${escapeHtml(t.action)}]</span>${isDone ? ' <span class="text-emerald-600 font-bold">✓</span>' : ''}<br/>${escapeHtml(normalizeStaffString(t.staff))} — ${escapeHtml(t.title)}</div>`;
+          }).join('')
         : '<p class="text-xs text-slate-500">Không tìm thấy kết quả phù hợp.</p>';
-      Swal.fire({ title: `Tìm thấy ${hits.length} ca`, html: `<div class="max-h-72 overflow-y-auto">${html}</div>` });
+      Swal.fire({ title: `Tìm thấy ${hits.length} ca (xếp theo ngày)`, html: `<div class="max-h-80 overflow-y-auto">${html}</div>`, confirmButtonText: 'Đóng' });
     }
 
     /**********************************************************************
@@ -2852,7 +2874,12 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
     function quickAskAi(promptText) {
       const inp = document.getElementById('aiChatInput');
       if (!inp) return;
-      inp.value = promptText;
+      const sender = document.getElementById('staffFilter')?.value || '';
+      let finalPrompt = promptText;
+      if (sender && /của tôi/i.test(promptText)) {
+        finalPrompt = promptText.replace(/của tôi/gi, `của ${sender}`);
+      }
+      inp.value = finalPrompt;
       const body = document.getElementById('adminAiChatBody');
       if (body && body.classList.contains('hidden')) toggleAdminAiChat(true);
       sendAdminAiChat();
@@ -2929,13 +2956,21 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
       Swal.fire({ icon: 'success', title: `Đã cập nhật ${addedTasks} ca ngày${addedMonth ? ` & ${addedMonth} lượt Roadshow` : ''}!`, timer: 1600, showConfirmButton: false });
     }
 
-    function buildScheduleSummaryForAi() {
-      const todayTasks = (appData.tasks || [])
-        .filter(t => t.day === selectedDay)
-        .sort((a,b) => timeToMinutes(a.start) - timeToMinutes(b.start))
-        .map(t => `- ${t.timeLabel || (t.start+'-'+t.end)} [${t.action}] ${t.title || ''}: ${normalizeStaffString(t.staff)} (${isTaskDone(t.id)?'Đã xong':'Chưa xong'})`)
-        .join('\n');
-      return todayTasks || '(Ngày đang xem chưa có ca nào)';
+    function buildFullWeekScheduleSummaryForAi() {
+      return WEEKDAYS.map(w => {
+        const dShort = formatDateShort(getDateObjForWeekday(w.id));
+        const dayTasks = (appData.tasks || [])
+          .filter(t => t.day === w.id)
+          .sort((a, b) => {
+            const ta = timeToMinutes(a.start);
+            const tb = timeToMinutes(b.start);
+            if (ta !== tb) return (ta === -1 ? 9999 : ta) - (tb === -1 ? 9999 : tb);
+            return getActionPriority(a.action) - getActionPriority(b.action);
+          });
+        if (!dayTasks.length) return `### ${w.full} (${w.id} - ${dShort}): (Chưa có ca)`;
+        const lines = dayTasks.map(t => `- ${t.timeLabel || (t.start+'-'+t.end)} [${t.action}] ${t.title || ''}: ${normalizeStaffString(t.staff)} (${isTaskDone(t.id)?'Đã xong':'Chưa xong'})`);
+        return `### ${w.full} (${w.id} - ${dShort}):\n` + lines.join('\n');
+      }).join('\n\n');
     }
 
     async function sendAdminAiChat() {
@@ -2965,38 +3000,40 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
       const btn = document.getElementById('btnSendAiChat');
       btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i>';
 
-      const myName = document.getElementById('staffFilter')?.value || 'chưa chọn tên';
-      const selectedDayTasks = (appData.tasks || []).filter(t => t.day === selectedDay);
+      const myName = document.getElementById('staffFilter')?.value || '';
+      const senderLabel = myName ? `Chiến binh ${myName}` : 'nhân viên (chưa chọn tên ở mục "Tôi là:")';
       const now = new Date();
       const nowTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      const freeNow = getFreeWarriorsForSlot(selectedDayTasks, nowTime, `${String(Math.min(23, now.getHours()+1)).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+      const tomorrowDate = new Date(now);
+      tomorrowDate.setDate(now.getDate() + 1);
+      const tomorrowObj = WEEKDAYS.find(w => w.jsDay === tomorrowDate.getDay()) || WEEKDAYS[0];
+      const todayTasks = (appData.tasks || []).filter(t => t.day === todayObj.id);
+      const freeNow = getFreeWarriorsForSlot(todayTasks, nowTime, `${String(Math.min(23, now.getHours()+1)).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
 
-      const sysPrompt = isAdmin
-        ? `Bạn là Trợ Lý AI Điều Phối Lịch cho siêu thị Điện máy XANH 7266 (chế độ ADMIN).
-Hôm nay là ${todayObj.full}, ngày ${getTodayDateStr()}. Đang xem ngày: ${selectedDay}. Bảng quy đổi tuần này: ${getWeekReferenceContext()}.
-Danh sách Chiến binh: ${getAllMembersList().join(', ')}.
-Các tab hành động chính: ${(appData.categories||[]).map(c=>c.name).join(', ')}.
-Lịch ngày ${selectedDay} hiện tại:\n${buildScheduleSummaryForAi()}
-NHIỆM VỤ:
-1. Phân tích kỹ mọi ảnh và văn bản lịch Admin gửi.
-2. Luôn chuẩn hóa tên chiến binh (bỏ chữ anh/chị/a/c/chú/cô... vd: "Chị Nhung"->"Nhung", "anh Hùng"->"Hùng", "c Tú"->"Tú").
-3. Nếu chỉ có THỨ -> tự quy đổi ra NGÀY (dateStr YYYY-MM-DD). Nếu chỉ có NGÀY -> tự tính ra THỨ (T2..CN).
-4. Nếu Admin hỏi lịch/người rảnh -> trả lời ngắn gọn, rõ ràng. Nếu Admin gửi lịch để nạp -> xuất kèm JSON ở cuối để tạo nút Cộng dồn / Thay thế:
-\`\`\`json
-{"tasks":[{"day":"T2","dateStr":"2026-12-28","start":"10:00","end":"11:00","timeLabel":"L1 (10h)","action":"LIVE TIKTOK","title":"Live TikTok L1","staff":"Nhung - Loan","note":""}],"monthEvents":[{"dateNum":28,"dayId":"T2","round":"Lượt 1","period":"Sáng (trước 10h)","staff":"Toàn","location":"Phước Lâm"}]}
-\`\`\``
-        : `Bạn là Trợ Lý AI hỗ trợ Chiến binh siêu thị Điện máy XANH 7266 (chế độ NHÂN VIÊN — chỉ xem & hướng dẫn, KHÔNG xuất JSON sửa lịch).
-Hôm nay là ${todayObj.full}, ngày ${getTodayDateStr()}, giờ hiện tại ${nowTime}. Ngày đang xem: ${selectedDay}.
-Người dùng hiện đang chọn tên: ${myName}.
-Danh sách Chiến binh: ${getAllMembersList().join(', ')}.
-Người đang rảnh khung giờ hiện tại (${nowTime}): ${freeNow.slice(0, 8).join(', ') || 'Không có dữ liệu'}.
-Lịch ngày ${selectedDay}:\n${buildScheduleSummaryForAi()}
+      const sysPrompt = `Bạn là Trợ Lý AI dùng chung cho toàn bộ nhân viên siêu thị Điện máy XANH 7266 (KHÔNG phải chỉ dành cho Admin — KHÔNG gọi người dùng là Admin và KHÔNG yêu cầu gửi ảnh lịch).
+Thông tin thời gian thực:
+- Hôm nay: ${todayObj.full} (${todayObj.id}), ngày ${formatDateShort(now)} (${getTodayDateStr()}), giờ hiện tại ${nowTime}.
+- Ngày mai: ${tomorrowObj.full} (${tomorrowObj.id}), ngày ${formatDateShort(tomorrowDate)} (${formatDateISO(tomorrowDate)}).
+- Bảng quy đổi tuần này: ${getWeekReferenceContext()}.
+- Người đang gửi câu hỏi: ${senderLabel}.
+- Danh sách Chiến binh: ${getAllMembersList().join(', ')}.
+- Người đang rảnh khung giờ hiện tại (${nowTime}) hôm nay: ${freeNow.slice(0, 10).join(', ') || 'Không có dữ liệu'}.
+
+TOÀN BỘ LỊCH TUẦN (T2–CN, đã xếp theo thứ tự ngày & giờ):
+${buildFullWeekScheduleSummaryForAi()}
+
 Hướng dẫn nhanh về web:
-- Chọn tên ở thanh "Tôi là:" trên cùng để lọc riêng "Chỉ ca tôi" và xem đếm ngược ca tới.
-- Bấm nút "Báo cáo ảnh" trên từng thẻ ca để chụp/tải ảnh lên đúng thư mục Google Drive ngày.
-- Bấm nút "Kịch bản" để xem nội dung/lộ trình, bấm "Đổi ca" để tạo tin nhắn xin đổi ca copy gửi LINE.
-- Bấm nút mũi tên trái để quay lại tab trước, nút F5 (xoay tròn) trên đầu để tải lịch mới nhất.
-Hãy trả lời ngắn gọn, thân thiện, thực tế bằng tiếng Việt.`;
+- Chọn tên ở thanh "Tôi là:" trên cùng để lọc riêng "Chỉ ca tôi", xem đếm ngược ca tới và để Trợ lý AI trả lời đúng cá nhân hóa.
+- Bấm nút "Ảnh" trên thẻ ca để chụp/tải ảnh lên đúng thư mục Google Drive ngày.
+- Bấm nút "KB" để xem kịch bản/lộ trình, bấm "Đổi ca" để tạo tin nhắn xin đổi ca copy gửi LINE.
+- Bấm icon kính lúp trên đầu để tìm nhanh ca (kết quả đã xếp theo thứ tự ngày).
+- Bấm nút xoay tròn trên đầu để tải lịch mới nhất.
+
+Quy tắc trả lời:
+1. Gọi người gửi thân thiện (nếu đã có tên thì gọi "Chiến binh ${myName}" hoặc "${myName}").
+2. Luôn trả lời ngắn gọn, rõ ràng, sắp xếp theo thứ tự ngày & giờ (Sáng -> Chiều).
+3. Nếu người dùng hỏi ca của họ mà chưa chọn tên, nhắc nhẹ họ chọn tên ở thanh "Tôi là:" phía trên.
+4. KHÔNG xuất JSON sửa lịch.`;
 
       try {
         const reply = await callGeminiProxyOrDirect({ contents: aiChatHistory, systemInstruction: sysPrompt, temperature: 0.2 });
