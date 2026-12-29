@@ -240,11 +240,11 @@
       <div id="adminAiChatBody" class="p-3 space-y-2.5">
         <!-- NÚT HỎI NHANH (DÙNG CHUNG TOÀN NHÂN VIÊN, TỐI ƯU THEO NGƯỜI GỬI) -->
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" onclick="quickAskAi('Lịch hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">📅 Lịch hôm nay</button>
-          <button type="button" onclick="quickAskAi('Ngày mai có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-200 text-[10px] font-bold">⏭️ Lịch ngày mai</button>
           <button type="button" onclick="quickAskAi('Lịch ca của tôi hôm nay là gì?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">👤 Ca tôi hôm nay</button>
           <button type="button" onclick="quickAskAi('Liệt kê toàn bộ lịch ca cả tuần của tôi theo thứ tự ngày.')" class="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-700 text-teal-700 dark:text-teal-200 text-[10px] font-bold">🗓️ Ca cả tuần của tôi</button>
           <button type="button" onclick="quickAskAi('Hiện tại có ai đang rảnh để đổi ca giúp tôi không?')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold">🔄 Ai rảnh đổi ca?</button>
+          <button type="button" onclick="quickAskAi('Lịch hôm nay có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 text-[10px] font-bold">📅 Lịch hôm nay</button>
+          <button type="button" onclick="quickAskAi('Ngày mai có những ca nào và ai trực?')" class="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-200 text-[10px] font-bold">⏭️ Lịch ngày mai</button>
           <button type="button" onclick="quickAskAi('Hướng dẫn ngắn gọn cách dùng web, báo cáo ảnh và đổi ca.')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold">💡 Hướng dẫn web</button>
         </div>
 
@@ -287,6 +287,23 @@
       </div>
     </div>
 
+    <!-- NÚT CẢNH BÁO ĐỎ NỔI BẬT (TẤT CẢ ĐỀU XEM ĐƯỢC, KHÔNG CẦN ĐĂNG NHẬP ADMIN) -->
+    <button type="button" id="btnPublicRedAlert" onclick="openAdminAlertCenterModal()" class="w-full rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-600 text-white px-4 py-3.5 shadow-lg border-2 border-red-300 dark:border-red-400 flex items-center justify-between gap-3 active:scale-[0.98] transition">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0 animate-pulse">
+          <i class="fa-solid fa-triangle-exclamation text-amber-200 text-xl"></i>
+        </span>
+        <div class="text-left min-w-0">
+          <div class="text-sm sm:text-base font-extrabold tracking-wide leading-tight flex items-center gap-1.5">
+            <span>CẢNH BÁO ĐỎ</span>
+            <span id="publicRedAlertBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-xs font-extrabold">0</span>
+          </div>
+          <div id="publicRedAlertSub" class="text-[11px] font-semibold text-rose-100 truncate mt-0.5">Xem nhanh ca quá giờ chưa tick &amp; ca chưa nộp ảnh hôm nay</div>
+        </div>
+      </div>
+      <span class="px-3 py-1.5 rounded-xl bg-white text-rose-700 font-extrabold text-xs shrink-0 shadow">Xem ngay <i class="fa-solid fa-chevron-right ml-0.5"></i></span>
+    </button>
+
     <!-- THẺ TÓM TẮT CÁ NHÂN & ĐẾM NGƯỢC CA SẮP TỚI -->
     <div id="mySummaryCard" class="hidden rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-600 text-white p-3.5 shadow-md space-y-2">
       <div class="flex items-start justify-between gap-2">
@@ -295,8 +312,8 @@
           <h2 class="text-base font-extrabold mt-0.5 truncate" id="mySummaryTitle">Xin chào!</h2>
           <p class="text-xs text-emerald-50 mt-0.5 leading-snug" id="mySummarySub"></p>
         </div>
-        <button onclick="copyMyScheduleLine()" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold shrink-0">
-          <i class="fa-regular fa-copy mr-1"></i>Copy LINE
+        <button type="button" onclick="openMyDailyScheduleModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-[11px] font-extrabold shrink-0 shadow active:scale-95 transition flex items-center gap-1">
+          <i class="fa-regular fa-calendar-days"></i>Xem tổng lịch
         </button>
       </div>
       <div id="nextShiftCountdown" class="hidden rounded-xl bg-black/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 flex items-center justify-between gap-2">
@@ -1999,6 +2016,7 @@
       renderBigEvents();
       renderChecklist();
       renderMySummary();
+      updateRedAlertOutsideBadge();
     }
 
     function renderWeekdayPills() {
@@ -2106,7 +2124,7 @@
                   return `<button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-1.5 py-0.5 rounded-md ${cls} border text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-camera text-[9px]"></i>${lbl}</button>`;
                 })() : ''}
                 ${(meta.enableScript !== false && meta.script) ? `<button onclick="openScriptModal('${escapeHtml(t.action)}')" title="Xem kịch bản / lộ trình" class="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-scroll text-[9px]"></i>Kịch Bản</button>` : ''}
-                ${meta.enableSwap !== false ? `<button onclick="openSwapRequestModal('${t.id}')" title="Xin đổi ca / báo bận qua LINE" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-right-left text-[9px]"></i>Đổi ca</button>` : ''}
+                ${meta.enableSwap !== false ? `<button onclick="openSwapRequestModal('${t.id}')" title="Đổi ca trực tiếp trên web" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[9.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i class="fa-solid fa-right-left text-[9px]"></i>Đổi ca</button>` : ''}
                 ${(meta.enableDrive !== false && link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" title="Mở thư mục Drive" class="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-[9px]"><i class="fa-brands fa-google-drive"></i></a>` : ''}
               </div>
               ${isAdmin ? `
@@ -3407,33 +3425,86 @@ Quy tắc trả lời:
     async function openSwapRequestModal(taskId) {
       const t = (appData.tasks || []).find(x => x.id === taskId);
       if (!t) return;
-      const myName = document.getElementById('staffFilter').value || normalizeStaffString(t.staff);
-      const warriors = getAllMembersList();
+      const mySelected = document.getElementById('staffFilter').value || '';
+      const staffParts = String(t.staff || '').split(/[-–,/]/).map(s => normalizeWarriorName(s)).filter(Boolean);
+      const fromPerson = (mySelected && staffParts.some(p => p.toLowerCase() === mySelected.toLowerCase()))
+        ? mySelected
+        : (staffParts[0] || normalizeStaffString(t.staff));
+      const warriors = getAllMembersList().filter(w => w.toLowerCase() !== String(fromPerson).toLowerCase());
       const { value: form } = await Swal.fire({
-        title: 'Xin đổi ca / Báo bận',
+        title: '🔄 Đổi ca trực tiếp trên Web',
+        width: 480,
         html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2 rounded-lg bg-slate-100"><b>${escapeHtml(t.day)} (${formatDateShort(getDateObjForWeekday(t.day))}) • ${escapeHtml(t.timeLabel)}</b> — ${escapeHtml(t.action)}</div>
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 space-y-0.5">
+            <div class="font-extrabold text-slate-900">${escapeHtml(t.day)} (${formatDateShort(getDateObjForWeekday(t.day))}) • ${escapeHtml(t.timeLabel || (t.start + ' - ' + t.end))}</div>
+            <div class="text-blue-700 font-bold">${escapeHtml(t.action)} — ${escapeHtml(t.title || '')}</div>
+            <div class="text-slate-600">Người hiện tại: <b class="text-slate-900">${escapeHtml(normalizeStaffString(t.staff))}</b>${staffParts.length > 1 ? ` (sẽ đổi phần của <b>${escapeHtml(fromPerson)}</b>)` : ''}</div>
+          </div>
           <div>
-            <label class="font-bold">Chọn Chiến Binh đổi ca (không cần chữ anh/chị/c/a)</label>
-            <select id="swWith" class="w-full border rounded-lg p-2 mt-1 bg-white font-semibold">
-              <option value="">— Chưa có người nhận (Báo bận nhờ team hỗ trợ) —</option>
+            <label class="font-extrabold text-slate-800">Chọn Chiến Binh nhận ca thay</label>
+            <select id="swWith" class="w-full border-2 border-blue-300 rounded-xl p-2 mt-1 bg-white font-bold text-slate-900">
+              <option value="">— Chọn người đổi ca —</option>
               ${warriors.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
             </select>
           </div>
           <div>
-            <label class="font-bold">Lý do ngắn</label>
-            <input id="swReason" placeholder="VD: bận giao hàng, việc đột xuất..." class="w-full border rounded-lg p-2 mt-1" />
+            <label class="font-bold text-slate-700">Lý do ngắn (không bắt buộc)</label>
+            <input id="swReason" placeholder="VD: bận giao hàng, việc đột xuất..." class="w-full border rounded-xl p-2 mt-1" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400">
+            <label class="flex items-start gap-2 cursor-pointer text-[11.5px] font-bold text-amber-950 leading-snug">
+              <input id="swConfirmDirect" type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600 shrink-0" />
+              <span>⚠️ Tôi xác nhận <b>đã thông tin trực tiếp</b> với bạn cần đổi và bạn đã đồng ý nhận ca này.</span>
+            </label>
           </div>
         </div>`,
-        confirmButtonText: 'Copy tin nhắn LINE', showCancelButton: true, cancelButtonText: 'Đóng',
-        preConfirm: () => ({ reason: document.getElementById('swReason').value.trim() || 'có việc bận đột xuất', withWho: document.getElementById('swWith').value.trim() })
+        confirmButtonText: 'Xác nhận đổi lịch ngay',
+        confirmButtonColor: '#059669',
+        showCancelButton: true,
+        cancelButtonText: 'Hủy',
+        preConfirm: () => {
+          const withWho = document.getElementById('swWith').value.trim();
+          const confirmed = document.getElementById('swConfirmDirect').checked;
+          const reason = document.getElementById('swReason').value.trim();
+          if (!withWho) { Swal.showValidationMessage('Vui lòng chọn Chiến Binh cần đổi ca!'); return false; }
+          if (!confirmed) { Swal.showValidationMessage('Vui lòng tick xác nhận đã thông tin trực tiếp với bạn cần đổi!'); return false; }
+          return { withWho, reason };
+        }
       });
       if (!form) return;
-      const msg = form.withWho
-        ? `Dạ anh/chị ơi, ${myName} xin phép đổi ca ${t.action} (${t.timeLabel} - ${t.day}) sang cho ${form.withWho} do ${form.reason} ạ. Em cảm ơn!`
-        : `Dạ anh/chị ơi, ${myName} báo bận ca ${t.action} (${t.timeLabel} - ${t.day}) do ${form.reason}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!`;
-      navigator.clipboard.writeText(msg);
-      Swal.fire({ icon: 'success', title: 'Đã copy tin nhắn LINE!', text: 'Dán thẳng vào nhóm LINE nhé.', timer: 1600, showConfirmButton: false });
+
+      pushUndoSnapshot();
+      const oldStaffRaw = String(t.staff || '');
+      const hasPG = /kết hợp PGs/i.test(oldStaffRaw);
+      let newStaffStr = '';
+      if (staffParts.length > 1) {
+        let replaced = false;
+        const nextParts = staffParts.map(p => {
+          if (!replaced && p.toLowerCase() === String(fromPerson).toLowerCase()) {
+            replaced = true;
+            return form.withWho;
+          }
+          return p;
+        });
+        newStaffStr = nextParts.join(' - ') + (hasPG ? ' kết hợp PGs' : '');
+      } else {
+        newStaffStr = form.withWho + (hasPG ? ' kết hợp PGs' : '');
+      }
+      t.staff = normalizeStaffString(newStaffStr);
+      const swapTag = `[Đổi ca: ${fromPerson} → ${form.withWho}${form.reason ? ' (' + form.reason + ')' : ''}]`;
+      t.note = t.note ? `${t.note} • ${swapTag}` : swapTag;
+
+      saveData();
+      renderWeekdayPills();
+      renderAll();
+      Swal.fire({
+        icon: 'success',
+        title: 'Đã đổi lịch thành công!',
+        html: `<div class="text-xs text-slate-700 leading-relaxed">Đã chuyển ca <b>${escapeHtml(t.action)}</b> (${escapeHtml(t.timeLabel || t.day)}) từ <b>${escapeHtml(fromPerson)}</b> sang <b>${escapeHtml(form.withWho)}</b> và đồng bộ lên web.</div>`,
+        timer: 2600,
+        showConfirmButton: true,
+        confirmButtonText: 'OK'
+      });
     }
 
     async function openAddBigEventModal() {
@@ -4201,6 +4272,83 @@ Quy tắc trả lời:
         width: 520,
         html: `<div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">${listHtml}</div>`,
         confirmButtonText: 'Đóng'
+      });
+    }
+
+    function updateRedAlertOutsideBadge() {
+      const badge = document.getElementById('publicRedAlertBadge');
+      const sub = document.getElementById('publicRedAlertSub');
+      if (!badge || !sub) return;
+      const todayTasks = (appData.tasks || []).filter(t => t.day === todayObj.id);
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const lateCount = todayTasks.filter(t => !isTaskDone(t.id) && timeToMinutes(t.end) !== -1 && nowMin > timeToMinutes(t.end)).length;
+      const noPhotoCount = todayTasks.filter(t => {
+        const meta = getCatMeta(t.action);
+        if (meta.enablePhoto === false) return false;
+        const pl = getPhotoEntry(t.action, t.title || t.action);
+        return !pl || !pl.count;
+      }).length;
+      const totalAlerts = lateCount + noPhotoCount;
+      if (totalAlerts > 0) {
+        badge.textContent = String(totalAlerts);
+        badge.classList.remove('hidden');
+        sub.textContent = `Hiện có ${lateCount} ca quá giờ chưa tick • ${noPhotoCount} ca chưa nộp ảnh hôm nay`;
+      } else {
+        badge.classList.add('hidden');
+        sub.textContent = 'Tuyệt vời! Chưa có ca quá giờ hay thiếu ảnh hôm nay';
+      }
+    }
+
+    function openMyDailyScheduleModal() {
+      const name = document.getElementById('staffFilter')?.value || '';
+      if (!name) return Swal.fire({ icon: 'info', title: 'Chọn tên Chiến Binh trước nhé!' });
+      const dObj = getDateObjForWeekday(selectedDay);
+      const dayLabel = `${WEEKDAYS.find(w => w.id === selectedDay)?.full || selectedDay} (${formatDateShort(dObj)})`;
+      const myTasks = (appData.tasks || [])
+        .filter(t => t.day === selectedDay && isMyTask(t.staff, name))
+        .sort((a, b) => {
+          const ta = timeToMinutes(a.start), tb = timeToMinutes(b.start);
+          if (ta !== tb) return (ta === -1 ? 9999 : ta) - (tb === -1 ? 9999 : tb);
+          return getActionPriority(a.action) - getActionPriority(b.action);
+        });
+
+      const bodyHtml = myTasks.length
+        ? `<div class="space-y-2 text-left max-h-[60vh] overflow-y-auto pr-1">
+            ${myTasks.map((t, idx) => {
+              const meta = getCatMeta(t.action);
+              const done = isTaskDone(t.id);
+              const st = getShiftStatus(t);
+              const statusBadge = done
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ Đã xong</span>'
+                : (st.code === 'NOW'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[10px] font-extrabold">● Đang chạy</span>'
+                  : (st.code === 'LATE'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">! Quá giờ</span>'
+                    : (st.code === 'SOON'
+                      ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">⏱ ${escapeHtml(st.label)}</span>`
+                      : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">Chưa xong</span>')));
+              return `<div class="p-3 rounded-xl border-2 ${done ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-white'} shadow-sm space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-slate-900">🕒 ${escapeHtml(t.timeLabel || (t.start + ' - ' + t.end))}</span>
+                  ${statusBadge}
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${meta.textDark ? 'text-slate-900' : 'text-white'}" style="background:${meta.color}">${escapeHtml(t.action)}</span>
+                  <span class="text-xs font-bold text-slate-800">${escapeHtml(t.title || t.action)}</span>
+                </div>
+                <div class="text-[11px] text-slate-600"><i class="fa-solid fa-users mr-1 text-blue-600"></i>${escapeHtml(normalizeStaffString(t.staff))}</div>
+                ${t.note ? `<div class="text-[10.5px] text-amber-800 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">${escapeHtml(t.note)}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`
+        : `<div class="py-6 text-center text-xs text-slate-500">Hôm nay (${escapeHtml(dayLabel)}) bạn chưa có ca cố định nào ạ!</div>`;
+
+      Swal.fire({
+        title: `📅 Tổng lịch ${escapeHtml(dayLabel)}`,
+        width: 520,
+        html: `<div class="text-left mb-2 text-xs font-bold text-emerald-700">Chiến Binh: ${escapeHtml(name)} • ${myTasks.length} ca (xếp theo thời gian)</div>${bodyHtml}`,
+        confirmButtonText: 'Đóng',
+        confirmButtonColor: '#0f172a'
       });
     }
 
