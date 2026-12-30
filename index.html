@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7266 CHECK LIST" />
   <meta name="twitter:description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="10.3" />
+  <meta name="dmx-app-version" content="10.4" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -367,6 +367,12 @@
         <button onclick="openCloneDayModal()" class="bg-blue-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
           <i class="fa-solid fa-clone"></i>Nhân bản ngày
         </button>
+        <button onclick="deleteAllTasksOfDay(selectedDay)" class="bg-rose-600 hover:bg-rose-700 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+          <i class="fa-solid fa-trash-can"></i>Xóa cả ngày
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1QQvdtpAeon6ygNQDfmZn7PoEgNGJTb2PxUhvQrBtXvs/edit?gid=528654567#gid=528654567" target="_blank" rel="noopener" class="bg-teal-600 hover:bg-teal-700 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+          <i class="fa-solid fa-table"></i>Sheet Bảng vàng
+        </a>
         <button onclick="openManageCategoriesModal()" class="bg-orange-500 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
           <i class="fa-brands fa-google-drive"></i>Tab & Drive
         </button>
@@ -1014,7 +1020,7 @@
         swapBusy: 'Dạ anh/chị ơi, {NAME} báo bận ca {ACTION} ({TIME} - {DAY}) do {REASON}. Nhờ team hỗ trợ giúp em ạ, em cảm ơn!'
       }
     };
-    const APP_VERSION = '10.3';
+    const APP_VERSION = '10.4';
     let onlyMine = false;
     let onlyNowSoon = false;
     let doneFilterMode = 'ALL';
@@ -1264,14 +1270,80 @@
       return 1;
     }
 
+    function logActivityToCloud(entry) {
+      if (!cloudCfg.gasUrl) return;
+      fetch(cloudCfg.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'logActivity', entry, rebuildLeaderboard: true })
+      }).catch(() => {});
+    }
+
     function toggleTaskDone(id) {
       const now = new Date();
       const at = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const todayIso = getTodayDateStr();
       const by = document.getElementById('staffFilter').value || 'Chiến Binh';
+      const taskObj = (appData.tasks || []).find(t => t.id === id);
+
       if (isTaskDone(id)) {
-        delete doneMap[id];
+        if (!isAdmin) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Ca này đã hoàn tất ✓',
+            html: `<div class="text-xs text-slate-700 leading-relaxed">Hành động đã được lưu lịch sử và khóa lại, <b>không thể tự bỏ hoàn tất</b>.<br/>Bạn chỉ có thể <b>nộp thêm ảnh</b> hoặc nhờ <b>Admin</b> tick bỏ nếu cần điều chỉnh ạ.</div>`,
+            showCancelButton: true,
+            cancelButtonText: 'Đóng',
+            confirmButtonText: '📸 Nộp thêm ảnh',
+            confirmButtonColor: '#059669'
+          }).then(r => {
+            if (r.isConfirmed && taskObj) {
+              openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff));
+            }
+          });
+          return;
+        }
+        Swal.fire({
+          icon: 'warning',
+          title: 'Admin: Bỏ hoàn tất ca này?',
+          text: taskObj ? `${taskObj.action} — ${taskObj.title || taskObj.timeLabel}` : 'Trạng thái sẽ chuyển về Chưa hoàn tất.',
+          showCancelButton: true,
+          confirmButtonText: 'Xác nhận bỏ tick',
+          confirmButtonColor: '#e11d48',
+          cancelButtonText: 'Hủy'
+        }).then(r => {
+          if (!r.isConfirmed) return;
+          delete doneMap[id];
+          localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap));
+          if (cloudCfg.gasUrl) {
+            fetch(cloudCfg.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'toggleDoneTask',
+                taskId: id,
+                value: null,
+                isAdmin: true,
+                actor: by || 'Admin',
+                taskMeta: taskObj ? { day: taskObj.day, action: taskObj.action, title: taskObj.title || '', timeLabel: taskObj.timeLabel || '' } : {}
+              })
+            }).then(res => res.json()).then(d => {
+              if (d && d.status === 'ok') {
+          if (typeof d.hasApiKey === 'boolean') {
+            cloudCfg.hasServerApiKey = d.hasApiKey;
+            cloudCfg.apiKeyHint = d.apiKeyHint || '';
+            localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
+          }
+                if (d.doneMap) { doneMap = d.doneMap; localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap)); }
+                if (d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
+              }
+            }).catch(() => {});
+          }
+          renderAll();
+          Swal.fire({ toast: true, position: 'top', icon: 'info', title: 'Admin đã bỏ tick hoàn tất!', showConfirmButton: false, timer: 1600 });
+        });
+        return;
       } else {
-        const taskObj = (appData.tasks || []).find(t => t.id === id);
         if (taskObj) {
           const reqMin = getRequiredMinPhotos(taskObj);
           if (reqMin > 0) {
@@ -1307,7 +1379,7 @@
             lateMin = nowMin - (endMin + grace);
           }
         }
-        doneMap[id] = { done: true, at, by, late: isLate, lateMin };
+        doneMap[id] = { done: true, at, by, dateStr: todayIso, dateShort: formatDateShort(now), late: isLate, lateMin };
         fireSparkles();
         const myShifts = (appData.tasks || []).filter(t => t.day === selectedDay && (by !== 'Chiến Binh' ? isMyTask(t.staff, by) : true));
         if (myShifts.length > 0 && myShifts.every(t => isTaskDone(t.id))) {
@@ -1324,7 +1396,14 @@
         fetch(cloudCfg.gasUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'toggleDoneTask', taskId: id, value: val })
+          body: JSON.stringify({
+            action: 'toggleDoneTask',
+            taskId: id,
+            value: val,
+            isAdmin: isAdmin,
+            actor: by,
+            taskMeta: taskObj ? { day: taskObj.day, action: taskObj.action, title: taskObj.title || '', timeLabel: taskObj.timeLabel || '' } : {}
+          })
         }).then(r => r.json()).then(d => {
           if (d && d.status === 'ok') {
             if (d.doneMap) { doneMap = d.doneMap; localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap)); }
@@ -1816,7 +1895,7 @@
       updateStaffPickerButtonLabel();
       renderAll();
 
-      // Đồng bộ realtime: kéo ngay khi mở lại, chuyển tab, hoặc mỗi 25s
+      // [v10.5] Đồng bộ realtime siêu nhạy cho cả iOS & Android: kéo ngay khi mở lại, có mạng lại, chuyển tab, hoặc mỗi 10s
       if (cloudCfg.gasUrl) {
         pullFromCloud(false);
         startRealtimeSync();
@@ -1827,13 +1906,16 @@
       window.addEventListener('focus', () => {
         if (cloudCfg.gasUrl) pullFromCloud(false);
       });
+      window.addEventListener('online', () => {
+        if (cloudCfg.gasUrl) pullFromCloud(false);
+      });
     });
 
     function startRealtimeSync() {
       if (realtimeIntervalId) clearInterval(realtimeIntervalId);
       realtimeIntervalId = setInterval(() => {
         if (!document.hidden && cloudCfg.gasUrl) pullFromCloud(false);
-      }, 25000);
+      }, 10000);
     }
 
     function updateClock() {
@@ -2137,10 +2219,10 @@
                   </span>
                   ${t.note ? `<span class="text-[9px] text-amber-700 dark:text-amber-400 font-semibold truncate">• ${escapeHtml(t.note)}</span>` : ''}
                 </div>
-                ${doneMeta ? `<div class="text-[8.5px] ${doneMeta.late ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'} font-bold mt-0.5"><i class="fa-solid ${doneMeta.late ? 'fa-clock' : 'fa-check-double'} mr-0.5"></i>Xong ${escapeHtml(doneMeta.at)} (${escapeHtml(doneMeta.by)})${doneMeta.late ? ` • Trễ ${doneMeta.lateMin || ''}p` : ' • Đúng giờ'}</div>` : ''}
+                ${done ? `<div class="text-[8.5px] ${doneMeta && doneMeta.late ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'} font-bold mt-0.5 leading-snug"><i class="fa-solid ${doneMeta && doneMeta.late ? 'fa-clock' : 'fa-check-double'} mr-0.5"></i>Đã hoàn tất lúc ${escapeHtml((doneMeta && doneMeta.at) || '--:--')}${doneMeta && doneMeta.dateShort ? ' (' + escapeHtml(doneMeta.dateShort) + ')' : ''} • Người hoàn tất: <b>${escapeHtml((doneMeta && doneMeta.by) || 'Chiến Binh')}</b>${doneMeta && doneMeta.late ? ` • Trễ ${doneMeta.lateMin || ''}p` : ' • Đúng giờ'}${!isAdmin ? ' <span class="text-slate-400 font-semibold">(Chỉ nộp thêm ảnh)</span>' : ''}</div>` : ''}
               </div>
-              <button onclick="toggleTaskDone('${t.id}')" title="Đánh dấu hoàn thành" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition active:scale-90 ${done ? 'bg-emerald-600 border-emerald-600 text-white shadow' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-300'}">
-                <i class="fa-solid fa-check text-[11px]"></i>
+              <button onclick="toggleTaskDone('${t.id}')" title="${done ? (isAdmin ? 'Admin bấm để bỏ hoàn tất' : 'Đã hoàn tất (khóa — chỉ nộp thêm ảnh)') : 'Đánh dấu hoàn thành'}" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition active:scale-90 ${done ? 'bg-emerald-600 border-emerald-600 text-white shadow' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-300'}">
+                <i class="fa-solid ${done && !isAdmin ? 'fa-lock text-[10px]' : 'fa-check text-[11px]'}"></i>
               </button>
             </div>
 
@@ -2163,7 +2245,7 @@
               ${isAdmin ? `
                 <div class="flex items-center gap-1">
                   <button onclick="openAddEditTaskModal('${t.id}')" class="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 flex items-center justify-center"><i class="fa-solid fa-pen text-[9px]"></i></button>
-                  <button onclick="if(userRole!=='admin'){Swal.fire({icon:'info',title:'Chỉ Admin chính mới được xóa ca!'});return;}pushUndoSnapshot();appData.tasks=appData.tasks.filter(x=>x.id!=='${t.id}');saveData();renderWeekdayPills();renderAll()" class="w-5 h-5 rounded-md bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[9px]"></i></button>
+                  <button onclick="deleteSingleTask('${t.id}')" title="Xóa lẻ hành động này" class="w-5 h-5 rounded-md bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[9px]"></i></button>
                 </div>` : ''}
             </div>
           </div>
@@ -3015,6 +3097,84 @@
       Swal.fire({ icon: 'success', title: `Đã nhân bản ${cloned.length} ca sang ${target}!` });
     }
 
+
+    function deleteSingleTask(taskId) {
+      if (userRole !== 'admin') return Swal.fire({ icon: 'info', title: 'Chỉ Admin chính mới được xóa ca!' });
+      const t = (appData.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
+      Swal.fire({
+        icon: 'warning',
+        title: 'Xóa lẻ hành động này?',
+        html: `<div class="text-xs text-slate-700"><b>${escapeHtml(t.day)} • ${escapeHtml(t.timeLabel || t.start)}</b><br/>${escapeHtml(t.action)} — ${escapeHtml(t.title || '')}</div>`,
+        showCancelButton: true,
+        confirmButtonText: 'Xóa ngay',
+        confirmButtonColor: '#e11d48',
+        cancelButtonText: 'Hủy'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        pushUndoSnapshot();
+        appData.tasks = (appData.tasks || []).filter(x => x.id !== taskId);
+        if (doneMap[taskId]) { delete doneMap[taskId]; localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap)); }
+        saveData();
+        logActivityToCloud({
+          dateStr: getTodayDateStr(),
+          day: t.day || '',
+          eventType: 'ADMIN_XOA_LE',
+          actor: document.getElementById('staffFilter')?.value || 'Admin',
+          actionName: t.action || '',
+          taskTitle: t.title || '',
+          timeLabel: t.timeLabel || '',
+          status: 'Đã xóa lẻ',
+          note: 'Admin xóa lẻ điều chỉnh',
+          taskId: t.id
+        });
+        renderWeekdayPills();
+        renderAll();
+        Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'Đã xóa hành động!', showConfirmButton: false, timer: 1400 });
+      });
+    }
+
+    function deleteAllTasksOfDay(dayId) {
+      if (userRole !== 'admin') return Swal.fire({ icon: 'info', title: 'Chỉ Admin chính mới được xóa cả ngày!' });
+      const targetTasks = (appData.tasks || []).filter(t => t.day === dayId);
+      const wObj = WEEKDAYS.find(w => w.id === dayId);
+      const dayLabel = `${wObj ? wObj.full : dayId} (${formatDateShort(getDateObjForWeekday(dayId))})`;
+      if (!targetTasks.length) {
+        return Swal.fire({ icon: 'info', title: `${dayLabel} hiện không có hành động nào!` });
+      }
+      Swal.fire({
+        icon: 'warning',
+        title: `Xóa TOÀN BỘ ${targetTasks.length} hành động?`,
+        html: `<div class="text-xs text-slate-700 leading-relaxed">Sẽ xóa sạch <b>${targetTasks.length} hành động</b> của <b>${escapeHtml(dayLabel)}</b> (ví dụ hành động cũ của tuần trước).<br/>Admin vẫn có thể bấm nút <b>Hoàn tác</b> nếu cần lấy lại ngay!</div>`,
+        showCancelButton: true,
+        confirmButtonText: `Xóa sạch ${targetTasks.length} ca`,
+        confirmButtonColor: '#e11d48',
+        cancelButtonText: 'Hủy'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        pushUndoSnapshot();
+        const delIds = new Set(targetTasks.map(t => t.id));
+        appData.tasks = (appData.tasks || []).filter(t => t.day !== dayId);
+        let clearedDone = false;
+        delIds.forEach(id => { if (doneMap[id]) { delete doneMap[id]; clearedDone = true; } });
+        if (clearedDone) saveDoneMap();
+        saveData();
+        logActivityToCloud({
+          dateStr: getTodayDateStr(),
+          day: dayId,
+          eventType: 'ADMIN_XOA_NGAY',
+          actor: document.getElementById('staffFilter')?.value || 'Admin',
+          actionName: 'ALL',
+          taskTitle: `Xóa toàn bộ ${targetTasks.length} hành động của ${dayLabel}`,
+          status: 'Đã xóa cả ngày',
+          note: 'Admin dọn lịch tuần trước'
+        });
+        renderWeekdayPills();
+        renderAll();
+        Swal.fire({ icon: 'success', title: `Đã xóa sạch ${targetTasks.length} hành động của ${dayLabel}!`, timer: 1800, showConfirmButton: false });
+      });
+    }
+
     function getTaskSortTimestamp(t) {
       if (t.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(t.dateStr)) {
         const [yy, mm, dd] = t.dateStr.split('-').map(Number);
@@ -3148,7 +3308,7 @@
           } catch (_) {}
         }
       }
-      throw new Error('Chưa cấu hình link Apps Script (/exec) có GEMINI_API_KEY. Vào Quản trị → Cloud / Khóa.');
+      throw new Error('Chưa lưu cố định GEMINI_API_KEY trên máy chủ. Vào Quản trị → Cloud / Khóa để lưu 1 lần dùng chung cho mọi máy iOS & Android.');
     }
 
     /**********************************************************************
@@ -3200,51 +3360,103 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
         const parsed = JSON.parse(jsonStr.replace(/```json|```/g, '').trim());
         const rawTasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
 
-        // [v10.3] Kiểm tra xem dữ liệu nạp có ca nào chỉ có Thứ mà KHÔNG có ngày cụ thể không
-        const missingDateWeekdays = [...new Set(
-          rawTasks
-            .filter(t => !t.dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim()))
-            .map(t => String(t.day || '').toUpperCase().replace('THỨ ', 'T').replace('CHỦ NHẬT', 'CN').trim())
-            .filter(d => WEEKDAYS.some(w => w.id === d))
-        )];
-
-        if (missingDateWeekdays.length > 0) {
+        // [v10.5] LUÔN hiển thị hộp thoại xác nhận lại TỪNG THỨ ↔ NGÀY cho mọi lịch quét từ Ảnh / Text / Excel
+        const normalizeWd = (raw) => {
+          const s = String(raw || '').toUpperCase().replace(/THỨ\s*/g, 'T').replace('CHỦ NHẬT', 'CN').replace('SUN', 'CN').trim();
+          return WEEKDAYS.some(w => w.id === s) ? s : '';
+        };
+        const rawMonthList = Array.isArray(parsed.monthEvents) ? parsed.monthEvents : [];
+        const wdMap = {};
+        rawTasks.forEach(t => {
+          let wd = normalizeWd(t.day);
+          const hasDate = t.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim());
+          if (!wd && hasDate) {
+            const [yy, mm, dd] = String(t.dateStr).trim().split('-').map(Number);
+            wd = getWeekdayIdFromDate(dd, mm, yy);
+          }
+          if (!wd) return;
+          if (!wdMap[wd]) wdMap[wd] = { wd, count: 0, monthCount: 0, suggested: '' };
+          wdMap[wd].count++;
+          if (hasDate && !wdMap[wd].suggested) wdMap[wd].suggested = String(t.dateStr).trim();
+        });
+        rawMonthList.forEach(m => {
+          let wd = normalizeWd(m.dayId);
+          if (!wd && m.dateNum) wd = getWeekdayIdFromDate(Number(m.dateNum), m.monthNum || null);
+          if (!wd) return;
+          if (!wdMap[wd]) wdMap[wd] = { wd, count: 0, monthCount: 0, suggested: '' };
+          wdMap[wd].monthCount++;
+        });
+        const detectedOrder = WEEKDAYS.map(w => w.id).filter(id => wdMap[id]);
+        if (detectedOrder.length > 0) {
           Swal.close();
-          const dateInputsHtml = missingDateWeekdays.map(wd => {
+          const dateInputsHtml = detectedOrder.map(wd => {
             const wObj = WEEKDAYS.find(w => w.id === wd);
-            const suggested = formatDateISO(getDateObjForWeekday(wd));
-            return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-amber-50 border border-amber-300">
-              <div class="text-xs font-extrabold text-slate-800">${wObj ? wObj.full : wd} (${wd})</div>
-              <input id="cfmDate_${wd}" type="date" value="${suggested}" class="border rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+            const info = wdMap[wd];
+            const suggested = info.suggested || formatDateISO(getDateObjForWeekday(wd));
+            const [sy, sm, sd] = suggested.split('-').map(Number);
+            const actWd = getWeekdayIdFromDate(sd, sm, sy);
+            const matchOk = actWd === wd;
+            const actLabel = WEEKDAYS.find(w => w.id === actWd)?.full || actWd;
+            const badgeText = matchOk ? `✅ Khớp ${wObj ? wObj.full : wd}` : `⚠️ Lệch! Ngày này là ${actLabel}`;
+            const badgeCls = matchOk ? 'text-emerald-700' : 'text-rose-600';
+            const cardCls = matchOk ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50 border-amber-300';
+            return `<div id="cfmCard_${wd}" class="p-2.5 rounded-xl border ${cardCls} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">${wObj ? wObj.full : wd} (${wd})</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">${info.count} ca ngày${info.monthCount ? ` • ${info.monthCount} lượt Roadshow` : ''}</div>
+                </div>
+                <input id="cfmDate_${wd}" data-expected-wd="${wd}" type="date" value="${suggested}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white" />
+              </div>
+              <div id="cfmStatus_${wd}" class="text-[10px] font-bold ${badgeCls}">${badgeText}</div>
             </div>`;
           }).join('');
 
           const { value: confirmedDates } = await Swal.fire({
-            title: '⚠️ Xác nhận lại Ngày cho lịch nạp',
-            width: 480,
+            title: '📅 Xác nhận Thứ ↔ Ngày trước khi nạp',
+            width: 500,
             html: `<div class="text-left space-y-2.5 text-xs">
-              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold leading-snug">
-                Phát hiện <b>${missingDateWeekdays.length} thứ</b> chưa có ngày dương lịch rõ ràng. Vui lòng chọn đúng ngày để hệ thống hiển thị chuẩn, tránh lệch thứ!
+              <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-semibold leading-snug">
+                AI đã bóc tách <b>${rawTasks.length} ca ngày</b>${rawMonthList.length ? ` & <b>${rawMonthList.length} lượt Roadshow</b>` : ''} trên <b>${detectedOrder.length} thứ</b>. Vui lòng kiểm tra từng <b>Thứ ↔ Ngày</b> bên dưới; nếu chưa đúng thì chọn lại ngày rồi bấm xác nhận.
               </div>
-              <div class="space-y-2 max-h-60 overflow-y-auto pr-1">${dateInputsHtml}</div>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">${dateInputsHtml}</div>
             </div>`,
             confirmButtonText: 'Xác nhận & Nạp vào lịch',
             confirmButtonColor: '#059669',
             showCancelButton: true,
             cancelButtonText: 'Hủy',
+            didOpen: () => {
+              detectedOrder.forEach(wd => {
+                const inp = document.getElementById(`cfmDate_${wd}`);
+                if (!inp) return;
+                const refreshRow = () => {
+                  const val = inp.value;
+                  const statusEl = document.getElementById(`cfmStatus_${wd}`);
+                  const cardEl = document.getElementById(`cfmCard_${wd}`);
+                  if (!val || !statusEl || !cardEl) return;
+                  const [yy, mm, dd] = val.split('-').map(Number);
+                  const actWd = getWeekdayIdFromDate(dd, mm, yy);
+                  const expLabel = WEEKDAYS.find(w => w.id === wd)?.full || wd;
+                  const actLabel = WEEKDAYS.find(w => w.id === actWd)?.full || actWd;
+                  if (actWd === wd) {
+                    statusEl.className = 'text-[10px] font-bold text-emerald-700';
+                    statusEl.textContent = `✅ Khớp ${expLabel} (${dd}/${mm}/${yy})`;
+                    cardEl.className = 'p-2.5 rounded-xl border bg-emerald-50/70 border-emerald-300 space-y-1.5';
+                  } else {
+                    statusEl.className = 'text-[10px] font-bold text-amber-700';
+                    statusEl.textContent = `ℹ️ Ngày ${dd}/${mm}/${yy} thực tế là ${actLabel} (khi nạp sẽ tự đổi sang ${actLabel})`;
+                    cardEl.className = 'p-2.5 rounded-xl border bg-amber-50 border-amber-300 space-y-1.5';
+                  }
+                };
+                inp.addEventListener('input', refreshRow);
+                inp.addEventListener('change', refreshRow);
+              });
+            },
             preConfirm: () => {
               const map = {};
-              for (const wd of missingDateWeekdays) {
+              for (const wd of detectedOrder) {
                 const val = document.getElementById(`cfmDate_${wd}`)?.value;
                 if (!val) { Swal.showValidationMessage(`Vui lòng chọn ngày cho ${wd}!`); return false; }
-                const [yy, mm, dd] = val.split('-').map(Number);
-                const actualWd = getWeekdayIdFromDate(dd, mm, yy);
-                if (actualWd !== wd) {
-                  const actLabel = WEEKDAYS.find(w => w.id === actualWd)?.full || actualWd;
-                  const expLabel = WEEKDAYS.find(w => w.id === wd)?.full || wd;
-                  Swal.showValidationMessage(`Ngày ${dd}/${mm}/${yy} là ${actLabel}, không phải ${expLabel}! Vui lòng chọn lại đúng thứ.`);
-                  return false;
-                }
                 map[wd] = val;
               }
               return map;
@@ -3252,12 +3464,31 @@ Dữ liệu văn bản: ${extractedText.slice(0, 12000)}`
           });
           if (!confirmedDates) return;
           rawTasks.forEach(t => {
-            if (!t.dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim())) {
-              const wd = String(t.day || '').toUpperCase().replace('THỨ ', 'T').replace('CHỦ NHẬT', 'CN').trim();
-              if (confirmedDates[wd]) t.dateStr = confirmedDates[wd];
+            let wd = normalizeWd(t.day);
+            if (!wd && t.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(t.dateStr).trim())) {
+              const [yy, mm, dd] = String(t.dateStr).trim().split('-').map(Number);
+              wd = getWeekdayIdFromDate(dd, mm, yy);
+            }
+            if (wd && confirmedDates[wd]) {
+              const newDate = confirmedDates[wd];
+              const [yy, mm, dd] = newDate.split('-').map(Number);
+              t.dateStr = newDate;
+              t.day = getWeekdayIdFromDate(dd, mm, yy);
+            }
+          });
+          rawMonthList.forEach(m => {
+            let wd = normalizeWd(m.dayId);
+            if (!wd && m.dateNum) wd = getWeekdayIdFromDate(Number(m.dateNum), m.monthNum || null);
+            if (wd && confirmedDates[wd]) {
+              const [yy, mm, dd] = confirmedDates[wd].split('-').map(Number);
+              m.dateNum = dd;
+              m.monthNum = mm;
+              m.yearNum = yy;
+              m.dayId = getWeekdayIdFromDate(dd, mm, yy);
             }
           });
           parsed.tasks = rawTasks;
+          parsed.monthEvents = rawMonthList;
         }
 
         const { addedTasks, addedMonth } = applyAiPayloadToSchedule(parsed, res.mode);
@@ -3591,6 +3822,18 @@ Quy tắc trả lời:
       t.note = t.note ? `${t.note} • ${swapTag}` : swapTag;
 
       saveData();
+      logActivityToCloud({
+        dateStr: getTodayDateStr(),
+        day: t.day || '',
+        eventType: 'DOI_CA',
+        actor: fromPerson,
+        actionName: t.action || '',
+        taskTitle: t.title || '',
+        timeLabel: t.timeLabel || '',
+        status: 'Đã đổi ca',
+        note: `Đổi từ ${fromPerson} sang ${form.withWho}${form.reason ? ' (' + form.reason + ')' : ''}`,
+        taskId: t.id
+      });
       renderWeekdayPills();
       renderAll();
       Swal.fire({
@@ -3643,22 +3886,49 @@ Quy tắc trả lời:
 
     async function openConfigModal() {
       const { value: cfg } = await Swal.fire({
-        title: 'Cấu hình Cloud & Bảo mật',
-        html: `<div class="text-left space-y-2 text-xs">
+        title: 'Cấu hình Cloud & API Key dùng chung',
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl border ${cloudCfg.hasServerApiKey ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'} font-semibold">
+            ${cloudCfg.hasServerApiKey
+              ? `✅ API Key đã lưu cố định trên máy chủ${cloudCfg.apiKeyHint ? ` (<code>${escapeHtml(cloudCfg.apiKeyHint)}</code>)` : ''} — tất cả máy Admin (iOS & Android) đều dùng chung!`
+              : '⚠️ Chưa lưu cố định Gemini API Key trên máy chủ. Nhập 1 lần bên dưới để đồng bộ cho mọi máy Admin iOS & Android.'}
+          </div>
           <div><label class="font-bold">Link Apps Script (/exec)</label><input id="cGas" value="${escapeHtml(cloudCfg.gasUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-lg p-2" /></div>
-          <div><label class="font-bold">Gemini API Key dự phòng (khuyên giấu trong Code.gs)</label><input id="cKey" type="password" placeholder="Để trống nếu đã cài trong Script Properties" value="${escapeHtml(cloudCfg.geminiKey||'')}" class="w-full border rounded-lg p-2" /></div>
+          <div><label class="font-bold">Gemini API Key (tự động lưu cố định lên máy chủ dùng chung)</label><input id="cKey" type="password" placeholder="${cloudCfg.hasServerApiKey ? 'Đã có trên máy chủ — chỉ nhập nếu muốn đổi Key mới' : 'Dán Gemini API Key (AIza...) vào đây'}" value="" class="w-full border rounded-lg p-2" /></div>
           <div><label class="font-bold">Đổi mã Admin chính (để trống nếu giữ nguyên)</label><input id="cNewPass" type="password" autocomplete="new-password" placeholder="Nhập mã Admin mới..." class="w-full border rounded-lg p-2" /></div>
           <div><label class="font-bold">Mã PIN Phó quản trị / Leader</label><input id="cLeaderPass" type="password" autocomplete="new-password" placeholder="Leader chỉ thêm/sửa ca" class="w-full border rounded-lg p-2" /></div>
         </div>`,
-        confirmButtonText: 'Lưu cấu hình', showCancelButton: true,
+        confirmButtonText: 'Lưu cố định & Đồng bộ', showCancelButton: true,
         preConfirm: () => ({ gasUrl:document.getElementById('cGas').value.trim(), geminiKey:document.getElementById('cKey').value.trim(), newPass:document.getElementById('cNewPass').value.trim(), leaderPass:document.getElementById('cLeaderPass').value.trim() })
       });
       if (!cfg) return;
-      cloudCfg.gasUrl = cfg.gasUrl; cloudCfg.geminiKey = cfg.geminiKey;
+      cloudCfg.gasUrl = cfg.gasUrl;
+      if (cfg.geminiKey) cloudCfg.geminiKey = cfg.geminiKey;
       if (cfg.newPass) cloudCfg.adminHash = sha256Hex(cfg.newPass);
       if (cfg.leaderPass) cloudCfg.leaderHash = sha256Hex(cfg.leaderPass);
       localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
-      Swal.fire({ icon:'success', title:'Đã lưu cấu hình!', timer:1000, showConfirmButton:false });
+      let savedServerMsg = '';
+      if (cfg.geminiKey && cloudCfg.gasUrl) {
+        try {
+          const r = await fetch(cloudCfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'saveApiKey', apiKey: cfg.geminiKey })
+          });
+          const d = await r.json();
+          if (d && d.status === 'ok') {
+            cloudCfg.hasServerApiKey = true;
+            cloudCfg.apiKeyHint = d.apiKeyHint || '';
+            localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
+            savedServerMsg = 'Đã lưu cố định API Key lên máy chủ cho mọi máy iOS & Android!';
+          } else {
+            savedServerMsg = 'Lưu cục bộ OK, nhưng máy chủ báo: ' + (d?.message || 'lỗi không rõ');
+          }
+        } catch (err) {
+          savedServerMsg = 'Lưu cục bộ OK, chưa đẩy được API Key lên Code.gs.';
+        }
+      }
+      Swal.fire({ icon:'success', title:'Đã lưu cấu hình!', text: savedServerMsg || undefined, timer: savedServerMsg ? 2600 : 1200, showConfirmButton: Boolean(savedServerMsg) });
       if (cloudCfg.gasUrl) { pullFromCloud(false); startRealtimeSync(); }
     }
 
@@ -4244,12 +4514,36 @@ Quy tắc trả lời:
     }
 
     function openAdminAlertCenterModal() {
-      const todayTasks = (appData.tasks || []).filter(t => t.day === todayObj.id);
+      const sortByShiftTime = (a, b) => {
+        const sA = timeToMinutes(a.start), sB = timeToMinutes(b.start);
+        if (sA !== sB) return (sA === -1 ? 9999 : sA) - (sB === -1 ? 9999 : sB);
+        const eA = timeToMinutes(a.end), eB = timeToMinutes(b.end);
+        if (eA !== eB) return (eA === -1 ? 9999 : eA) - (eB === -1 ? 9999 : eB);
+        return getActionPriority(a.action) - getActionPriority(b.action);
+      };
+      const todayTasks = getTasksForCurrentWeekDay(todayObj.id);
       const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-      const lateTasks = todayTasks.filter(t => !isTaskDone(t.id) && timeToMinutes(t.end) !== -1 && nowMin > timeToMinutes(t.end));
-      const noPhoto = todayTasks.filter(t => { const pl = getPhotoEntry(t.action, t.title || t.action); return !pl || !pl.count; });
-      const lateHtml = lateTasks.length ? lateTasks.map(t => `<div class="text-xs py-1 border-b"><b>${t.timeLabel}</b> • ${escapeHtml(t.action)} (${escapeHtml(normalizeStaffString(t.staff))})</div>`).join('') : '<div class="text-xs text-emerald-700 font-bold">Không có ca trễ giờ!</div>';
-      const npHtml = noPhoto.length ? noPhoto.slice(0, 10).map(t => `<div class="text-xs py-1 border-b">${escapeHtml(t.action)}: ${escapeHtml(t.title || t.timeLabel)} — <b>${escapeHtml(normalizeStaffString(t.staff))}</b></div>`).join('') : '<div class="text-xs text-emerald-700 font-bold">Tất cả đã nộp ảnh!</div>';
+      const lateTasks = todayTasks
+        .filter(t => !isTaskDone(t.id) && timeToMinutes(t.end) !== -1 && nowMin > timeToMinutes(t.end))
+        .sort(sortByShiftTime);
+      const noPhoto = todayTasks
+        .filter(t => {
+          const reqMin = getRequiredMinPhotos(t);
+          if (reqMin <= 0) return false;
+          const pl = getPhotoEntry(t.action, t.title || t.action);
+          return Number((pl && pl.count) || 0) < reqMin;
+        })
+        .sort(sortByShiftTime);
+      const lateHtml = lateTasks.length
+        ? lateTasks.map(t => `<div class="text-xs py-1 border-b"><b>${escapeHtml(t.timeLabel || (t.start + '-' + t.end))}</b> • ${escapeHtml(t.action)} — ${escapeHtml(normalizeStaffString(t.staff))}</div>`).join('')
+        : '<div class="text-xs text-emerald-700 font-bold">Không có ca trễ giờ!</div>';
+      const npHtml = noPhoto.length
+        ? noPhoto.map(t => {
+            const reqMin = getRequiredMinPhotos(t);
+            const curCnt = Number((getPhotoEntry(t.action, t.title || t.action) || {}).count || 0);
+            return `<div class="text-xs py-1 border-b"><b>${escapeHtml(t.timeLabel || (t.start + '-' + t.end))}</b> • ${escapeHtml(t.action)}: ${escapeHtml(t.title || '')} — <b>${escapeHtml(normalizeStaffString(t.staff))}</b> <span class="text-rose-600 font-bold">(${curCnt}/${reqMin} ảnh)</span></div>`;
+          }).join('')
+        : '<div class="text-xs text-emerald-700 font-bold">Tất cả đã nộp đủ ảnh!</div>';
       Swal.fire({
         title: 'Trung tâm cảnh báo đỏ',
         html: `<div class="text-left space-y-3 max-h-80 overflow-y-auto"><div><div class="text-xs font-extrabold text-rose-600 mb-1">1. Ca quá giờ chưa tick (${lateTasks.length})</div>${lateHtml}</div><div><div class="text-xs font-extrabold text-amber-600 mb-1">2. Ca chưa nộp ảnh hôm nay (${noPhoto.length})</div>${npHtml}</div></div>`,
