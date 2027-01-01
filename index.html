@@ -348,17 +348,20 @@
 
       <!-- 3 CON SỐ VÀNG -->
       <div class="grid grid-cols-3 gap-2">
-        <button onclick="setDoneFilter('ALL')" id="statAllBtn" class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-blue-600 p-2.5 text-center card-shadow transition">
-          <div class="text-lg font-extrabold text-blue-700 dark:text-blue-400 leading-none" id="statTotal">0</div>
-          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">Tổng ca</div>
+        <button type="button" onclick="setDoneFilter('ALL')" id="statAllBtn" class="cursor-pointer rounded-2xl bg-blue-600 text-white border-2 border-blue-700 ring-2 ring-blue-300 p-2.5 text-center card-shadow transition active:scale-95">
+          <div class="text-lg font-extrabold leading-none" id="statTotal">0</div>
+          <div class="text-[10px] font-extrabold mt-1">Tổng ca</div>
+          <div id="statAllTag" class="text-[8.5px] font-bold mt-0.5 opacity-95">Đang xem ✓</div>
         </button>
-        <button onclick="setDoneFilter('UNDONE')" id="statUndoneBtn" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 text-center card-shadow transition">
+        <button type="button" onclick="setDoneFilter('UNDONE')" id="statUndoneBtn" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2.5 text-center card-shadow transition active:scale-95">
           <div class="text-lg font-extrabold text-rose-600 dark:text-rose-400 leading-none" id="statUndone">0</div>
-          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">Chưa xong</div>
+          <div class="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-1">Chưa xong</div>
+          <div id="statUndoneTag" class="text-[8.5px] font-bold mt-0.5 text-slate-400">Bấm để lọc</div>
         </button>
-        <button onclick="setDoneFilter('DONE')" id="statDoneBtn" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 text-center card-shadow transition">
+        <button type="button" onclick="setDoneFilter('DONE')" id="statDoneBtn" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2.5 text-center card-shadow transition active:scale-95">
           <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 leading-none" id="statDone">0</div>
-          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">Đã xong</div>
+          <div class="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-1">Đã xong</div>
+          <div id="statDoneTag" class="text-[8.5px] font-bold mt-0.5 text-slate-400">Bấm để lọc</div>
         </button>
       </div>
 
@@ -543,6 +546,8 @@
     const STORAGE_KEY_HISTORY = 'dmx7266_v5_history';
     const STORAGE_KEY_TEMPLATES = 'dmx7266_v5_templates';
     const STORAGE_KEY_FEEDBACK = 'dmx7266_v93_feedback';
+    const STORAGE_KEY_UNDO = 'dmx7266_v12_undo';
+    const UNDO_MAX_AGE_MS = 60 * 60 * 1000; // 60 phút
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwfJYRQ0dcPRTJSBAJeGsrXg51tRgrhPsnK65vZ5aN6makfMsu-TZgFLlneDz5GZFRvtA/exec';
     const DEFAULT_DRIVE_URL = 'https://drive.google.com/drive/folders/15EcMO_Khkmklskfeqe9k4tLzQHNoe4vh?usp=drive_link';
     const TARGET_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1QQvdtpAeon6ygNQDfmZn7PoEgNGJTb2PxUhvQrBtXvs/edit?gid=798135660#gid=798135660';
@@ -633,6 +638,9 @@
     let isPullingCloud = false;
     let isAdmin = false;
     let undoSnapshot = null;
+    let undoTimestamp = 0;
+    let serverHasApiKey = Boolean(cloudCfg.hasApiKey);
+    let serverApiKeyHint = cloudCfg.apiKeyHint || '';
     let tabHistoryStack = [];
     let realtimeIntervalId = null;
 
@@ -799,9 +807,75 @@
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
-    function saveData() {
+    function saveUndoSnapshot(reason) {
+      undoSnapshot = JSON.stringify(appData);
+      undoTimestamp = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY_UNDO, JSON.stringify({ data: undoSnapshot, ts: undoTimestamp, reason: reason || 'Thay đổi gần nhất' }));
+      } catch (e) {}
+      updateUndoButtonUI();
+    }
+
+    function loadUndoSnapshot() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_UNDO);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && parsed.ts && (Date.now() - Number(parsed.ts)) <= UNDO_MAX_AGE_MS) {
+          undoSnapshot = parsed.data;
+          undoTimestamp = Number(parsed.ts);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_UNDO);
+          undoSnapshot = null;
+          undoTimestamp = 0;
+        }
+      } catch (e) {}
+    }
+
+    function updateUndoButtonUI() {
+      const btn = document.getElementById('btnUndoLast');
+      if (!btn) return;
+      if (undoSnapshot && undoTimestamp && (Date.now() - undoTimestamp) <= UNDO_MAX_AGE_MS) {
+        const minsLeft = Math.max(1, Math.ceil((UNDO_MAX_AGE_MS - (Date.now() - undoTimestamp)) / 60000));
+        btn.classList.remove('hidden');
+        btn.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i>Hoàn tác (${minsLeft}p)`;
+      } else {
+        if (undoSnapshot) {
+          undoSnapshot = null;
+          undoTimestamp = 0;
+          try { localStorage.removeItem(STORAGE_KEY_UNDO); } catch (e) {}
+        }
+        btn.classList.add('hidden');
+      }
+    }
+
+    function logCloudActivity(eventType, details = {}) {
+      if (!cloudCfg.gasUrl) return;
+      const actor = details.actor || (isAdmin ? ('Admin (' + (document.getElementById('staffFilter')?.value || 'Quản trị') + ')') : (document.getElementById('staffFilter')?.value || 'Chiến Binh'));
+      const entry = {
+        dateStr: details.dateStr || getTodayDateStr(),
+        day: details.day || todayObj.id,
+        eventType: eventType || 'HOAT_DONG',
+        actor,
+        actionName: details.actionName || '',
+        taskTitle: details.taskTitle || '',
+        timeLabel: details.timeLabel || '',
+        status: details.status || 'Đã thực hiện',
+        lateMin: Number(details.lateMin || 0),
+        photoCount: Number(details.photoCount || 0),
+        note: details.note || '',
+        taskId: details.taskId || ''
+      };
+      fetch(cloudCfg.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'logActivity', entry })
+      }).catch(() => {});
+    }
+
+    function saveData(logEvent) {
       localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
-      syncToCloudIfConfigured();
+      syncToCloudIfConfigured(logEvent);
     }
 
     function savePendingDoneOps() {
@@ -1009,6 +1083,13 @@
             feedbackList = d.feedbackList;
             localStorage.setItem(STORAGE_KEY_FEEDBACK, JSON.stringify(feedbackList));
           }
+          if (typeof d.hasApiKey === 'boolean') {
+            serverHasApiKey = d.hasApiKey;
+            serverApiKeyHint = d.apiKeyHint || '';
+            cloudCfg.hasApiKey = serverHasApiKey;
+            cloudCfg.apiKeyHint = serverApiKeyHint;
+            localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
+          }
           if (d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
           const now = new Date();
           setCloudStatus('ok', `Sync ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
@@ -1027,12 +1108,18 @@
       }
     }
 
-    function syncToCloudIfConfigured() {
+    function syncToCloudIfConfigured(logEvent) {
       if (!cloudCfg.gasUrl) return;
+      const payload = { action: 'saveSchedule', data: appData };
+      if (logEvent) {
+        payload.logEvent = Object.assign({
+          actor: isAdmin ? ('Admin (' + (document.getElementById('staffFilter')?.value || 'Quản trị') + ')') : (document.getElementById('staffFilter')?.value || 'Chiến Binh')
+        }, logEvent);
+      }
       fetch(cloudCfg.gasUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'saveSchedule', data: appData })
+        body: JSON.stringify(payload)
       }).then(r => r.json()).then(d => {
         if (d && d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
       }).catch(() => {});
@@ -1505,123 +1592,224 @@
         const grp = dayGroups[dayId];
         const origArr = [...grp.origDates];
         const hasMismatch = origArr.length > 0 && origArr.some(od => od !== suggestedIso);
-        return `<div class="p-2.5 rounded-xl border ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-900">${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca)</span></span>
-            <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+        const existingCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || isTaskInCurrentWeek(t))).length;
+        return `<div class="p-3 rounded-xl border-2 ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="flex items-center gap-2 font-extrabold text-slate-900 cursor-pointer">
+              ${mode === 'replace' ? `<input type="checkbox" data-overwrite-day="${dayId}" checked class="w-4 h-4 accent-rose-600 rounded" />` : ''}
+              <span>${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca mới${mode === 'replace' ? ` / ${existingCnt} ca cũ` : ''})</span></span>
+            </label>
+            <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1.5 text-xs font-bold bg-white" />
           </div>
+          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">☑ Tích chọn để NẠP ĐÈ (thay thế ca cũ của ngày này). Bỏ tích nếu không muốn nạp ngày này.</div>` : ''}
           ${hasMismatch ? `<div class="text-[10.5px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}). Vui lòng kiểm tra lại!</div>` : `<div class="text-[10px] text-slate-500">Gợi ý ngày tuần này: ${suggestedIso}</div>`}
         </div>`;
       }).join('');
 
-      const { value: confirmedMap } = await Swal.fire({
-        title: '📅 Xác nhận Thứ & Ngày tương ứng',
-        width: 560,
+      const { value: confirmResult } = await Swal.fire({
+        title: mode === 'replace' ? '♻️ Xác nhận từng ngày NẠP ĐÈ' : '➕ Xác nhận ngày NẠP BỔ SUNG',
+        width: 580,
         html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-slate-800">
-            <b>Chống lấy lịch cũ đưa lên thứ mới:</b> Kiểm tra kỹ từng Thứ ứng với Ngày nào trước khi bấm nạp nhé! Hệ thống sẽ tự gắn ngày đã xác nhận vào toàn bộ ca của Thứ đó.
+          <div class="p-2.5 rounded-xl ${mode === 'replace' ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border text-[11px] text-slate-800">
+            ${mode === 'replace'
+              ? '<b>Chế độ NẠP ĐÈ:</b> Chọn từng ngày bạn muốn ghi đè. Hệ thống sẽ <b>tự động thay thế các hành động cũ</b> của những ngày đã tích chọn (có thể hoàn tác trong 60 phút).'
+              : '<b>Chế độ NẠP BỔ SUNG:</b> Hệ thống sẽ <b>giữ nguyên các hành động cũ</b> và thêm các ca mới vào đúng ngày xác nhận (có thể hoàn tác trong 60 phút).'}
           </div>
-          <div class="space-y-2 max-h-[42vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
-          <div class="text-[11px] text-slate-600 pt-1">Chế độ nạp: <b>${mode === 'replace' ? '♻️ Thay thế ca cũ của các ngày đã xác nhận' : '➕ Cộng dồn vào lịch hiện có'}</b> • Tổng: <b>${preparedBase.length} ca</b></div>
+          <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
+          <div class="text-[11px] text-slate-600 pt-1">Tổng dữ liệu đọc được: <b>${preparedBase.length} ca</b></div>
         </div>`,
-        confirmButtonText: '✅ Xác nhận ngày & Nạp lịch',
-        confirmButtonColor: '#059669',
+        confirmButtonText: mode === 'replace' ? '♻️ Xác nhận ĐÈ & Lưu Cloud' : '➕ Xác nhận BỔ SUNG & Lưu Cloud',
+        confirmButtonColor: mode === 'replace' ? '#e11d48' : '#059669',
         showCancelButton: true,
         cancelButtonText: 'Hủy',
         preConfirm: () => {
           const map = {};
+          const selectedDays = {};
           document.querySelectorAll('input[data-map-day]').forEach(inp => {
-            map[inp.getAttribute('data-map-day')] = inp.value;
+            const d = inp.getAttribute('data-map-day');
+            map[d] = inp.value;
+            if (mode === 'replace') {
+              const cb = document.querySelector(`input[data-overwrite-day="${d}"]`);
+              selectedDays[d] = cb ? cb.checked : true;
+            } else {
+              selectedDays[d] = true;
+            }
           });
-          for (const d of orderedDays) {
+          const activeList = orderedDays.filter(d => selectedDays[d]);
+          if (!activeList.length) {
+            Swal.showValidationMessage('Bạn chưa tích chọn ngày nào để nạp!');
+            return false;
+          }
+          for (const d of activeList) {
             if (!map[d]) {
               Swal.showValidationMessage(`Chưa chọn ngày cho ${d}!`);
               return false;
             }
           }
-          return map;
+          return { map, selectedDays };
         }
       });
-      if (!confirmedMap) return;
+      if (!confirmResult) return;
 
-      const finalTasks = preparedBase.map(t => {
-        const chosenDate = confirmedMap[t.day] || formatDateISO(getDateObjForWeekday(t.day));
-        const p = chosenDate.split('-').map(Number);
-        const dObj = new Date(p[0], p[1] - 1, p[2]);
-        const actualWk = WEEKDAYS.find(w => w.jsDay === dObj.getDay());
-        return {
-          id: t.id,
-          day: actualWk ? actualWk.id : t.day,
-          dateStr: chosenDate,
-          start: t.start,
-          end: t.end,
-          timeLabel: t.timeLabel,
-          action: t.action,
-          title: t.title,
-          staff: t.staff,
-          note: t.note
-        };
-      });
+      const confirmedMap = confirmResult.map;
+      const selectedDaysMap = confirmResult.selectedDays;
+
+      const finalTasks = preparedBase
+        .filter(t => selectedDaysMap[t.day])
+        .map(t => {
+          const chosenDate = confirmedMap[t.day] || formatDateISO(getDateObjForWeekday(t.day));
+          const p = chosenDate.split('-').map(Number);
+          const dObj = new Date(p[0], p[1] - 1, p[2]);
+          const actualWk = WEEKDAYS.find(w => w.jsDay === dObj.getDay());
+          return {
+            id: t.id,
+            day: actualWk ? actualWk.id : t.day,
+            dateStr: chosenDate,
+            start: t.start,
+            end: t.end,
+            timeLabel: t.timeLabel,
+            action: t.action,
+            title: t.title,
+            staff: t.staff,
+            note: t.note
+          };
+        });
 
       const affectedDateKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}`));
-      undoSnapshot = JSON.stringify(appData);
-      document.getElementById('btnUndoLast')?.classList.remove('hidden');
+      const affectedDaysLabel = [...new Set(finalTasks.map(x => `${x.day} (${x.dateStr})`))].join(', ');
+      saveUndoSnapshot(mode === 'replace' ? `Nạp đè ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`);
 
       if (mode === 'replace') {
         appData.tasks = (appData.tasks || []).filter(t => !affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).concat(finalTasks);
       } else {
         appData.tasks = (appData.tasks || []).concat(finalTasks);
       }
-      saveData();
+      saveData({
+        eventType: mode === 'replace' ? 'ADMIN_NAP_DE_LICH' : 'ADMIN_NAP_BO_SUNG_LICH',
+        actionName: 'NẠP LỊCH',
+        taskTitle: `${finalTasks.length} ca • ${affectedDaysLabel}`,
+        status: mode === 'replace' ? 'Nạp đè' : 'Nạp bổ sung',
+        note: `Có thể hoàn tác trong 60 phút`
+      });
       renderWeekdayPills();
       renderAll();
-      Swal.fire({ icon: 'success', title: `Đã nạp xong ${finalTasks.length} ca!`, text: 'Ngày và thứ đã được xác nhận đồng bộ.', timer: 1800, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: `Đã ${mode === 'replace' ? 'nạp đè' : 'nạp bổ sung'} ${finalTasks.length} ca!`, text: 'Đã lưu Sheet & có thể hoàn tác trong 60 phút.', timer: 2000, showConfirmButton: false });
     }
 
     async function openOmniInputModal() {
       if (!isAdmin) return Swal.fire({ icon: 'info', title: 'Cần đăng nhập Quản trị!' });
       const { value: form } = await Swal.fire({
-        title: 'Nạp lịch mới (Excel / Ảnh / Text)',
-        width: 580,
-        html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-[11px] text-slate-800">
-            <div>• Hỗ trợ <b>Excel (.xlsx/.csv)</b>, <b>Ảnh chụp lịch (AI tự đọc)</b>, hoặc <b>Text/JSON</b>.</div>
-            <div>• Sau khi đọc dữ liệu, hệ thống sẽ bắt buộc <b>xác nhận lại Ngày tương ứng cho từng Thứ</b> để không lấy lịch cũ đưa lên thứ mới.</div>
+        title: 'Nạp lịch hành động (Ảnh → Text → Excel)',
+        width: 600,
+        html: `<div class="text-left space-y-3 text-xs">
+          <!-- CHỌN 1 TRONG 2 CHẾ ĐỘ NẠP RÕ RÀNG -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="cursor-pointer rounded-xl border-2 border-rose-400 bg-rose-50 p-3 flex items-start gap-2.5 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-rose-500 has-[:checked]:bg-rose-100">
+              <input type="radio" name="omniModeRadio" value="replace" checked class="mt-0.5 w-4 h-4 accent-rose-600 shrink-0" />
+              <div>
+                <div class="font-extrabold text-rose-800 text-xs">♻️ 1. NẠP ĐÈ (Thay thế cũ)</div>
+                <div class="text-[10.5px] text-rose-700 leading-snug mt-0.5">Tự động thay thế hành động cũ. Cho chọn từng ngày đè xác nhận lại.</div>
+              </div>
+            </label>
+            <label class="cursor-pointer rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3 flex items-start gap-2.5 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-emerald-500 has-[:checked]:bg-emerald-100">
+              <input type="radio" name="omniModeRadio" value="append" class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0" />
+              <div>
+                <div class="font-extrabold text-emerald-800 text-xs">➕ 2. NẠP BỔ SUNG (Giữ cũ)</div>
+                <div class="text-[10.5px] text-emerald-700 leading-snug mt-0.5">Thêm hành động mới, vẫn giữ nguyên các hành động đang có.</div>
+              </div>
+            </label>
           </div>
-          <select id="omniMode" class="w-full border-2 border-slate-300 rounded-lg p-2 font-bold">
-            <option value="append">➕ Cộng dồn (Giữ lịch cũ, thêm ca mới)</option>
-            <option value="replace">♻️ Thay thế (Xóa ca cũ của những ngày xác nhận nạp mới)</option>
-          </select>
-          <div>
-            <label class="font-bold block mb-1">1. Tải file Excel (.xlsx / .csv):</label>
-            <input id="omniExcel" type="file" accept=".xlsx,.xls,.csv" class="w-full border rounded-lg p-1.5 bg-white" />
+
+          <!-- ƯU TIÊN 1: ẢNH -->
+          <div class="rounded-xl border-2 border-indigo-400 bg-indigo-50/60 p-2.5 space-y-1.5">
+            <label for="omniImg" class="w-full py-3.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-[0.98] transition">
+              <i class="fa-solid fa-camera text-base"></i>
+              <span>1. CHỌN ẢNH LỊCH (Ưu tiên số 1 • AI đọc)</span>
+            </label>
+            <input id="omniImg" type="file" accept="image/*" class="hidden" onchange="document.getElementById('omniImgName').textContent = this.files[0] ? ('✓ Đã chọn ảnh: ' + this.files[0].name) : 'Chưa chọn ảnh nào'" />
+            <div id="omniImgName" class="text-[11px] font-bold text-indigo-800 text-center">Chưa chọn ảnh nào</div>
           </div>
-          <div>
-            <label class="font-bold block mb-1">2. Hoặc tải Ảnh chụp lịch hành động (AI OCR):</label>
-            <input id="omniImg" type="file" accept="image/*" class="w-full border rounded-lg p-1.5 bg-white" />
+
+          <!-- ƯU TIÊN 2: TEXT / JSON -->
+          <div class="rounded-xl border-2 border-amber-400 bg-amber-50/60 p-2.5 space-y-1.5">
+            <div class="font-extrabold text-amber-900 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-align-left text-amber-600"></i>2. DÁN TEXT / JSON (Ưu tiên số 2)
+            </div>
+            <textarea id="omniJson" rows="4" placeholder='Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toàn - Thảo
+Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border-2 border-amber-300 rounded-xl p-2.5 font-mono text-[11px] bg-white focus:outline-none focus:border-amber-500"></textarea>
           </div>
-          <div>
-            <label class="font-bold block mb-1">3. Hoặc dán Text / JSON:</label>
-            <textarea id="omniJson" rows="5" placeholder='JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]
-Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toàn - Thảo' class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
+
+          <!-- ƯU TIÊN 3: EXCEL -->
+          <div class="rounded-xl border-2 border-teal-400 bg-teal-50/60 p-2.5 space-y-1.5">
+            <label for="omniExcel" class="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow active:scale-[0.98] transition">
+              <i class="fa-solid fa-file-excel text-base"></i>
+              <span>3. CHỌN FILE EXCEL (.xlsx / .csv)</span>
+            </label>
+            <input id="omniExcel" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="document.getElementById('omniExcelName').textContent = this.files[0] ? ('✓ Đã chọn Excel: ' + this.files[0].name) : 'Chưa chọn file Excel nào'" />
+            <div id="omniExcelName" class="text-[11px] font-bold text-teal-800 text-center">Chưa chọn file Excel nào</div>
           </div>
+
+          <div class="text-[10.5px] text-slate-600 text-center">⏱️ Sau khi nạp, Admin có thể <b>Hoàn tác trong vòng 60 phút</b> nếu nhầm.</div>
         </div>`,
-        confirmButtonText: 'Phân tích & Xác nhận ngày',
+        confirmButtonText: '🚀 PHÂN TÍCH & XÁC NHẬN NGÀY',
         confirmButtonColor: '#4f46e5',
         showCancelButton: true,
         cancelButtonText: 'Đóng',
-        preConfirm: () => ({
-          mode: document.getElementById('omniMode').value,
-          excel: document.getElementById('omniExcel').files[0] || null,
-          img: document.getElementById('omniImg').files[0] || null,
-          raw: document.getElementById('omniJson').value.trim()
-        })
+        preConfirm: () => {
+          const checked = document.querySelector('input[name="omniModeRadio"]:checked');
+          return {
+            mode: checked ? checked.value : 'replace',
+            img: document.getElementById('omniImg').files[0] || null,
+            raw: document.getElementById('omniJson').value.trim(),
+            excel: document.getElementById('omniExcel').files[0] || null
+          };
+        }
       });
       if (!form) return;
 
       let parsedTasks = [];
       try {
-        if (form.excel) {
+        // Ưu tiên: Ảnh -> Text -> Excel
+        if (form.img) {
+          Swal.fire({ title: 'AI đang đọc ảnh lịch hành động...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const b64 = await compressImageToBase64(form.img, 1400, 0.85);
+          const resp = await fetch(cloudCfg.gasUrl, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'aiAnalyze',
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Tên công việc","staff":"Toàn - Thảo","note":""}]. Chú ý chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN.' },
+                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                ]
+              }]
+            })
+          });
+          const d = await resp.json();
+          if (d.status !== 'ok') throw new Error(d.message || 'Lỗi AI đọc ảnh');
+          const clean = String(d.text || '').replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(clean);
+          parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+        } else if (form.raw) {
+          if (form.raw.startsWith('[') || form.raw.startsWith('{')) {
+            const parsed = JSON.parse(form.raw);
+            parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+          } else {
+            parsedTasks = form.raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+              const p = l.split(/\s*[|\t]\s*/);
+              return {
+                day: p[0] || selectedDay,
+                start: p[1] || '09:00',
+                end: p[2] || '09:30',
+                action: p[3] || 'RAO MỜI',
+                title: p[4] || p[3] || 'Công việc',
+                staff: p[5] || '',
+                note: p[6] || ''
+              };
+            });
+          }
+        } else if (form.excel) {
           Swal.fire({ title: 'Đang đọc file Excel...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
           const buf = await form.excel.arrayBuffer();
           const wb = XLSX.read(buf, { type: 'array' });
@@ -1661,47 +1849,8 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
               };
             });
           }
-        } else if (form.img) {
-          Swal.fire({ title: 'AI đang đọc ảnh lịch hành động...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-          const b64 = await compressImageToBase64(form.img, 1400, 0.85);
-          const resp = await fetch(cloudCfg.gasUrl, {
-            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'aiAnalyze',
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: 'Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Tên công việc","staff":"Toàn - Thảo","note":""}]. Chú ý chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN.' },
-                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
-                ]
-              }]
-            })
-          });
-          const d = await resp.json();
-          if (d.status !== 'ok') throw new Error(d.message || 'Lỗi AI đọc ảnh');
-          const clean = String(d.text || '').replace(/```json|```/g, '').trim();
-          const parsed = JSON.parse(clean);
-          parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
-        } else if (form.raw) {
-          if (form.raw.startsWith('[') || form.raw.startsWith('{')) {
-            const parsed = JSON.parse(form.raw);
-            parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
-          } else {
-            parsedTasks = form.raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-              const p = l.split(/\s*[|\t]\s*/);
-              return {
-                day: p[0] || selectedDay,
-                start: p[1] || '09:00',
-                end: p[2] || '09:30',
-                action: p[3] || 'RAO MỜI',
-                title: p[4] || p[3] || 'Công việc',
-                staff: p[5] || '',
-                note: p[6] || ''
-              };
-            });
-          }
         } else {
-          return Swal.fire({ icon: 'info', title: 'Chưa chọn file Excel, Ảnh hoặc dán Text/JSON!' });
+          return Swal.fire({ icon: 'info', title: 'Chưa chọn Ảnh, dán Text/JSON hoặc chọn file Excel!' });
         }
 
         if (!parsedTasks.length) throw new Error('Không trích xuất được ca công việc nào từ dữ liệu đầu vào.');
@@ -1837,16 +1986,26 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
     }
 
     function undoLastChange() {
-      if (!undoSnapshot) return;
+      if (!undoSnapshot || !undoTimestamp || (Date.now() - undoTimestamp) > UNDO_MAX_AGE_MS) {
+        updateUndoButtonUI();
+        return Swal.fire({ icon: 'info', title: 'Đã hết hạn 60 phút hoàn tác!' });
+      }
       appData = JSON.parse(undoSnapshot);
       undoSnapshot = null;
-      document.getElementById('btnUndoLast')?.classList.add('hidden');
-      saveData();
+      undoTimestamp = 0;
+      try { localStorage.removeItem(STORAGE_KEY_UNDO); } catch (e) {}
+      updateUndoButtonUI();
+      saveData({
+        eventType: 'ADMIN_HOAN_TAC',
+        actionName: 'HOÀN TÁC',
+        taskTitle: 'Khôi phục dữ liệu lịch trước đó',
+        status: 'Đã hoàn tác'
+      });
       applyBranding();
       renderWeekdayPills();
       renderCategoryPills();
       renderAll();
-      Swal.fire({ icon: 'success', title: 'Đã hoàn tác!', timer: 1200, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'Đã hoàn tác & đồng bộ Sheet!', timer: 1500, showConfirmButton: false });
     }
 
     /**********************************************************************
@@ -1941,6 +2100,7 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
       document.getElementById('statTotal').textContent = allOfDay.length;
       document.getElementById('statUndone').textContent = allOfDay.length - doneAll;
       document.getElementById('statDone').textContent = doneAll;
+      updateDoneFilterButtonsUI();
       document.getElementById('dayHeaderTitle').textContent = `${dayLabel}`;
       document.getElementById('dayHeaderPct').textContent = `${pct}% hoàn thành`;
       document.getElementById('dayProgressBar').style.width = `${pct}%`;
@@ -2128,9 +2288,9 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
       const cur = Boolean(r[key] !== undefined ? r[key] : r[legacyKey]);
       r[key] = !cur;
       r[legacyKey] = !cur;
-      saveData();
-      renderEventSheet();
       const who = document.getElementById('staffFilter').value || 'Chiến Binh';
+      saveData({ eventType: 'TICK_SU_KIEN', actor: who, actionName: 'SỰ KIỆN', taskTitle: r.action || r.section || 'Bảng sự kiện', status: !cur ? 'Hoàn tất' : 'Bỏ tick', note: `Ô ${key}` });
+      renderEventSheet();
       Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${who} đã ${!cur ? 'tick hoàn tất ✅' : 'bỏ tick ⬜'}`, showConfirmButton: false, timer: 1200 });
     }
 
@@ -2401,7 +2561,7 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
       } else {
         it.doneBy = ''; it.doneAt = '';
       }
-      saveData();
+      saveData({ eventType: 'TICK_CHECKLIST', actor: it.doneBy || (document.getElementById('staffFilter').value || 'Chiến Binh'), actionName: 'CHECKLIST', taskTitle: it.action || '', status: it.done ? 'Hoàn tất' : 'Bỏ tick', note: b.name || '' });
       renderChecklist();
     }
 
@@ -2585,8 +2745,41 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
       switchMainTab(prev, true);
     }
 
+    function updateDoneFilterButtonsUI() {
+      const btnAll = document.getElementById('statAllBtn');
+      const btnUndone = document.getElementById('statUndoneBtn');
+      const btnDone = document.getElementById('statDoneBtn');
+      const tagAll = document.getElementById('statAllTag');
+      const tagUndone = document.getElementById('statUndoneTag');
+      const tagDone = document.getElementById('statDoneTag');
+      const totalEl = document.getElementById('statTotal');
+      const undoneEl = document.getElementById('statUndone');
+      const doneEl = document.getElementById('statDone');
+      if (!btnAll || !btnUndone || !btnDone) return;
+
+      const baseInactive = 'cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2.5 text-center card-shadow transition active:scale-95 opacity-85 hover:opacity-100';
+      btnAll.className = doneFilterMode === 'ALL'
+        ? 'cursor-pointer rounded-2xl bg-blue-600 text-white border-2 border-blue-700 ring-2 ring-blue-300 p-2.5 text-center shadow-lg transition active:scale-95'
+        : baseInactive;
+      btnUndone.className = doneFilterMode === 'UNDONE'
+        ? 'cursor-pointer rounded-2xl bg-rose-600 text-white border-2 border-rose-700 ring-2 ring-rose-300 p-2.5 text-center shadow-lg transition active:scale-95'
+        : baseInactive;
+      btnDone.className = doneFilterMode === 'DONE'
+        ? 'cursor-pointer rounded-2xl bg-emerald-600 text-white border-2 border-emerald-700 ring-2 ring-emerald-300 p-2.5 text-center shadow-lg transition active:scale-95'
+        : baseInactive;
+
+      if (totalEl) totalEl.className = 'text-lg font-extrabold leading-none ' + (doneFilterMode === 'ALL' ? 'text-white' : 'text-blue-700 dark:text-blue-400');
+      if (undoneEl) undoneEl.className = 'text-lg font-extrabold leading-none ' + (doneFilterMode === 'UNDONE' ? 'text-white' : 'text-rose-600 dark:text-rose-400');
+      if (doneEl) doneEl.className = 'text-lg font-extrabold leading-none ' + (doneFilterMode === 'DONE' ? 'text-white' : 'text-emerald-600 dark:text-emerald-400');
+
+      if (tagAll) { tagAll.textContent = doneFilterMode === 'ALL' ? 'Đang xem ✓' : 'Bấm để lọc'; tagAll.className = 'text-[8.5px] font-bold mt-0.5 ' + (doneFilterMode === 'ALL' ? 'text-blue-100' : 'text-slate-400'); }
+      if (tagUndone) { tagUndone.textContent = doneFilterMode === 'UNDONE' ? 'Đang xem ✓' : 'Bấm để lọc'; tagUndone.className = 'text-[8.5px] font-bold mt-0.5 ' + (doneFilterMode === 'UNDONE' ? 'text-rose-100' : 'text-slate-400'); }
+      if (tagDone) { tagDone.textContent = doneFilterMode === 'DONE' ? 'Đang xem ✓' : 'Bấm để lọc'; tagDone.className = 'text-[8.5px] font-bold mt-0.5 ' + (doneFilterMode === 'DONE' ? 'text-emerald-100' : 'text-slate-400'); }
+    }
+
     function setDoneFilter(mode) {
       doneFilterMode = mode;
+      updateDoneFilterButtonsUI();
       renderDayTimeline();
     }
 
@@ -2624,20 +2817,23 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
     }
 
     function deleteSingleTask(id) {
+      const target = (appData.tasks || []).find(t => t.id === id);
       Swal.fire({ title: 'Xóa ca này?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Xóa', confirmButtonColor: '#e11d48' }).then(r => {
         if (!r.isConfirmed) return;
-        undoSnapshot = JSON.stringify(appData);
+        saveUndoSnapshot('Xóa ca ' + (target ? target.action : id));
         appData.tasks = (appData.tasks || []).filter(t => t.id !== id);
-        saveData(); renderWeekdayPills(); renderAll();
+        saveData({ eventType: 'ADMIN_XOA_CA', day: target ? target.day : '', actionName: target ? target.action : '', taskTitle: target ? target.title : id, status: 'Đã xóa' });
+        renderWeekdayPills(); renderAll();
       });
     }
 
     function deleteAllTasksOfDay(dayId) {
       Swal.fire({ title: `Xóa toàn bộ ca ${dayId}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Xóa sạch', confirmButtonColor: '#e11d48' }).then(r => {
         if (!r.isConfirmed) return;
-        undoSnapshot = JSON.stringify(appData);
+        saveUndoSnapshot('Xóa cả ngày ' + dayId);
         appData.tasks = (appData.tasks || []).filter(t => !(t.day === dayId && isTaskInCurrentWeek(t)));
-        saveData(); renderWeekdayPills(); renderAll();
+        saveData({ eventType: 'ADMIN_XOA_CA_NGAY', day: dayId, actionName: 'XÓA NGÀY', taskTitle: `Xóa toàn bộ ca ${dayId}`, status: 'Đã xóa' });
+        renderWeekdayPills(); renderAll();
       });
     }
 
@@ -2667,14 +2863,15 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
         })
       }).then(r => {
         if (!r.value) return;
-        undoSnapshot = JSON.stringify(appData);
+        saveUndoSnapshot(existing ? 'Sửa ca ' + r.value.action : 'Thêm ca ' + r.value.action);
         if (existing) {
           const i = appData.tasks.findIndex(t => t.id === existing.id);
           if (i >= 0) appData.tasks[i] = r.value;
         } else {
           appData.tasks.push(r.value);
         }
-        saveData(); renderWeekdayPills(); renderAll();
+        saveData({ eventType: existing ? 'ADMIN_SUA_CA' : 'ADMIN_THEM_CA', day: r.value.day, dateStr: r.value.dateStr, actionName: r.value.action, taskTitle: r.value.title, timeLabel: r.value.timeLabel, status: 'Đã lưu' });
+        renderWeekdayPills(); renderAll();
       });
     }
 
@@ -2693,28 +2890,84 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
     }
 
     function openConfigModal() {
+      const keyStatusHtml = serverHasApiKey
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ Đã lưu Cloud (${escapeHtml(serverApiKeyHint || '****')})</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Chưa có API Key</span>`;
       Swal.fire({
-        title: '⚙️ Cấu hình Hệ thống / PIN / Cloud',
-        html: `<div class="space-y-2 text-xs text-left">
-          <label class="font-bold block">Tên hiển thị ứng dụng:</label>
-          <input id="cfgTitle" value="${escapeHtml(appData.appTitle||'7266 CHECK LIST')}" class="w-full border rounded p-2 font-bold" />
-          <label class="font-bold block">Link Apps Script (/exec):</label>
-          <input id="cfgGas" value="${escapeHtml(cloudCfg.gasUrl||'')}" class="w-full border rounded p-2" />
-          <label class="font-bold block">Đổi mã PIN Admin mới (để trống nếu giữ nguyên):</label>
-          <input id="cfgNewPin" type="password" placeholder="Nhập PIN mới..." class="w-full border rounded p-2" />
-          <div class="text-[11px] text-slate-600 pt-1">Sheet đang chạy: <a href="${TARGET_SHEET_URL}" target="_blank" class="text-blue-600 underline">Mở Google Sheet</a></div>
+        title: '⚙️ Cấu hình Hệ thống / Cloud / API Key',
+        width: 540,
+        html: `<div class="space-y-2.5 text-xs text-left">
+          <div>
+            <label class="font-bold block mb-0.5">Tên hiển thị ứng dụng:</label>
+            <input id="cfgTitle" value="${escapeHtml(appData.appTitle||'7266 CHECK LIST')}" class="w-full border rounded-lg p-2 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold block mb-0.5">Link Apps Script (/exec):</label>
+            <input id="cfgGas" value="${escapeHtml(cloudCfg.gasUrl||'')}" class="w-full border rounded-lg p-2" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-indigo-50 border-2 border-indigo-300 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="font-extrabold text-indigo-900">🔑 Gemini API Key (Lưu mãi mãi mọi máy):</label>
+              ${keyStatusHtml}
+            </div>
+            <input id="cfgApiKey" type="password" placeholder="Dán API Key mới (AIza...) — để trống nếu giữ nguyên" class="w-full border-2 border-indigo-300 rounded-lg p-2 bg-white font-mono text-[11px]" />
+            <div class="text-[10px] text-indigo-700">Chỉ cần nhập <b>1 lần duy nhất</b> — lưu trực tiếp trên Google Apps Script, tự động dùng cho tất cả điện thoại/máy tính.</div>
+          </div>
+          <div>
+            <label class="font-bold block mb-0.5">Đổi mã PIN Admin mới (để trống nếu giữ nguyên):</label>
+            <input id="cfgNewPin" type="password" placeholder="Nhập PIN mới..." class="w-full border rounded-lg p-2" />
+          </div>
+          <div class="text-[11px] text-slate-600 pt-1">Sheet đang chạy: <a href="${TARGET_SHEET_URL}" target="_blank" class="text-blue-600 underline font-bold">Mở Google Sheet</a></div>
         </div>`,
-        confirmButtonText: 'Lưu & Sync', showCancelButton: true
-      }).then(r => {
+        confirmButtonText: '💾 Lưu & Đồng bộ Cloud',
+        showCancelButton: true,
+        cancelButtonText: 'Đóng'
+      }).then(async r => {
         if (!r.isConfirmed) return;
         appData.appTitle = document.getElementById('cfgTitle').value.trim() || '7266 CHECK LIST';
         cloudCfg.gasUrl = document.getElementById('cfgGas').value.trim();
         const newPin = document.getElementById('cfgNewPin').value.trim();
+        const newApiKey = document.getElementById('cfgApiKey').value.trim();
         if (newPin) cloudCfg.adminHash = sha256Hex(newPin);
         localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
-        saveData();
+
+        let apiSavedMsg = '';
+        if (newApiKey && cloudCfg.gasUrl) {
+          try {
+            const resp = await fetch(cloudCfg.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'saveApiKey',
+                apiKey: newApiKey,
+                actor: 'Admin (' + (document.getElementById('staffFilter')?.value || 'Quản trị') + ')'
+              })
+            });
+            const d = await resp.json();
+            if (d && d.status === 'ok') {
+              serverHasApiKey = true;
+              serverApiKeyHint = d.apiKeyHint || '';
+              cloudCfg.hasApiKey = true;
+              cloudCfg.apiKeyHint = serverApiKeyHint;
+              localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
+              apiSavedMsg = ` Đã lưu API Key (${serverApiKeyHint}) lên Cloud cho mọi máy!`;
+            } else {
+              apiSavedMsg = ` (Lỗi lưu API Key: ${d.message || 'không rõ'})`;
+            }
+          } catch (e) {
+            apiSavedMsg = ' (Không kết nối được server để lưu API Key)';
+          }
+        }
+
+        saveData({
+          eventType: 'ADMIN_CAU_HINH',
+          actionName: 'CẤU HÌNH',
+          taskTitle: 'Cập nhật cấu hình hệ thống' + (newPin ? ' / Đổi PIN' : '') + (newApiKey ? ' / API Key' : ''),
+          status: 'Đã lưu'
+        });
         applyBranding();
-        pullFromCloud(true);
+        pullFromCloud(false);
+        Swal.fire({ icon: 'success', title: 'Đã lưu cấu hình Cloud!', text: apiSavedMsg || 'Mọi thiết bị sẽ tự động đồng bộ.' });
       });
     }
 
@@ -2799,8 +3052,10 @@ Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toà
     document.addEventListener('DOMContentLoaded', () => {
       applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'light');
       applyBranding();
+      loadUndoSnapshot();
+      updateUndoButtonUI();
       updateClock();
-      setInterval(updateClock, 30000);
+      setInterval(() => { updateClock(); updateUndoButtonUI(); }, 30000);
       populateStaffDropdown();
       const savedStaff = normalizeWarriorName(localStorage.getItem(STORAGE_KEY_STAFF) || '');
       if (savedStaff) {
