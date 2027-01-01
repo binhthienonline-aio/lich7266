@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>7266 CHECK LIST</title>
   <meta name="description" content="7266 CHECK LIST" />
-  <meta name="dmx-app-version" content="11.0" />
+  <meta name="dmx-app-version" content="12.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -80,8 +80,8 @@
     .event-sheet-table { border-collapse: collapse; width: 100%; font-size: 11px; color: #0f172a; background: #fff; }
     .event-sheet-table th, .event-sheet-table td { border: 1px solid #475569; padding: 6px 8px; vertical-align: middle; }
     .event-sheet-table th { font-weight: 800; text-align: center; }
-    .task-card-compact .task-badge-col { min-width: 82px; max-width: 102px; padding: 6px 5px; }
-    .task-card-compact .task-body-col { padding: 6px 8px; gap: 4px; }
+    .task-card-compact .task-badge-col { min-width: 86px; max-width: 108px; padding: 7px 6px; }
+    .task-card-compact .task-body-col { padding: 7px 9px; gap: 4px; }
     .task-card-compact .task-action-bar { padding-top: 4px; }
     .staff-pick-btn { transition: transform 0.12s ease, box-shadow 0.15s ease; }
     .staff-pick-btn:active { transform: scale(0.94); }
@@ -90,9 +90,31 @@
       color: #ffffff !important; border-color: #047857 !important;
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
     }
-    /* Snapshot mode cho html2canvas: luôn rõ nét, chữ gọn, không bị cắt */
+    /* Snapshot mode cho html2canvas: luôn rõ nét, chữ gọn, KHÔNG cắt chữ, ẩn phần phụ */
     .png-export-mode * { animation: none !important; transition: none !important; }
-    .png-export-mode .task-card-compact { box-shadow: none !important; border-color: #94a3b8 !important; }
+    .png-export-mode .no-export { display: none !important; }
+    .png-export-mode .export-wrap {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      word-break: break-word !important;
+    }
+    .png-export-mode .task-card-compact {
+      box-shadow: none !important;
+      border: 1.5px solid #94a3b8 !important;
+      background: #ffffff !important;
+      opacity: 1 !important;
+    }
+    .png-export-mode .task-card-compact .task-badge-col {
+      min-width: 104px !important;
+      max-width: 112px !important;
+    }
+    .png-export-mode .task-card-compact .task-body-col {
+      justify-content: center !important;
+      padding: 9px 11px !important;
+    }
+    .png-export-mode .export-status-badge { display: inline-flex !important; }
+    .export-status-badge { display: none; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen safe-bottom">
@@ -158,7 +180,7 @@
       <span id="pinnedBannerText" class="flex-1 leading-snug"></span>
     </div>
 
-    <!-- KHU VỰC NỔI BẬT: XEM LỊCH CHUNG (MẶC ĐỊNH TẮT = LUÔN CHỈ XEM CA TÔI) & TÌM KIẾM -->
+    <!-- KHU VỰC NỔI BẬT: XEM LỊCH CHUNG & TÌM KIẾM -->
     <div id="personalQuickFocusBar" class="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-2.5 shadow-lg border-2 border-amber-300">
       <div class="text-[10.5px] font-extrabold text-amber-100 mb-1.5 flex items-center justify-between gap-1.5 px-0.5">
         <span><i class="fa-solid fa-bolt text-amber-300 mr-1"></i>CHẾ ĐỘ XEM NHANH (Mặc định ưu tiên ca của bạn)</span>
@@ -230,21 +252,27 @@
       </div>
     </div>
 
-    <!-- NÚT CẢNH BÁO ĐỎ NỔI BẬT -->
-    <button type="button" id="btnPublicRedAlert" onclick="openAdminAlertCenterModal()" class="w-full rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white px-4 py-3 shadow-lg border-2 border-red-300 flex items-center justify-between gap-3 active:scale-[0.98] transition">
-      <div class="flex items-center gap-3 min-w-0">
+    <!-- NÚT CẢNH BÁO ĐỎ TỐI GIẢN: CHỈ HIỂN THỊ TỔNG CA CHƯA HOÀN TẤT & TỔNG CA CHƯA UP ẢNH -->
+    <button type="button" id="btnPublicRedAlert" onclick="openAdminAlertCenterModal()" class="w-full rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white px-3.5 py-3 shadow-lg border-2 border-red-300 flex items-center justify-between gap-2.5 active:scale-[0.98] transition">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
         <span class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 animate-pulse">
           <i class="fa-solid fa-triangle-exclamation text-amber-200 text-lg"></i>
         </span>
-        <div class="text-left min-w-0">
-          <div class="text-sm font-extrabold tracking-wide leading-tight flex items-center gap-1.5">
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-xs font-extrabold tracking-wide leading-none mb-1.5 flex items-center gap-1.5">
             <span>CẢNH BÁO ĐỎ</span>
-            <span id="publicRedAlertBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-xs font-extrabold">0</span>
           </div>
-          <div id="publicRedAlertSub" class="text-[11px] font-semibold text-rose-100 truncate mt-0.5">Xem nhanh ca quá giờ chưa tick &amp; ca thiếu ảnh hôm nay</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-white text-rose-700 text-[11px] font-extrabold shadow-sm">
+              Chưa xong: <span id="alertUndoneCount">0</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[11px] font-extrabold shadow-sm">
+              Thiếu ảnh: <span id="alertPhotoCount">0</span>
+            </span>
+          </div>
         </div>
       </div>
-      <span class="px-2.5 py-1.5 rounded-xl bg-white text-rose-700 font-extrabold text-[11px] shrink-0 shadow">Xem ngay</span>
+      <span class="px-2.5 py-1.5 rounded-xl bg-white/95 text-rose-700 font-extrabold text-[11px] shrink-0 shadow">Chi tiết</span>
     </button>
 
     <!-- THẺ TÓM TẮT CÁ NHÂN -->
@@ -259,28 +287,24 @@
           <i class="fa-regular fa-calendar-days mr-1"></i>Xem tổng lịch
         </button>
       </div>
-      <div id="nextShiftCountdown" class="hidden rounded-xl bg-black/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 flex items-center justify-between gap-2">
-        <span id="nextShiftText" class="truncate"></span>
-        <span id="nextShiftTimer" class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-extrabold"></span>
-      </div>
       <div class="h-2 rounded-full bg-black/25 overflow-hidden">
         <div id="myProgressBar" class="h-full bg-amber-300 transition-all duration-300" style="width:0%"></div>
       </div>
     </div>
 
-    <!-- THANH CÔNG CỤ QUẢN TRỊ -->
+    <!-- THANH CÔNG CỤ QUẢN TRỊ TOÀN QUYỀN (NO-CODE) -->
     <div id="adminToolbar" class="hidden rounded-2xl bg-amber-50 dark:bg-slate-900 border-2 border-amber-400 p-3 shadow-sm space-y-2.5">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <span class="w-6 h-6 rounded-lg bg-amber-400 text-slate-900 flex items-center justify-center text-xs"><i class="fa-solid fa-crown"></i></span>
-          <span id="adminRoleLabel" class="text-xs font-extrabold text-slate-900 dark:text-amber-300">QUẢN TRỊ TOÀN QUYỀN (v11.0)</span>
+          <span id="adminRoleLabel" class="text-xs font-extrabold text-slate-900 dark:text-amber-300">QUẢN TRỊ TOÀN QUYỀN (v12.0)</span>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="btnUndoLast" onclick="undoLastChange()" class="hidden px-2 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">
             <i class="fa-solid fa-rotate-left mr-1"></i>Hoàn tác
           </button>
           <button onclick="openConfigModal()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 text-slate-800 dark:text-slate-100 text-[11px] font-bold">
-            <i class="fa-solid fa-gear mr-1"></i>Cloud / Khóa
+            <i class="fa-solid fa-gear mr-1"></i>Cấu hình / PIN
           </button>
           <button onclick="logoutAdmin()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Thoát</button>
         </div>
@@ -293,14 +317,23 @@
         <button onclick="openAddEditTaskModal()" class="bg-emerald-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
           <i class="fa-solid fa-plus"></i>Thêm ca Ngày
         </button>
+        <button onclick="openManageCategoriesModal()" class="bg-purple-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+          <i class="fa-solid fa-tags"></i>Nhóm & Kịch bản
+        </button>
+        <button onclick="openManageMembersModal()" class="bg-blue-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-users"></i>Chiến Binh
+        </button>
         <button onclick="deleteAllTasksOfDay(selectedDay)" class="bg-rose-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
           <i class="fa-solid fa-trash-can"></i>Xóa cả ngày
+        </button>
+        <button onclick="openAdminBannerModal()" class="bg-amber-500 text-slate-900 rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-bullhorn"></i>Thông báo ghim
         </button>
         <a href="https://docs.google.com/spreadsheets/d/1QQvdtpAeon6ygNQDfmZn7PoEgNGJTb2PxUhvQrBtXvs/edit?gid=798135660#gid=798135660" target="_blank" rel="noopener" class="bg-teal-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
           <i class="fa-solid fa-table"></i>Mở Google Sheet
         </a>
-        <button onclick="openManageMembersModal()" class="bg-blue-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
-          <i class="fa-solid fa-users"></i>Chiến Binh
+        <button onclick="openAdminFeedbackInbox()" class="bg-pink-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-inbox"></i>Hộp góp ý
         </button>
         <button onclick="pullFromCloud(true)" class="bg-cyan-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
           <i class="fa-solid fa-cloud-arrow-down"></i>Tải Cloud
@@ -310,7 +343,7 @@
 
     <!-- TAB 1: NGÀY -->
     <section id="view-day" class="space-y-3">
-      <!-- LƯỚI 7 NGÀY VỪA KHÍT MÀN HÌNH DỌC, KHÔNG CẦN KÉO NGANG -->
+      <!-- LƯỚI 7 NGÀY VỪA KHÍT MÀN HÌNH DỌC -->
       <div class="grid grid-cols-7 gap-1" id="weekdayPills"></div>
 
       <!-- 3 CON SỐ VÀNG -->
@@ -329,12 +362,20 @@
         </button>
       </div>
 
-      <!-- TAB HÀNH ĐỘNG & NÚT CHỤP ẢNH TỔNG QUAN -->
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-1.5 flex-wrap flex-1" id="categoryPills"></div>
-        <button onclick="captureFullSchedulePng('dayTimelineCapture', 'DMX7266_LichNgay')" title="Chụp & xem toàn bộ lịch ngày" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-amber-400 text-amber-300 dark:text-slate-900 text-[11px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
-          <i class="fa-solid fa-camera"></i>Chụp ảnh lịch
-        </button>
+      <!-- TAB HÀNH ĐỘNG & CÁC NÚT CHỤP ẢNH TỔNG QUAN (CẢ NGÀY / SÁNG / CHIỀU) -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-1.5 flex-wrap" id="categoryPills"></div>
+        <div class="flex items-center justify-end gap-1.5 flex-wrap">
+          <button onclick="captureFullSchedulePng('dayMorningBlock', 'DMX7266_Sang')" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[10.5px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+            <i class="fa-solid fa-sun"></i>Chụp Sáng
+          </button>
+          <button onclick="captureFullSchedulePng('dayAfternoonBlock', 'DMX7266_Chieu')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[10.5px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+            <i class="fa-solid fa-cloud-sun"></i>Chụp Chiều
+          </button>
+          <button onclick="captureFullSchedulePng('dayTimelineCapture', 'DMX7266_CaNgay')" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-emerald-500 text-amber-300 dark:text-slate-900 text-[10.5px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+            <i class="fa-solid fa-camera"></i>Chụp Cả Ngày
+          </button>
+        </div>
       </div>
 
       <div id="dayTimelineCapture" class="space-y-2.5">
@@ -347,11 +388,9 @@
         </div>
         <div id="dayTimelineContainer" class="space-y-3"></div>
       </div>
-
-      <div id="conflictAlert" class="hidden rounded-2xl bg-rose-50 border border-rose-300 px-3 py-2.5 text-xs text-rose-800 font-semibold space-y-1.5"></div>
     </section>
 
-    <!-- TAB 2: TUẦN (CHỈ HIỂN THỊ TUẦN NÀY) -->
+    <!-- TAB 2: TUẦN -->
     <section id="view-week" class="hidden space-y-3">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800">
         <div class="flex items-start justify-between gap-2 flex-wrap">
@@ -372,31 +411,48 @@
       </div>
     </section>
 
-    <!-- TAB 3: THÁNG (CHỈ HIỂN THỊ THÁNG NÀY) -->
+    <!-- TAB 3: THÁNG (GHI RÕ NGÀY/THÁNG + QUYỀN ADMIN THÊM SỬA XÓA) -->
     <section id="view-month" class="hidden space-y-3">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800">
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
           <h2 class="text-sm font-extrabold flex items-center gap-2">
             <i class="fa-solid fa-calendar-days text-indigo-600"></i>Lịch Tháng Này & Roadshow
           </h2>
-          <span id="monthLabelBadge" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+          <div class="flex items-center gap-1.5">
+            <span id="monthLabelBadge" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+            <button id="btnAddMonthEvent" onclick="openAddEditMonthEventModal()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10.5px] font-extrabold shadow">
+              <i class="fa-solid fa-plus mr-1"></i>Thêm lịch
+            </button>
+          </div>
         </div>
-        <p class="text-[11px] text-slate-500 mb-3">Chỉ hiển thị các ngày trong <b>tháng hiện tại</b>. Dữ liệu tháng trước vẫn được lưu an toàn trên Google Sheet.</p>
+        <p class="text-[11px] text-slate-500 mb-3">Mỗi mục đều ghi rõ <b>Ngày/Tháng</b> để nhân sự dễ theo dõi. Dữ liệu tháng cũ vẫn lưu trên Google Sheet.</p>
         <div id="monthEventsContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 4: SỰ KIỆN LỚN -->
+    <!-- TAB 4: SỰ KIỆN LỚN (ADMIN NHẬP EXCEL/ẢNH/TEXT + TẤT CẢ NV TICK HOÀN TẤT) -->
     <section id="view-events" class="hidden space-y-3">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 class="text-sm font-extrabold flex items-center gap-2">
             <i class="fa-solid fa-image text-cyan-600"></i>Bảng tổng quan Sự kiện
           </h2>
-          <button onclick="captureFullSchedulePng('eventOverviewCapture', 'DMX7266_SuKien')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-camera"></i>Chụp ảnh PNG
-          </button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="openEventImportModal()" id="btnAdminEventImport" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[10.5px] font-extrabold shadow flex items-center gap-1">
+              <i class="fa-solid fa-file-import"></i>Nạp Excel/Ảnh/Text
+            </button>
+            <button onclick="openAddEditEventRowModal()" id="btnAdminAddEventRow" class="hidden px-2.5 py-1.5 rounded-xl bg-blue-600 text-white text-[10.5px] font-extrabold shadow flex items-center gap-1">
+              <i class="fa-solid fa-plus"></i>Thêm dòng
+            </button>
+            <button onclick="openEditEventHeaderModal()" id="btnAdminEditEventHeader" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[10.5px] font-extrabold shadow flex items-center gap-1">
+              <i class="fa-solid fa-pen"></i>Sửa cột/Tiêu đề
+            </button>
+            <button onclick="captureFullSchedulePng('eventOverviewCapture', 'DMX7266_SuKien')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[10.5px] font-extrabold shadow flex items-center gap-1">
+              <i class="fa-solid fa-camera"></i>Chụp PNG
+            </button>
+          </div>
         </div>
+        <p class="text-[11px] text-slate-500">💡 <b>Tất cả Chiến Binh</b> đều có thể bấm trực tiếp vào ô ⬜ / ✅ trên bảng để tick hoàn tất hạng mục sự kiện.</p>
         <div class="overflow-x-auto rounded-xl border border-slate-300">
           <div id="eventOverviewCapture" class="min-w-[680px] bg-white p-2">
             <div class="bg-[#00d4e5] text-slate-900 font-extrabold text-center text-sm py-2 px-3 border border-slate-600 border-b-0" id="eventSheetTitle">
@@ -409,23 +465,37 @@
           </div>
         </div>
       </div>
+
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800">
-        <h2 class="text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-fire text-orange-500"></i>Điểm nhấn Sự kiện lớn</h2>
-        <div id="bigEventsContainer" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-fire text-orange-500"></i>Điểm nhấn Sự kiện lớn</h2>
+          <button onclick="openAddEditBigEventModal()" id="btnAdminAddBigEvent" class="hidden px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[10.5px] font-extrabold shadow">
+            <i class="fa-solid fa-plus mr-1"></i>Thêm sự kiện
+          </button>
+        </div>
+        <div id="bigEventsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 5: CHECKLIST THEO LEADER -->
+    <!-- TAB 5: CHECKLIST VẬN HÀNH SIÊU THỊ (MỞ CỬA / ĐÓNG CỬA / TRƯNG BÀY) -->
     <section id="view-checklist" class="hidden space-y-3">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 card-shadow border border-slate-200 dark:border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-list-check text-emerald-600"></i>Checklist theo Leader</h2>
-          <button onclick="captureFullSchedulePng('checklistCapture', 'DMX7266_Checklist')" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600 text-white flex items-center gap-1"><i class="fa-solid fa-camera"></i>Ảnh PNG</button>
+          <div>
+            <h2 class="text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-list-check text-emerald-600"></i>Checklist Vận Hành Siêu Thị</h2>
+            <p class="text-[10.5px] text-slate-500">Mở cửa • Đóng cửa • Kiểm tra trưng bày &amp; giá — ai làm tick xong lưu ngay!</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="openAddChecklistBoardModal()" id="btnAdminAddBoard" class="hidden text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-blue-600 text-white"><i class="fa-solid fa-folder-plus mr-1"></i>Thêm bảng</button>
+            <button onclick="openAddChecklistItemModal()" id="btnAdminAddCheckItem" class="hidden text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white"><i class="fa-solid fa-plus mr-1"></i>Thêm mục</button>
+            <button onclick="resetChecklistBoardToday()" id="btnAdminResetCheck" class="hidden text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 text-white"><i class="fa-solid fa-rotate-left mr-1"></i>Reset tick</button>
+            <button onclick="captureFullSchedulePng('checklistCapture', 'DMX7266_Checklist')" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600 text-white flex items-center gap-1"><i class="fa-solid fa-camera"></i>Ảnh PNG</button>
+          </div>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="checklistBoardTabs"></div>
         <div class="flex items-center gap-2">
           <select id="leaderFilter" onchange="renderChecklist()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold rounded-lg px-2.5 py-2 border border-slate-300 dark:border-slate-700">
-            <option value="">— Tất cả Leader —</option>
+            <option value="">— Tất cả Leader / Nhóm —</option>
           </select>
           <span id="checklistProgressText" class="text-xs font-extrabold text-emerald-700 shrink-0">0/0</span>
         </div>
@@ -460,7 +530,7 @@
 
   <script>
     /**********************************************************************
-     * CẤU HÌNH HỆ THỐNG & LƯU TRỮ (v11.0)
+     * CẤU HÌNH HỆ THỐNG & LƯU TRỮ (v12.0)
      **********************************************************************/
     const DEFAULT_ADMIN_HASH = 'a4fd355ca8cf3a3309a1fa197b17375878d0143d674a599b8cd45e12bb86127b';
     const STORAGE_KEY_DATA = 'dmx7266_v4_data';
@@ -473,7 +543,6 @@
     const STORAGE_KEY_HISTORY = 'dmx7266_v5_history';
     const STORAGE_KEY_TEMPLATES = 'dmx7266_v5_templates';
     const STORAGE_KEY_FEEDBACK = 'dmx7266_v93_feedback';
-    const STORAGE_KEY_LASTDATE = 'dmx7266_v5_lastdate';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwfJYRQ0dcPRTJSBAJeGsrXg51tRgrhPsnK65vZ5aN6makfMsu-TZgFLlneDz5GZFRvtA/exec';
     const DEFAULT_DRIVE_URL = 'https://drive.google.com/drive/folders/15EcMO_Khkmklskfeqe9k4tLzQHNoe4vh?usp=drive_link';
     const TARGET_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1QQvdtpAeon6ygNQDfmZn7PoEgNGJTb2PxUhvQrBtXvs/edit?gid=798135660#gid=798135660';
@@ -496,15 +565,41 @@
     };
 
     const DEFAULT_CATEGORIES = [
-      { name: 'GIAO HÀNG', icon: 'fa-car-side', color: '#0ea5e9', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: false, enableScript: true, enableSwap: true, enableDrive: false, minPhotos: 0, minPhotosMorning: 0, minPhotosAfternoon: 0, lateGraceMinutes: 120, script: 'Kiểm tra phiếu giao, gọi trước xác nhận giờ hẹn và lắp đặt gọn gàng!' },
-      { name: 'ADMIN ONLINE', icon: 'fa-headset', color: '#e11d48', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 3, minPhotosMorning: 3, minPhotosAfternoon: 3, lateGraceMinutes: 120, script: 'Đăng bài đúng khung giờ, trực inbox Fanpage & Zalo OA phản hồi khách dưới 5 phút!' },
-      { name: 'RAO MỜI', icon: 'fa-bullhorn', color: '#eab308', textDark: true, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, minPhotosMorning: 1, minPhotosAfternoon: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['RAO MỜI'] },
-      { name: 'LIVE FACEBOOK', icon: 'fa-brands fa-facebook', color: '#2563eb', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, minPhotosMorning: 1, minPhotosAfternoon: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['LIVE FACEBOOK'] },
-      { name: 'LIVE TIKTOK', icon: 'fa-brands fa-tiktok', color: '#111827', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, minPhotosMorning: 1, minPhotosAfternoon: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['LIVE TIKTOK'] },
-      { name: 'ROADSHOW', icon: 'fa-motorcycle', color: '#4f46e5', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, minPhotosMorning: 1, minPhotosAfternoon: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['ROADSHOW'] }
+      { name: 'GIAO HÀNG', icon: 'fa-car-side', color: '#0ea5e9', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: false, enableScript: true, enableSwap: true, enableDrive: false, minPhotos: 0, lateGraceMinutes: 120, script: 'Kiểm tra phiếu giao, gọi trước xác nhận giờ hẹn và lắp đặt gọn gàng!' },
+      { name: 'ADMIN ONLINE', icon: 'fa-headset', color: '#e11d48', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 3, lateGraceMinutes: 120, script: 'Đăng bài đúng khung giờ, trực inbox Fanpage & Zalo OA phản hồi khách dưới 5 phút!' },
+      { name: 'RAO MỜI', icon: 'fa-bullhorn', color: '#eab308', textDark: true, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['RAO MỜI'] },
+      { name: 'LIVE FACEBOOK', icon: 'fa-brands fa-facebook', color: '#2563eb', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['LIVE FACEBOOK'] },
+      { name: 'LIVE TIKTOK', icon: 'fa-brands fa-tiktok', color: '#111827', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['LIVE TIKTOK'] },
+      { name: 'ROADSHOW', icon: 'fa-motorcycle', color: '#4f46e5', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableSwap: true, enableDrive: true, minPhotos: 1, lateGraceMinutes: 120, script: DEFAULT_SCRIPTS['ROADSHOW'] }
+    ];
+
+    // Gợi ý Checklist vận hành siêu thị thực tế cho Điện máy XANH 7266
+    const DEFAULT_CHECKLIST_BOARDS = [
+      {
+        id: 'bd-open',
+        name: '☀️ Mở Cửa Sáng',
+        items: [
+          { id: 'ci-1', action: 'Mở đèn bảng hiệu, máy lạnh, âm thanh nhạc siêu thị', leader: 'Ca Sáng', timing: '07:30 - 07:45', done: false },
+          { id: 'ci-2', action: 'Lau dọn kệ trưng bày, kính mặt tiền, khu vực thu ngân', leader: 'Vệ Sinh', timing: '07:30 - 08:00', done: false },
+          { id: 'ci-3', action: 'Kiểm tra bảng giá khuyến mãi, tag trả chậm 0%, standee', leader: 'Visual / PG', timing: '07:45 - 08:15', done: false },
+          { id: 'ci-4', action: 'Bật TV demo, sạc pin điện thoại/loa trải nghiệm đầy đủ', leader: 'Kỹ Thuật', timing: '07:45 - 08:15', done: false }
+        ]
+      },
+      {
+        id: 'bd-close',
+        name: '🌙 Đóng Cửa Tối',
+        items: [
+          { id: 'ci-5', action: 'Kiểm đếm két tiền mặt, chốt bill trả góp / chuyển khoản', leader: 'Thu Ngân', timing: '20:30 - 21:00', done: false },
+          { id: 'ci-6', action: 'Tắt máy lạnh, TV demo, đèn khu vực trong, giữ đèn bảo vệ', leader: 'Ca Tối', timing: '20:45 - 21:00', done: false },
+          { id: 'ci-7', action: 'Thu gọn cờ, loa kéo, standee trước sảnh vào trong kho', leader: 'Giao Hàng', timing: '20:30 - 20:50', done: false },
+          { id: 'ci-8', action: 'Khóa kỹ cửa cuốn, kiểm tra camera an ninh & báo cáo nhóm', leader: 'Quản Lý', timing: '21:00', done: false }
+        ]
+      }
     ];
 
     const DEFAULT_DATA = {
+      appTitle: '7266 CHECK LIST',
+      pinnedBanner: '',
       members: ['Thiên','Cường','Thảo','Toàn','Nhật','Hùng','Nhi','Hiền','Loan','Lam','Tâm','Quyền','Tân','Nhung','Lượng','Phượng','Huy','Nhất','Tú'],
       categories: DEFAULT_CATEGORIES,
       eventSheetTitle: 'ĐMM Hòa Hiệp Trung - HÀNH ĐỘNG VƯỢT TRỘI DOANH THU EVENT',
@@ -513,7 +608,7 @@
       monthEvents: [],
       eventSheetRows: [],
       bigEvents: [],
-      checklistBoards: []
+      checklistBoards: DEFAULT_CHECKLIST_BOARDS
     };
 
     const MOTIVATION_QUOTES = [
@@ -541,7 +636,6 @@
     let tabHistoryStack = [];
     let realtimeIntervalId = null;
 
-    // MẶC ĐỊNH: CHỈ XEM CA TÔI BẬT (tức XEM LỊCH CHUNG = TẮT)
     let onlyMine = true;
     let doneFilterMode = 'ALL';
     let activeMainTab = 'day';
@@ -599,7 +693,6 @@
     }
 
     function getTodayDateStr() {
-      // Ép theo múi giờ Việt Nam (UTC+7)
       const vnNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
       return formatDateISO(vnNow);
     }
@@ -620,6 +713,17 @@
       }
       if (ev.monthNum) return Number(ev.monthNum) === (refDate.getMonth() + 1);
       return true;
+    }
+
+    function getMonthEventDayMonthStr(ev, refDate = new Date()) {
+      if (ev.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(ev.dateStr)) {
+        const p = ev.dateStr.split('-');
+        return `${p[2]}/${p[1]}`;
+      }
+      const dNum = String(ev.dateNum || '').padStart(2, '0');
+      const mNum = String(ev.monthNum || (refDate.getMonth() + 1)).padStart(2, '0');
+      if (ev.dateNum) return `${dNum}/${mNum}`;
+      return `T${mNum}`;
     }
 
     function getTasksForCurrentWeekDay(dayId, refDate = new Date()) {
@@ -659,6 +763,16 @@
       });
     }
 
+    function sortByTimeAsc(arr) {
+      return [...arr].sort((a, b) => {
+        const ma = timeToMinutes(a.start), mb = timeToMinutes(b.start);
+        if (ma !== -1 && mb !== -1 && ma !== mb) return ma - mb;
+        if (ma !== -1 && mb === -1) return -1;
+        if (ma === -1 && mb !== -1) return 1;
+        return String(a.title || a.action || '').localeCompare(String(b.title || b.action || ''), 'vi');
+      });
+    }
+
     function isMyTask(str, selected) {
       if (!selected) return false;
       const target = normalizeWarriorName(selected).toLowerCase();
@@ -677,7 +791,8 @@
           if (!p.monthEvents) p.monthEvents = [];
           if (!p.eventSheetRows) p.eventSheetRows = [];
           if (!p.bigEvents) p.bigEvents = [];
-          if (!p.checklistBoards) p.checklistBoards = [];
+          if (!p.checklistBoards || !p.checklistBoards.length) p.checklistBoards = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_BOARDS));
+          if (!p.eventDayCols || !p.eventDayCols.length) p.eventDayCols = ['N9', 'N10', 'N11', 'N12'];
           return p;
         }
       } catch (e) {}
@@ -691,6 +806,21 @@
 
     function savePendingDoneOps() {
       localStorage.setItem(STORAGE_KEY_PENDING_DONE, JSON.stringify(pendingDoneOps));
+    }
+
+    function applyBranding() {
+      const titleEl = document.getElementById('appTitleHeading');
+      if (titleEl && appData.appTitle) titleEl.textContent = appData.appTitle;
+      const ban = document.getElementById('pinnedBanner');
+      const banTxt = document.getElementById('pinnedBannerText');
+      if (ban && banTxt) {
+        if (appData.pinnedBanner && appData.pinnedBanner.trim()) {
+          banTxt.textContent = appData.pinnedBanner.trim();
+          ban.classList.remove('hidden');
+        } else {
+          ban.classList.add('hidden');
+        }
+      }
     }
 
     function setCloudStatus(state, text) {
@@ -749,9 +879,6 @@
       return H.map(x => ('00000000' + (x >>> 0).toString(16)).slice(-8)).join('');
     }
 
-    /**********************************************************************
-     * GIAO DIỆN BAN NGÀY MẶC ĐỊNH & NÚT XEM LỊCH CHUNG
-     **********************************************************************/
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
@@ -770,12 +897,10 @@
       const icon = document.getElementById('btnOnlyMineIcon');
       if (!btn || !lbl) return;
       if (onlyMine) {
-        // XEM LỊCH CHUNG đang TẮT (đang lọc riêng ca tôi)
         btn.className = 'w-full py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-300 text-slate-900 border-2 border-white shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition';
         lbl.textContent = 'XEM LỊCH CHUNG: TẮT';
         if (icon) icon.className = 'fa-solid fa-user-lock text-slate-900 text-sm';
       } else {
-        // XEM LỊCH CHUNG đang BẬT (hiển thị toàn siêu thị)
         btn.className = 'w-full py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-blue-600 text-white border-2 border-cyan-200 shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition ring-2 ring-blue-300';
         lbl.textContent = 'XEM LỊCH CHUNG: ĐANG BẬT ✓';
         if (icon) icon.className = 'fa-solid fa-users text-cyan-200 text-sm';
@@ -793,8 +918,18 @@
       renderAll();
     }
 
+    function toggleAdminControlsVisibility() {
+      const ids = [
+        'btnAddMonthEvent', 'btnAdminEventImport', 'btnAdminAddEventRow',
+        'btnAdminEditEventHeader', 'btnAdminAddBigEvent', 'btnAdminAddBoard',
+        'btnAdminAddCheckItem', 'btnAdminResetCheck'
+      ];
+      ids.forEach(id => document.getElementById(id)?.classList.toggle('hidden', !isAdmin));
+      document.getElementById('adminToolbar')?.classList.toggle('hidden', !isAdmin);
+    }
+
     /**********************************************************************
-     * ĐỒNG BỘ REALTIME CHỐNG MẤT TICK KHI F5 (OPTIMISTIC + RETRY QUEUE)
+     * ĐỒNG BỘ REALTIME CHỐNG MẤT TICK
      **********************************************************************/
     async function flushPendingDoneOps() {
       const keys = Object.keys(pendingDoneOps || {});
@@ -813,7 +948,6 @@
             delete pendingDoneOps[taskId];
             savePendingDoneOps();
             if (d.doneMap) {
-              // Merge không làm mất các pending ops khác
               doneMap = Object.assign({}, d.doneMap);
               Object.keys(pendingDoneOps).forEach(pk => {
                 if (pendingDoneOps[pk].payload.value && pendingDoneOps[pk].payload.value.done) {
@@ -837,21 +971,20 @@
       isPullingCloud = true;
       setCloudStatus('sync', 'Đang đồng bộ...');
       try {
-        // 1) Đẩy mọi tick đang chờ lên trước
         await flushPendingDoneOps();
-
-        // 2) Tải dữ liệu mới nhất kèm chống cache _t
         const url = `${cloudCfg.gasUrl}?action=getSchedule&_t=${Date.now()}`;
         const r = await fetch(url, { cache: 'no-store' });
         const d = await r.json();
         if (d && d.status === 'ok') {
           if (d.data) {
             appData = Object.assign({}, appData, d.data);
+            if (!appData.checklistBoards || !appData.checklistBoards.length) {
+              appData.checklistBoards = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_BOARDS));
+            }
             localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
           }
           if (d.doneMap && typeof d.doneMap === 'object') {
             const merged = Object.assign({}, d.doneMap);
-            // Bảo vệ tuyệt đối các ca vừa tick trên máy này nhưng server chưa confirm xong
             Object.keys(pendingDoneOps).forEach(pk => {
               const p = pendingDoneOps[pk];
               if (p && p.payload && p.payload.value && p.payload.value.done) merged[pk] = p.payload.value;
@@ -879,6 +1012,7 @@
           if (d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
           const now = new Date();
           setCloudStatus('ok', `Sync ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+          applyBranding();
           populateStaffDropdown();
           renderWeekdayPills();
           renderCategoryPills();
@@ -932,6 +1066,27 @@
       return Number(catMeta.minPhotos !== undefined ? catMeta.minPhotos : 1);
     }
 
+    function getTodayMissingPhotosList() {
+      const todayTasks = getTasksForCurrentWeekDay(todayObj.id);
+      return sortByTimeAsc(todayTasks.filter(t => {
+        const reqMin = getRequiredMinPhotos(t);
+        if (reqMin <= 0) return false;
+        const pl = getPhotoEntry(t.action, t.title || t.action);
+        const curCnt = Number((pl && pl.count) || 0);
+        return curCnt < reqMin;
+      }));
+    }
+
+    function updateRedAlertButton() {
+      const todayTasks = getTasksForCurrentWeekDay(todayObj.id);
+      const undoneCnt = todayTasks.filter(t => !isTaskDone(t.id)).length;
+      const missingPhotoCnt = getTodayMissingPhotosList().length;
+      const uEl = document.getElementById('alertUndoneCount');
+      const pEl = document.getElementById('alertPhotoCount');
+      if (uEl) uEl.textContent = undoneCnt;
+      if (pEl) pEl.textContent = missingPhotoCnt;
+    }
+
     function toggleTaskDone(id) {
       const now = new Date();
       const at = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
@@ -945,10 +1100,8 @@
             icon: 'info',
             title: 'Ca này đã hoàn tất ✓',
             text: 'Hành động đã được lưu lên Cloud và khóa lại. Bạn chỉ có thể nộp thêm ảnh hoặc nhờ Admin bỏ tick nếu cần.',
-            showCancelButton: true,
-            cancelButtonText: 'Đóng',
-            confirmButtonText: '📸 Nộp thêm ảnh',
-            confirmButtonColor: '#059669'
+            showCancelButton: true, cancelButtonText: 'Đóng',
+            confirmButtonText: '📸 Nộp thêm ảnh', confirmButtonColor: '#059669'
           }).then(r => {
             if (r.isConfirmed && taskObj) openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff));
           });
@@ -1026,28 +1179,38 @@
     }
 
     /**********************************************************************
-     * CHỤP ẢNH TOÀN BỘ LỊCH (RÕ NÉT, XEM TRỰC TIẾP TRƯỚC KHI TẢI)
+     * CHỤP ẢNH TỔNG QUAN SẠCH ĐẸP (ẨN 0/1 ẢNH, KỊCH BẢN, ICON PHỤ — CHỮ KHÔNG BỊ CẮT)
      **********************************************************************/
     async function captureFullSchedulePng(elementId, filePrefix) {
       const orig = document.getElementById(elementId);
-      if (!orig) return;
-      Swal.fire({ title: 'Đang tạo ảnh tổng quan...', html: 'Đang căn chỉnh vừa khung nhìn, chữ rõ nét', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      if (!orig) {
+        const label = elementId === 'dayMorningBlock' ? 'Buổi Sáng' : (elementId === 'dayAfternoonBlock' ? 'Buổi Chiều' : 'khu vực này');
+        return Swal.fire({ icon: 'info', title: `Không có ca ${label} để chụp!` });
+      }
+      Swal.fire({ title: 'Đang tạo ảnh tổng quan...', html: 'Đang ẩn nút phụ & căn full chữ rõ nét cho Team', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const clone = orig.cloneNode(true);
         clone.classList.add('png-export-mode');
-        clone.style.width = '880px';
-        clone.style.maxWidth = '880px';
+        clone.style.width = '920px';
+        clone.style.maxWidth = '920px';
         clone.style.padding = '16px';
         clone.style.background = '#ffffff';
         clone.style.color = '#0f172a';
-        clone.style.fontSize = '11px';
+        clone.style.fontSize = '12px';
         clone.style.position = 'fixed';
         clone.style.left = '-9999px';
         clone.style.top = '0';
         clone.style.zIndex = '-1';
         clone.style.overflow = 'visible';
 
-        // Ép toàn bộ thẻ con hiển thị sáng, bỏ dark mode & animation
+        // Bỏ toàn bộ truncate để không cắt chữ khi gửi Team
+        clone.querySelectorAll('.truncate').forEach(el => {
+          el.classList.remove('truncate');
+          el.classList.add('export-wrap');
+        });
+        // Ẩn các nút phụ: 0/1 ảnh, Kịch bản, Drive, Sửa/Xóa
+        clone.querySelectorAll('.no-export').forEach(el => el.remove());
+
         clone.querySelectorAll('.dark\\:bg-slate-900, .dark\\:bg-slate-800').forEach(el => {
           el.style.backgroundColor = '#ffffff';
           el.style.color = '#0f172a';
@@ -1058,11 +1221,11 @@
           el.style.background = '#fff5f5';
         });
 
-        // Header thông tin ngày/thứ
         const banner = document.createElement('div');
-        banner.style.cssText = 'background:#0f172a;color:#fde047;padding:10px 14px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;';
+        banner.style.cssText = 'background:#0f172a;color:#fde047;padding:12px 16px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;';
         const dObj = getDateObjForWeekday(selectedDay);
-        banner.innerHTML = `<span>7266 CHECK LIST — ${WEEKDAYS.find(w=>w.id===selectedDay)?.full || selectedDay} (${formatDateShort(dObj)}/${dObj.getFullYear()})</span><span style="color:#ffffff;font-size:11px;">Xuất lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span>`;
+        const periodTag = elementId === 'dayMorningBlock' ? ' — BUỔI SÁNG' : (elementId === 'dayAfternoonBlock' ? ' — BUỔI CHIỀU' : '');
+        banner.innerHTML = `<span>${escapeHtml(appData.appTitle || '7266 CHECK LIST')} • ${WEEKDAYS.find(w=>w.id===selectedDay)?.full || selectedDay} (${formatDateShort(dObj)}/${dObj.getFullYear()})${periodTag}</span><span style="color:#ffffff;font-size:11px;">Xuất lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span>`;
         clone.prepend(banner);
 
         document.body.appendChild(clone);
@@ -1072,8 +1235,8 @@
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff',
-          width: 880,
-          windowWidth: 920
+          width: 920,
+          windowWidth: 960
         });
         document.body.removeChild(clone);
 
@@ -1081,12 +1244,12 @@
         const fileName = `${filePrefix}_${formatDateISO(dObj)}.png`;
         Swal.fire({
           title: '📸 Ảnh tổng quan đã sẵn sàng!',
-          width: 680,
+          width: 720,
           html: `<div class="space-y-2.5 text-left">
             <div class="max-h-[62vh] overflow-auto rounded-xl border-2 border-slate-300 bg-slate-100 p-1">
               <img src="${dataUrl}" alt="Lịch tổng quan" class="w-full h-auto rounded-lg" />
             </div>
-            <p class="text-[11px] text-slate-600 text-center">💡 Trên điện thoại: bạn có thể bấm nút <b>Tải ảnh PNG</b> bên dưới hoặc <b>nhấn giữ vào ảnh → Lưu vào Ảnh</b>.</p>
+            <p class="text-[11px] text-slate-600 text-center">💡 Trên điện thoại: bấm <b>Tải ảnh PNG</b> bên dưới hoặc <b>nhấn giữ vào ảnh → Lưu vào Ảnh</b>.</p>
           </div>`,
           confirmButtonText: '⬇️ Tải ảnh PNG',
           confirmButtonColor: '#059669',
@@ -1106,7 +1269,65 @@
     }
 
     /**********************************************************************
-     * BẢNG VÀNG: TOP 3 TRỄ VIỆC (⚠️) -> TOP 3 LÀM TỐT (🥇🥈🥉) -> CÒN LẠI (TRỄ GIẢM DẦN)
+     * CẢNH BÁO ĐỎ: TÁCH RIÊNG 2 MỤC (CHƯA HOÀN TẤT & THIẾU ẢNH), XẾP TĂNG DẦN THEO GIỜ
+     **********************************************************************/
+    function openAdminAlertCenterModal() {
+      const todayTasks = getTasksForCurrentWeekDay(todayObj.id);
+      const undone = sortByTimeAsc(todayTasks.filter(t => !isTaskDone(t.id)));
+      const missingPhotos = getTodayMissingPhotosList();
+
+      const undoneHtml = undone.length
+        ? undone.map(t => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold text-rose-800">${escapeHtml(t.start || '--:--')} • ${escapeHtml(t.action)}</div>
+              <div class="text-[11px] text-slate-700">${escapeHtml(t.title || t.action)} — <b>${escapeHtml(normalizeStaffString(t.staff))}</b></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shrink-0">Chưa xong</span>
+          </div>`).join('')
+        : '<div class="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">Tuyệt vời! Tất cả ca hôm nay đã hoàn tất.</div>';
+
+      const missingHtml = missingPhotos.length
+        ? missingPhotos.map(t => {
+            const pl = getPhotoEntry(t.action, t.title || t.action);
+            const curCnt = Number((pl && pl.count) || 0);
+            const reqMin = getRequiredMinPhotos(t);
+            return `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold text-amber-900">${escapeHtml(t.start || '--:--')} • ${escapeHtml(t.action)}</div>
+                <div class="text-[11px] text-slate-700">${escapeHtml(t.title || t.action)} — <b>${escapeHtml(normalizeStaffString(t.staff))}</b></div>
+              </div>
+              <button onclick="Swal.close();openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-900 text-[10px] font-extrabold shrink-0">
+                ${curCnt}/${reqMin} ảnh
+              </button>
+            </div>`;
+          }).join('')
+        : '<div class="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">Tất cả ca yêu cầu ảnh đã nộp đủ!</div>';
+
+      Swal.fire({
+        title: '🚨 Chi tiết Cảnh Báo Đỏ',
+        width: 560,
+        html: `<div class="text-left space-y-3.5 max-h-[65vh] overflow-y-auto pr-1">
+          <div>
+            <div class="text-xs font-extrabold text-rose-700 uppercase mb-1.5 flex items-center justify-between">
+              <span>1. Ca chưa hoàn tất (theo giờ tăng dần)</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${undone.length}</span>
+            </div>
+            <div class="space-y-1.5">${undoneHtml}</div>
+          </div>
+          <div class="border-t border-slate-200 pt-3">
+            <div class="text-xs font-extrabold text-amber-800 uppercase mb-1.5 flex items-center justify-between">
+              <span>2. Ca chưa up đủ ảnh (theo giờ tăng dần)</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${missingPhotos.length}</span>
+            </div>
+            <div class="space-y-1.5">${missingHtml}</div>
+          </div>
+        </div>`,
+        confirmButtonText: 'Đóng'
+      });
+    }
+
+    /**********************************************************************
+     * BẢNG VÀNG
      **********************************************************************/
     function openLeaderboardModal() {
       const statsMap = {};
@@ -1116,7 +1337,6 @@
         if (!statsMap[k]) statsMap[k] = { name: k, done: 0, onTime: 0, late: 0 };
         return statsMap[k];
       };
-
       (appData.members || []).forEach(ensure);
       Object.values(doneMap || {}).forEach(v => {
         if (v && typeof v === 'object' && v.done && v.by) {
@@ -1128,21 +1348,11 @@
       });
 
       const all = Object.values(statsMap);
-      const topLate = all
-        .filter(x => x.late > 0)
-        .sort((a, b) => (b.late - a.late) || (a.onTime - b.onTime))
-        .slice(0, 3);
+      const topLate = all.filter(x => x.late > 0).sort((a, b) => (b.late - a.late) || (a.onTime - b.onTime)).slice(0, 3);
       const lateSet = new Set(topLate.map(x => x.name));
-
-      const topGood = all
-        .filter(x => !lateSet.has(x.name) && (x.onTime > 0 || x.done > 0))
-        .sort((a, b) => (b.onTime - a.onTime) || (a.late - b.late) || (b.done - a.done))
-        .slice(0, 3);
+      const topGood = all.filter(x => !lateSet.has(x.name) && (x.onTime > 0 || x.done > 0)).sort((a, b) => (b.onTime - a.onTime) || (a.late - b.late) || (b.done - a.done)).slice(0, 3);
       const goodSet = new Set(topGood.map(x => x.name));
-
-      const others = all
-        .filter(x => !lateSet.has(x.name) && !goodSet.has(x.name))
-        .sort((a, b) => (b.late - a.late) || (b.onTime - a.onTime) || a.name.localeCompare(b.name, 'vi'));
+      const others = all.filter(x => !lateSet.has(x.name) && !goodSet.has(x.name)).sort((a, b) => (b.late - a.late) || (b.onTime - a.onTime) || a.name.localeCompare(b.name, 'vi'));
 
       const renderRow = (x, badgeHtml, bgCls) => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${bgCls} text-xs">
@@ -1156,32 +1366,21 @@
           </div>
         </div>`;
 
-      const lateHtml = topLate.length
-        ? topLate.map(x => renderRow(x, '⚠️', 'bg-rose-50 border-rose-300 text-rose-900')).join('')
-        : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có ai trễ hạn hôm nay! 🎉</div>';
-
-      const medals = ['🥇', '🥈', '🥉'];
-      const goodHtml = topGood.length
-        ? topGood.map((x, i) => renderRow(x, medals[i] || '🏅', 'bg-amber-50 border-amber-300 text-slate-900')).join('')
-        : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có dữ liệu hoàn tất hôm nay.</div>';
-
-      const othersHtml = others.map(x => renderRow(x, '•', 'bg-white border-slate-200 text-slate-700')).join('');
-
       Swal.fire({
         title: '🏆 Bảng Vàng Thi Đua',
         width: 500,
         html: `<div class="text-left space-y-3 max-h-[65vh] overflow-y-auto pr-1">
           <div>
             <div class="text-[11px] font-extrabold text-rose-700 uppercase mb-1">⚠️ Top 3 Trễ Việc Nhiều Nhất</div>
-            <div class="space-y-1.5">${lateHtml}</div>
+            <div class="space-y-1.5">${topLate.length ? topLate.map(x => renderRow(x, '⚠️', 'bg-rose-50 border-rose-300 text-rose-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có ai trễ hạn hôm nay! 🎉</div>'}</div>
           </div>
           <div>
             <div class="text-[11px] font-extrabold text-amber-700 uppercase mb-1">🏅 Top 3 Làm Tốt Nhất</div>
-            <div class="space-y-1.5">${goodHtml}</div>
+            <div class="space-y-1.5">${topGood.length ? topGood.map((x, i) => renderRow(x, ['🥇','🥈','🥉'][i] || '🏅', 'bg-amber-50 border-amber-300 text-slate-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có dữ liệu hoàn tất hôm nay.</div>'}</div>
           </div>
           <div>
-            <div class="text-[11px] font-extrabold text-slate-600 uppercase mb-1">Danh Sách Còn Lại (Trễ giảm dần)</div>
-            <div class="space-y-1.5">${othersHtml || '<div class="text-xs text-slate-400 italic">Trống</div>'}</div>
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase mb-1">Danh Sách Còn Lại</div>
+            <div class="space-y-1.5">${others.map(x => renderRow(x, '•', 'bg-white border-slate-200 text-slate-700')).join('') || '<div class="text-xs text-slate-400 italic">Trống</div>'}</div>
           </div>
         </div>`,
         confirmButtonText: 'Đóng'
@@ -1189,7 +1388,7 @@
     }
 
     /**********************************************************************
-     * ADMIN: GIẢI THÍCH CỘNG DỒN vs THAY THẾ & BẢNG CẢNH BÁO TRƯỚC KHI NẠP
+     * ADMIN: NẠP LỊCH JSON, QUẢN LÝ DANH MỤC, KỊCH BẢN, THÔNG BÁO GHIM, HỘP GÓP Ý
      **********************************************************************/
     async function openOmniInputModal() {
       if (!isAdmin) return Swal.fire({ icon: 'info', title: 'Cần đăng nhập Quản trị!' });
@@ -1197,26 +1396,17 @@
         title: 'Nạp lịch mới (JSON / Text)',
         width: 560,
         html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5 text-[11px] text-slate-800">
-            <div class="font-extrabold text-blue-900"><i class="fa-solid fa-circle-info mr-1"></i>Giải thích 2 chế độ nạp lịch:</div>
-            <div>• <b>Cộng dồn (Append):</b> Giữ nguyên 100% lịch đang có trên web, chỉ <b>thêm các ca mới</b> vào đúng Thứ/Ngày. Dùng khi nạp bổ sung <b>ngày mai</b> hoặc <b>3 ngày tới</b>.</div>
-            <div>• <b>Thay thế theo ngày (Replace):</b> <b>XÓA toàn bộ ca cũ</b> của các ngày xuất hiện trong dữ liệu mới nạp, rồi thay bằng lịch mới. Dùng khi muốn nạp lại đúng lịch mới cho cả tuần hoặc 1 ngày bị xếp nhầm.</div>
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-[11px] text-slate-800">
+            <div>• <b>Cộng dồn (Append):</b> Giữ nguyên lịch cũ, chỉ thêm ca mới.</div>
+            <div>• <b>Thay thế theo ngày (Replace):</b> Xóa ca cũ của những ngày nạp mới rồi ghi lại.</div>
           </div>
-          <div>
-            <label class="font-extrabold block mb-1">Chọn chế độ nạp:</label>
-            <select id="omniMode" class="w-full border-2 border-slate-300 rounded-lg p-2 font-bold">
-              <option value="append">➕ Cộng dồn (Giữ lịch cũ, thêm ca mới)</option>
-              <option value="replace">♻️ Thay thế (Xóa ca cũ của những ngày nạp mới)</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-extrabold block mb-1">Dán mảng JSON các ca (mỗi ca có day, dateStr, start, end, action, title, staff):</label>
-            <textarea id="omniJson" rows="7" placeholder='[{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
-          </div>
+          <select id="omniMode" class="w-full border-2 border-slate-300 rounded-lg p-2 font-bold">
+            <option value="append">➕ Cộng dồn (Giữ lịch cũ, thêm ca mới)</option>
+            <option value="replace">♻️ Thay thế (Xóa ca cũ của những ngày nạp mới)</option>
+          </select>
+          <textarea id="omniJson" rows="7" placeholder='[{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
         </div>`,
-        confirmButtonText: 'Kiểm tra & Cảnh báo thay đổi',
-        showCancelButton: true,
-        cancelButtonText: 'Đóng',
+        confirmButtonText: 'Kiểm tra & Nạp', showCancelButton: true, cancelButtonText: 'Đóng',
         preConfirm: () => {
           const mode = document.getElementById('omniMode').value;
           const raw = document.getElementById('omniJson').value.trim();
@@ -1232,31 +1422,9 @@
       });
       if (!form) return;
 
-      const affectedDays = [...new Set(form.arr.map(x => `${x.day || '?'} (${x.dateStr || 'tuần này'})`))];
       const affectedDateKeys = new Set(form.arr.map(x => `${x.day || ''}|${x.dateStr || ''}`));
-      const oldToRemove = form.mode === 'replace'
-        ? (appData.tasks || []).filter(t => affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).length
-        : 0;
-
-      const confirm = await Swal.fire({
-        icon: form.mode === 'replace' ? 'warning' : 'question',
-        title: form.mode === 'replace' ? '⚠️ Xác nhận THAY THẾ lịch!' : '✅ Xác nhận CỘNG DỒN lịch!',
-        html: `<div class="text-left text-xs space-y-1.5 bg-slate-50 p-3 rounded-xl border">
-          <div><b>Chế độ:</b> ${form.mode === 'replace' ? '<span class="text-rose-700 font-extrabold">THAY THẾ THEO NGÀY</span>' : '<span class="text-emerald-700 font-extrabold">CỘNG DỒN</span>'}</div>
-          <div><b>Số ca mới sẽ nạp:</b> ${form.arr.length} ca</div>
-          <div><b>Các Thứ/Ngày bị ảnh hưởng:</b> ${escapeHtml(affectedDays.join(', '))}</div>
-          ${form.mode === 'replace' ? `<div class="text-rose-700 font-bold">Sẽ xóa <b>${oldToRemove}</b> ca cũ của các ngày trên trước khi ghi ca mới!</div>` : '<div class="text-emerald-700 font-bold">Không xóa bất kỳ ca cũ nào.</div>'}
-        </div>`,
-        confirmButtonText: 'Đồng ý nạp ngay',
-        confirmButtonColor: form.mode === 'replace' ? '#e11d48' : '#059669',
-        showCancelButton: true,
-        cancelButtonText: 'Hủy'
-      });
-      if (!confirm.isConfirmed) return;
-
       undoSnapshot = JSON.stringify(appData);
-      const btnUndo = document.getElementById('btnUndoLast');
-      if (btnUndo) btnUndo.classList.remove('hidden');
+      document.getElementById('btnUndoLast')?.classList.remove('hidden');
 
       const prepared = form.arr.map((x, idx) => ({
         id: x.id || (`t-${Date.now()}-${idx}`),
@@ -1282,18 +1450,146 @@
       Swal.fire({ icon: 'success', title: `Đã nạp xong ${prepared.length} ca!`, timer: 1600, showConfirmButton: false });
     }
 
+    function openManageCategoriesModal() {
+      if (!isAdmin) return;
+      const cats = appData.categories || [];
+      Swal.fire({
+        title: '🏷️ Quản lý Nhóm & Kịch bản',
+        width: 580,
+        html: `<div class="text-left space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+          ${cats.map((c, idx) => `<div class="p-2.5 rounded-xl border bg-slate-50 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:${c.color};color:${c.textDark?'#0f172a':'#fff'}"><i class="${c.icon && c.icon.includes(' ') ? c.icon : 'fa-solid ' + (c.icon || 'fa-star')}"></i></span>
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(c.name)}</div>
+                <div class="text-[10.5px] text-slate-500">Ảnh tối thiểu: ${c.enablePhoto===false?'Tắt':(c.minPhotos||0)} • Trễ: ${c.lateGraceMinutes||120}p</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openEditCategoryModal(${idx})" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10.5px] font-bold">Sửa</button>
+              <button onclick="deleteCategory(${idx})" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-bold">Xóa</button>
+            </div>
+          </div>`).join('')}
+        </div>`,
+        confirmButtonText: '➕ Thêm nhóm mới',
+        confirmButtonColor: '#059669',
+        showCancelButton: true,
+        cancelButtonText: 'Đóng'
+      }).then(r => {
+        if (r.isConfirmed) openEditCategoryModal(-1);
+      });
+    }
+
+    function openEditCategoryModal(idx) {
+      const isNew = idx < 0;
+      const c = isNew ? { name: '', icon: 'fa-star', color: '#2563eb', textDark: false, driveUrl: DEFAULT_DRIVE_URL, enablePhoto: true, enableScript: true, enableDrive: true, minPhotos: 1, lateGraceMinutes: 120, script: '' } : appData.categories[idx];
+      Swal.fire({
+        title: isNew ? '➕ Thêm Nhóm hành động' : `✏️ Sửa ${c.name}`,
+        width: 520,
+        html: `<div class="text-left space-y-2 text-xs">
+          <input id="catName" value="${escapeHtml(c.name)}" placeholder="Tên nhóm (VD: LIVE TIKTOK)" class="w-full border rounded-lg p-2 font-bold uppercase" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold block mb-0.5">Màu nền:</label><input id="catColor" type="color" value="${c.color||'#2563eb'}" class="w-full h-9 border rounded-lg p-0.5" /></div>
+            <div><label class="font-bold block mb-0.5">Icon FontAwesome:</label><input id="catIcon" value="${escapeHtml(c.icon||'fa-star')}" placeholder="fa-star" class="w-full border rounded-lg p-2" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold block mb-0.5">Số ảnh tối thiểu:</label><input id="catMinPhoto" type="number" min="0" value="${c.minPhotos!==undefined?c.minPhotos:1}" class="w-full border rounded-lg p-2" /></div>
+            <div><label class="font-bold block mb-0.5">Cho phép trễ (phút):</label><input id="catGrace" type="number" min="0" value="${c.lateGraceMinutes!==undefined?c.lateGraceMinutes:120}" class="w-full border rounded-lg p-2" /></div>
+          </div>
+          <input id="catDrive" value="${escapeHtml(c.driveUrl||DEFAULT_DRIVE_URL)}" placeholder="Link thư mục Google Drive gốc" class="w-full border rounded-lg p-2" />
+          <div class="flex items-center gap-3 flex-wrap pt-1">
+            <label class="flex items-center gap-1 font-bold"><input id="catEnPhoto" type="checkbox" ${c.enablePhoto!==false?'checked':''}/> Bật nộp ảnh</label>
+            <label class="flex items-center gap-1 font-bold"><input id="catEnScript" type="checkbox" ${c.enableScript!==false?'checked':''}/> Bật kịch bản</label>
+            <label class="flex items-center gap-1 font-bold"><input id="catEnDrive" type="checkbox" ${c.enableDrive!==false?'checked':''}/> Bật nút Drive</label>
+            <label class="flex items-center gap-1 font-bold"><input id="catTextDark" type="checkbox" ${c.textDark?'checked':''}/> Chữ đen</label>
+          </div>
+          <textarea id="catScript" rows="4" placeholder="Nội dung kịch bản hướng dẫn..." class="w-full border rounded-lg p-2">${escapeHtml(c.script||'')}</textarea>
+        </div>`,
+        confirmButtonText: 'Lưu nhóm', showCancelButton: true, cancelButtonText: 'Hủy',
+        preConfirm: () => {
+          const name = document.getElementById('catName').value.trim().toUpperCase();
+          if (!name) { Swal.showValidationMessage('Nhập tên nhóm!'); return false; }
+          return {
+            name,
+            color: document.getElementById('catColor').value,
+            icon: document.getElementById('catIcon').value.trim() || 'fa-star',
+            minPhotos: Number(document.getElementById('catMinPhoto').value || 0),
+            lateGraceMinutes: Number(document.getElementById('catGrace').value || 120),
+            driveUrl: document.getElementById('catDrive').value.trim() || DEFAULT_DRIVE_URL,
+            enablePhoto: document.getElementById('catEnPhoto').checked,
+            enableScript: document.getElementById('catEnScript').checked,
+            enableDrive: document.getElementById('catEnDrive').checked,
+            textDark: document.getElementById('catTextDark').checked,
+            script: document.getElementById('catScript').value.trim()
+          };
+        }
+      }).then(r => {
+        if (!r.value) return;
+        undoSnapshot = JSON.stringify(appData);
+        if (isNew) appData.categories.push(r.value);
+        else appData.categories[idx] = r.value;
+        saveData();
+        renderCategoryPills();
+        renderAll();
+        Swal.fire({ icon: 'success', title: 'Đã lưu nhóm hành động!', timer: 1200, showConfirmButton: false });
+      });
+    }
+
+    function deleteCategory(idx) {
+      Swal.fire({ title: `Xóa nhóm ${appData.categories[idx].name}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Xóa', confirmButtonColor: '#e11d48' }).then(r => {
+        if (!r.isConfirmed) return;
+        undoSnapshot = JSON.stringify(appData);
+        appData.categories.splice(idx, 1);
+        saveData();
+        renderCategoryPills();
+        renderAll();
+        openManageCategoriesModal();
+      });
+    }
+
+    function openAdminBannerModal() {
+      Swal.fire({
+        title: '📢 Thông báo ghim đầu trang',
+        input: 'textarea',
+        inputValue: appData.pinnedBanner || '',
+        inputPlaceholder: 'Nhập thông báo (để trống để ẩn)...',
+        showCancelButton: true, confirmButtonText: 'Lưu & Hiển thị'
+      }).then(r => {
+        if (r.isDismissed) return;
+        appData.pinnedBanner = (r.value || '').trim();
+        saveData();
+        applyBranding();
+      });
+    }
+
+    function openAdminFeedbackInbox() {
+      const list = feedbackList || [];
+      Swal.fire({
+        title: `📬 Hộp góp ý (${list.length})`,
+        width: 520,
+        html: `<div class="text-left space-y-2 max-h-[60vh] overflow-y-auto">${list.length ? list.map(fb => `<div class="p-2.5 rounded-xl border bg-slate-50 text-xs">
+          <div class="font-extrabold text-rose-700">${escapeHtml(fb.sender||'Ẩn danh')} <span class="text-slate-400 font-normal">• ${escapeHtml((fb.createdAt||'').slice(0,16).replace('T',' '))}</span></div>
+          <div class="mt-1 text-slate-800 whitespace-pre-line">${escapeHtml(fb.message||'')}</div>
+        </div>`).join('') : '<div class="text-xs text-slate-400 italic text-center py-4">Chưa có góp ý nào.</div>'}</div>`,
+        confirmButtonText: 'Đóng'
+      });
+    }
+
     function undoLastChange() {
       if (!undoSnapshot) return;
       appData = JSON.parse(undoSnapshot);
       undoSnapshot = null;
       document.getElementById('btnUndoLast')?.classList.add('hidden');
       saveData();
+      applyBranding();
+      renderWeekdayPills();
+      renderCategoryPills();
       renderAll();
       Swal.fire({ icon: 'success', title: 'Đã hoàn tác!', timer: 1200, showConfirmButton: false });
     }
 
     /**********************************************************************
-     * HIỂN THỊ CÁC TAB & THẺ CÔNG VIỆC
+     * HIỂN THỊ TAB NGÀY (CHỤP RIÊNG SÁNG/CHIỀU + NÚT SỬA CHO ADMIN)
      **********************************************************************/
     function renderWeekdayPills() {
       document.getElementById('weekdayPills').innerHTML = WEEKDAYS.map(w => {
@@ -1335,34 +1631,38 @@
       const reqMin = getRequiredMinPhotos(t);
       const curCnt = Number((pl && pl.count) || 0);
 
-      return `<div class="task-card-compact bg-white dark:bg-slate-900 rounded-xl overflow-hidden card-shadow border border-slate-200 dark:border-slate-800 flex items-stretch ${mine ? 'my-shift-glow' : ''} ${done ? 'opacity-70' : ''}">
-        <div class="task-badge-col w-[86px] flex flex-col items-center justify-center text-center shrink-0 ${textCls}" style="background:${meta.color}">
+      return `<div class="task-card-compact bg-white dark:bg-slate-900 rounded-xl overflow-hidden card-shadow border border-slate-200 dark:border-slate-800 flex items-stretch ${mine ? 'my-shift-glow' : ''} ${done ? 'opacity-75' : ''}">
+        <div class="task-badge-col w-[90px] flex flex-col items-center justify-center text-center shrink-0 ${textCls}" style="background:${meta.color}">
           <i class="${iconCls} text-sm mb-0.5"></i>
           <div class="text-[9.5px] font-extrabold leading-tight uppercase">${escapeHtml(t.action)}</div>
-          <div class="text-[9px] font-bold mt-0.5 px-1 py-0.5 rounded bg-black/20 leading-none">${escapeHtml(t.timeLabel || (t.start + '-' + t.end))}</div>
+          <div class="text-[9px] font-bold mt-0.5 px-1.5 py-0.5 rounded bg-black/20 leading-none">${escapeHtml(t.timeLabel || (t.start + '-' + t.end))}</div>
         </div>
         <div class="task-body-col flex-1 flex flex-col justify-between min-w-0">
-          <div class="flex items-start justify-between gap-1.5">
-            <div class="min-w-0 leading-tight">
-              <div class="text-[11px] font-extrabold text-slate-900 dark:text-white truncate ${done ? 'line-through' : ''}">
-                ${mine ? '<span class="my-shift-pill mr-1">CA BẠN</span>' : ''}${escapeHtml(t.title || t.action)}
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 leading-snug flex-1">
+              <div class="text-[11.5px] font-extrabold text-slate-900 dark:text-white truncate export-wrap ${done ? 'line-through' : ''}">
+                ${mine ? '<span class="my-shift-pill mr-1 no-export">CA BẠN</span>' : ''}${escapeHtml(t.title || t.action)}
               </div>
-              <div class="text-[10.5px] font-bold text-blue-700 dark:text-sky-400 truncate mt-0.5">
-                <i class="fa-solid fa-user mr-0.5 text-[9px]"></i>${escapeHtml(normalizeStaffString(t.staff))}
+              <div class="text-[11px] font-bold text-blue-700 dark:text-sky-400 truncate export-wrap mt-0.5">
+                <i class="fa-solid fa-user mr-1 text-[9px]"></i>${escapeHtml(normalizeStaffString(t.staff))}
               </div>
-              ${done ? `<div class="text-[9px] ${doneMeta && doneMeta.late ? 'text-rose-600' : 'text-emerald-700'} font-bold mt-0.5">✓ Xong lúc ${escapeHtml((doneMeta && doneMeta.at) || '--:--')} • ${escapeHtml((doneMeta && doneMeta.by) || '')}${doneMeta && doneMeta.late ? ` (Trễ ${doneMeta.lateMin}p)` : ' (Đúng giờ)'}</div>` : ''}
+              ${done ? `<div class="text-[9.5px] ${doneMeta && doneMeta.late ? 'text-rose-600' : 'text-emerald-700'} font-bold mt-0.5">✓ Xong ${escapeHtml((doneMeta && doneMeta.at) || '--:--')} • ${escapeHtml((doneMeta && doneMeta.by) || '')}${doneMeta && doneMeta.late ? ` (Trễ ${doneMeta.lateMin}p)` : ''}</div>` : ''}
             </div>
-            <button onclick="toggleTaskDone('${t.id}')" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-300'}">
+            <span class="export-status-badge px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${done ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-slate-100 text-slate-600 border border-slate-300'}">${done ? '✓ Xong' : 'Chưa xong'}</span>
+            <button onclick="toggleTaskDone('${t.id}')" class="no-export w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-300'}">
               <i class="fa-solid ${done && !isAdmin ? 'fa-lock text-[10px]' : 'fa-check text-[11px]'}"></i>
             </button>
           </div>
-          <div class="task-action-bar flex items-center justify-between gap-1 border-t border-slate-100 dark:border-slate-800 flex-wrap">
+          <div class="no-export task-action-bar flex items-center justify-between gap-1 border-t border-slate-100 dark:border-slate-800 flex-wrap">
             <div class="flex items-center gap-1 flex-wrap">
               ${meta.enablePhoto !== false ? `<button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-1.5 py-0.5 rounded-md ${curCnt>=reqMin?'bg-emerald-50 text-emerald-700 border-emerald-300':'bg-rose-50 text-rose-700 border-rose-300'} border text-[9.5px] font-extrabold flex items-center gap-1"><i class="fa-solid fa-camera text-[9px]"></i>${reqMin>0?`${curCnt}/${reqMin} ảnh`:`${curCnt} ảnh`}</button>` : ''}
               ${(meta.enableScript !== false && meta.script) ? `<button onclick="openScriptModal('${escapeHtml(t.action)}')" class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[9.5px] font-extrabold"><i class="fa-solid fa-scroll text-[9px] mr-0.5"></i>Kịch bản</button>` : ''}
               ${(meta.enableDrive !== false && link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="w-5 h-5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-[9px]"><i class="fa-brands fa-google-drive"></i></a>` : ''}
             </div>
-            ${isAdmin ? `<button onclick="deleteSingleTask('${t.id}')" class="w-5 h-5 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[9px]"></i></button>` : ''}
+            ${isAdmin ? `<div class="flex items-center gap-1">
+              <button onclick="openAddEditTaskModal('${t.id}')" title="Sửa ca" class="w-5 h-5 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-pen text-[9px]"></i></button>
+              <button onclick="deleteSingleTask('${t.id}')" title="Xóa ca" class="w-5 h-5 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[9px]"></i></button>
+            </div>` : ''}
           </div>
         </div>
       </div>`;
@@ -1384,6 +1684,8 @@
       document.getElementById('dayHeaderPct').textContent = `${pct}% hoàn thành`;
       document.getElementById('dayProgressBar').style.width = `${pct}%`;
 
+      updateRedAlertButton();
+
       let list = [...allOfDay];
       if (activeCategory !== 'ALL') list = list.filter(t => t.action === activeCategory);
       if (onlyMine && selectedStaff) list = list.filter(t => isMyTask(t.staff, selectedStaff));
@@ -1402,7 +1704,7 @@
       const afternoon = sortTasksPinnedFirst(list.filter(t => !isMorningTask(t)));
       const parts = [];
       if (morning.length) {
-        parts.push(`<div class="rounded-2xl overflow-hidden border-2 border-amber-300 bg-amber-50/70 shadow-sm">
+        parts.push(`<div id="dayMorningBlock" class="rounded-2xl overflow-hidden border-2 border-amber-300 bg-amber-50/70 shadow-sm">
           <div class="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-orange-300 text-slate-900 flex items-center justify-between text-xs font-extrabold">
             <span><i class="fa-solid fa-sun text-orange-600 mr-1"></i>BUỔI SÁNG (07:30 – 15:00)</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px]">${morning.filter(t=>isTaskDone(t.id)).length}/${morning.length} xong</span>
@@ -1411,7 +1713,7 @@
         </div>`);
       }
       if (afternoon.length) {
-        parts.push(`<div class="rounded-2xl overflow-hidden border-2 border-indigo-400 bg-indigo-50/70 shadow-sm">
+        parts.push(`<div id="dayAfternoonBlock" class="rounded-2xl overflow-hidden border-2 border-indigo-400 bg-indigo-50/70 shadow-sm">
           <div class="px-3 py-1.5 bg-gradient-to-r from-indigo-700 to-sky-500 text-white flex items-center justify-between text-xs font-extrabold">
             <span><i class="fa-solid fa-cloud-sun text-amber-300 mr-1"></i>BUỔI CHIỀU (15:00 – 21:00)</span>
             <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">${afternoon.filter(t=>isTaskDone(t.id)).length}/${afternoon.length} xong</span>
@@ -1449,57 +1751,444 @@
         : '<div class="text-xs text-slate-400 italic">Chưa có dữ liệu tuần này.</div>';
     }
 
+    /**********************************************************************
+     * TAB THÁNG: GHI RÕ NGÀY/THÁNG + ADMIN THÊM/SỬA/XÓA
+     **********************************************************************/
     function renderMonthView() {
       const now = new Date();
       document.getElementById('monthLabelBadge').textContent = `Tháng ${now.getMonth()+1}/${now.getFullYear()}`;
-      const list = (appData.monthEvents || []).filter(ev => isMonthEventInCurrentMonth(ev, now));
-      document.getElementById('monthEventsContainer').innerHTML = list.length
-        ? list.map(ev => `<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-extrabold text-indigo-800">Ngày ${ev.dateNum || ''} (${ev.dayId || ''}) — ${escapeHtml(ev.round || ev.location || '')}</div>
-              <div class="text-[11px] text-slate-600">${escapeHtml(ev.period || '')} • ${escapeHtml(ev.staff || '')}</div>
-            </div>
-          </div>`).join('')
+      const rawList = (appData.monthEvents || []).map((ev, idx) => ({ ev, idx })).filter(x => isMonthEventInCurrentMonth(x.ev, now));
+      document.getElementById('monthEventsContainer').innerHTML = rawList.length
+        ? rawList.map(({ ev, idx }) => {
+            const dmStr = getMonthEventDayMonthStr(ev, now);
+            return `<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold text-indigo-800 flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10.5px] font-extrabold">${dmStr}</span>
+                  <span>${ev.dayId ? `(${escapeHtml(ev.dayId)}) ` : ''}${escapeHtml(ev.round || ev.location || 'Sự kiện')}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1">${escapeHtml(ev.period || '')}${ev.staff ? ' • ' + escapeHtml(ev.staff) : ''}</div>
+              </div>
+              ${isAdmin ? `<div class="flex items-center gap-1 shrink-0">
+                <button onclick="openAddEditMonthEventModal(${idx})" class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                <button onclick="deleteMonthEvent(${idx})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+              </div>` : ''}
+            </div>`;
+          }).join('')
         : '<div class="text-xs text-slate-400 italic text-center py-4">Chưa có lịch riêng trong tháng này.</div>';
     }
 
+    function openAddEditMonthEventModal(idx = -1) {
+      if (!isAdmin) return;
+      const isNew = idx < 0;
+      const now = new Date();
+      const ev = isNew ? { dateStr: formatDateISO(now), dayId: todayObj.id, period: 'Sáng', round: '', location: '', staff: '' } : appData.monthEvents[idx];
+      Swal.fire({
+        title: isNew ? '➕ Thêm lịch Tháng / Roadshow' : '✏️ Sửa lịch Tháng',
+        html: `<div class="text-left space-y-2 text-xs">
+          <label class="font-bold block">Chọn Ngày/Tháng:</label>
+          <input id="meDate" type="date" value="${escapeHtml(ev.dateStr || formatDateISO(now))}" class="w-full border rounded-lg p-2" />
+          <input id="meRound" value="${escapeHtml(ev.round || ev.location || '')}" placeholder="Nội dung / Tuyến Roadshow" class="w-full border rounded-lg p-2" />
+          <input id="mePeriod" value="${escapeHtml(ev.period || '')}" placeholder="Buổi / Khung giờ (VD: Sáng 08:30)" class="w-full border rounded-lg p-2" />
+          <input id="meStaff" value="${escapeHtml(ev.staff || '')}" placeholder="Nhân sự thực hiện" class="w-full border rounded-lg p-2" />
+        </div>`,
+        confirmButtonText: 'Lưu lịch', showCancelButton: true,
+        preConfirm: () => {
+          const dateStr = document.getElementById('meDate').value;
+          const dParts = dateStr.split('-').map(Number);
+          const dObj = new Date(dParts[0], dParts[1]-1, dParts[2]);
+          const wk = WEEKDAYS.find(w => w.jsDay === dObj.getDay());
+          return {
+            dateStr,
+            dateNum: dParts[2],
+            monthNum: dParts[1],
+            dayId: wk ? wk.id : '',
+            round: document.getElementById('meRound').value.trim(),
+            period: document.getElementById('mePeriod').value.trim(),
+            staff: normalizeStaffString(document.getElementById('meStaff').value.trim())
+          };
+        }
+      }).then(r => {
+        if (!r.value) return;
+        undoSnapshot = JSON.stringify(appData);
+        if (isNew) appData.monthEvents.push(r.value);
+        else appData.monthEvents[idx] = r.value;
+        saveData(); renderMonthView();
+      });
+    }
+
+    function deleteMonthEvent(idx) {
+      Swal.fire({ title: 'Xóa mục lịch tháng này?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Xóa', confirmButtonColor: '#e11d48' }).then(r => {
+        if (!r.isConfirmed) return;
+        undoSnapshot = JSON.stringify(appData);
+        appData.monthEvents.splice(idx, 1);
+        saveData(); renderMonthView();
+      });
+    }
+
+    /**********************************************************************
+     * TAB SỰ KIỆN: TẤT CẢ NV TICK HOÀN TẤT + ADMIN IMPORT EXCEL / ẢNH / TEXT
+     **********************************************************************/
     function renderEventSheet() {
       const titleEl = document.getElementById('eventSheetTitle');
       if (titleEl && appData.eventSheetTitle) titleEl.textContent = appData.eventSheetTitle;
       const cols = appData.eventDayCols || ['N9','N10','N11','N12'];
-      document.getElementById('eventSheetHead').innerHTML = `<tr class="bg-slate-200"><th>Nhóm</th><th>Thời gian</th><th>Hành động</th><th>Leader</th><th>Nhân sự</th>${cols.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
-      document.getElementById('eventSheetBody').innerHTML = (appData.eventSheetRows || []).map(r => `<tr>
+      document.getElementById('eventSheetHead').innerHTML = `<tr class="bg-slate-200">
+        <th>Nhóm</th><th>Thời gian</th><th>Hành động</th><th>Leader</th><th>Nhân sự</th>
+        ${cols.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}
+        ${isAdmin ? '<th class="no-export">QT</th>' : ''}
+      </tr>`;
+
+      const rows = appData.eventSheetRows || [];
+      document.getElementById('eventSheetBody').innerHTML = rows.length ? rows.map((r, rIdx) => `<tr>
         <td class="font-bold">${escapeHtml(r.section||'')}</td>
         <td class="text-center">${escapeHtml(r.time||'')}</td>
         <td>${escapeHtml(r.action||'')}</td>
         <td class="text-center">${escapeHtml(r.leader||'')}</td>
         <td class="text-center">${escapeHtml(r.staff||'')}</td>
-        ${cols.map((_,i)=>`<td class="text-center">${r['d'+(i+9)]?'✅':'⬜'}</td>`).join('')}
-      </tr>`).join('');
+        ${cols.map((c, cIdx) => {
+          const key = 'col_' + cIdx;
+          const legacyKey = 'd' + (cIdx + 9);
+          const checked = Boolean(r[key] !== undefined ? r[key] : r[legacyKey]);
+          return `<td class="text-center">
+            <button type="button" onclick="toggleEventCellDone(${rIdx}, '${key}', '${legacyKey}')" class="w-8 h-8 rounded-lg hover:bg-emerald-50 text-base transition active:scale-90">${checked ? '✅' : '⬜'}</button>
+          </td>`;
+        }).join('')}
+        ${isAdmin ? `<td class="text-center no-export whitespace-nowrap">
+          <button onclick="openAddEditEventRowModal(${rIdx})" class="text-blue-600 px-1"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="deleteEventRow(${rIdx})" class="text-rose-600 px-1"><i class="fa-solid fa-trash"></i></button>
+        </td>` : ''}
+      </tr>`).join('') : `<tr><td colspan="${cols.length + (isAdmin ? 6 : 5)}" class="text-center text-slate-400 italic py-4">Chưa có dữ liệu bảng sự kiện. Admin bấm "Nạp Excel/Ảnh/Text" hoặc "Thêm dòng".</td></tr>`;
+    }
+
+    function toggleEventCellDone(rIdx, key, legacyKey) {
+      const r = appData.eventSheetRows[rIdx];
+      if (!r) return;
+      const cur = Boolean(r[key] !== undefined ? r[key] : r[legacyKey]);
+      r[key] = !cur;
+      r[legacyKey] = !cur;
+      saveData();
+      renderEventSheet();
+      const who = document.getElementById('staffFilter').value || 'Chiến Binh';
+      Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${who} đã ${!cur ? 'tick hoàn tất ✅' : 'bỏ tick ⬜'}`, showConfirmButton: false, timer: 1200 });
+    }
+
+    function openEditEventHeaderModal() {
+      if (!isAdmin) return;
+      Swal.fire({
+        title: '✏️ Sửa Tiêu đề & Cột ngày Sự kiện',
+        html: `<div class="text-left space-y-2 text-xs">
+          <label class="font-bold block">Tiêu đề bảng:</label>
+          <input id="evTitle" value="${escapeHtml(appData.eventSheetTitle||'')}" class="w-full border rounded-lg p-2 font-bold" />
+          <label class="font-bold block">Các cột ngày (cách nhau bằng dấu phẩy):</label>
+          <input id="evCols" value="${escapeHtml((appData.eventDayCols||['N9','N10','N11','N12']).join(', '))}" class="w-full border rounded-lg p-2" />
+        </div>`,
+        confirmButtonText: 'Lưu thay đổi', showCancelButton: true
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        undoSnapshot = JSON.stringify(appData);
+        appData.eventSheetTitle = document.getElementById('evTitle').value.trim();
+        appData.eventDayCols = document.getElementById('evCols').value.split(',').map(x => x.trim()).filter(Boolean);
+        saveData(); renderEventSheet();
+      });
+    }
+
+    function openAddEditEventRowModal(rIdx = -1) {
+      if (!isAdmin) return;
+      const isNew = rIdx < 0;
+      const row = isNew ? { section: '', time: '', action: '', leader: '', staff: '' } : appData.eventSheetRows[rIdx];
+      Swal.fire({
+        title: isNew ? '➕ Thêm dòng Sự kiện' : '✏️ Sửa dòng Sự kiện',
+        html: `<div class="text-left space-y-2 text-xs">
+          <input id="erSec" value="${escapeHtml(row.section||'')}" placeholder="Nhóm (VD: Truyền thông / Sân khấu)" class="w-full border rounded-lg p-2" />
+          <input id="erTime" value="${escapeHtml(row.time||'')}" placeholder="Thời gian (VD: 08:00 - 11:00)" class="w-full border rounded-lg p-2" />
+          <input id="erAct" value="${escapeHtml(row.action||'')}" placeholder="Hành động cụ thể" class="w-full border rounded-lg p-2" />
+          <input id="erLead" value="${escapeHtml(row.leader||'')}" placeholder="Leader phụ trách" class="w-full border rounded-lg p-2" />
+          <input id="erStaff" value="${escapeHtml(row.staff||'')}" placeholder="Nhân sự thực hiện" class="w-full border rounded-lg p-2" />
+        </div>`,
+        confirmButtonText: 'Lưu dòng', showCancelButton: true,
+        preConfirm: () => ({
+          ...row,
+          section: document.getElementById('erSec').value.trim(),
+          time: document.getElementById('erTime').value.trim(),
+          action: document.getElementById('erAct').value.trim(),
+          leader: document.getElementById('erLead').value.trim(),
+          staff: normalizeStaffString(document.getElementById('erStaff').value.trim())
+        })
+      }).then(r => {
+        if (!r.value) return;
+        undoSnapshot = JSON.stringify(appData);
+        if (isNew) appData.eventSheetRows.push(r.value);
+        else appData.eventSheetRows[rIdx] = r.value;
+        saveData(); renderEventSheet();
+      });
+    }
+
+    function deleteEventRow(rIdx) {
+      Swal.fire({ title: 'Xóa dòng này?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Xóa', confirmButtonColor: '#e11d48' }).then(r => {
+        if (!r.isConfirmed) return;
+        undoSnapshot = JSON.stringify(appData);
+        appData.eventSheetRows.splice(rIdx, 1);
+        saveData(); renderEventSheet();
+      });
+    }
+
+    async function openEventImportModal() {
+      if (!isAdmin) return;
+      const { value: form } = await Swal.fire({
+        title: '📥 Nạp bảng Sự kiện (Excel / Ảnh / Text)',
+        width: 580,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-[11px] text-slate-800">
+            Hỗ trợ: <b>1) File Excel (.xlsx, .csv)</b> • <b>2) Ảnh chụp bảng (AI tự đọc)</b> • <b>3) Text/JSON dán nhanh</b>.
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Chế độ nạp:</label>
+            <select id="evImpMode" class="w-full border rounded-lg p-2 font-bold">
+              <option value="replace">♻️ Thay thế bảng hiện tại</option>
+              <option value="append">➕ Nối thêm vào cuối bảng</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">1. Tải file Excel (.xlsx / .csv):</label>
+            <input id="evImpExcel" type="file" accept=".xlsx,.xls,.csv" class="w-full border rounded-lg p-1.5" />
+          </div>
+          <div>
+            <label class="font-bold block mb-1">2. Hoặc tải Ảnh chụp bảng sự kiện (AI OCR):</label>
+            <input id="evImpImg" type="file" accept="image/*" class="w-full border rounded-lg p-1.5" />
+          </div>
+          <div>
+            <label class="font-bold block mb-1">3. Hoặc dán Text/JSON (Mỗi dòng: Nhóm | Giờ | Hành động | Leader | Nhân sự):</label>
+            <textarea id="evImpText" rows="4" placeholder="Truyền thông | 08:00 | Livestream | Thiên | Toàn - Thảo" class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
+          </div>
+        </div>`,
+        confirmButtonText: 'Phân tích & Xuất bảng', confirmButtonColor: '#4f46e5',
+        showCancelButton: true, cancelButtonText: 'Hủy',
+        preConfirm: () => ({
+          mode: document.getElementById('evImpMode').value,
+          excel: document.getElementById('evImpExcel').files[0] || null,
+          img: document.getElementById('evImpImg').files[0] || null,
+          text: document.getElementById('evImpText').value.trim()
+        })
+      });
+      if (!form) return;
+
+      let parsedRows = [];
+      let detectedCols = null;
+
+      try {
+        if (form.excel) {
+          Swal.fire({ title: 'Đang đọc file Excel...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const buf = await form.excel.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1 });
+          if (aoa.length > 1) {
+            const header = aoa[0].map(h => String(h || '').trim());
+            const extraCols = header.slice(5).filter(Boolean);
+            if (extraCols.length) detectedCols = extraCols;
+            parsedRows = aoa.slice(1).filter(r => r.some(x => String(x||'').trim())).map(r => {
+              const obj = {
+                section: String(r[0] || '').trim(),
+                time: String(r[1] || '').trim(),
+                action: String(r[2] || '').trim(),
+                leader: String(r[3] || '').trim(),
+                staff: normalizeStaffString(String(r[4] || '').trim())
+              };
+              extraCols.forEach((_, i) => {
+                const v = String(r[5 + i] || '').trim().toLowerCase();
+                const isYes = ['x','1','v','✓','✅','ok','done','xong'].includes(v);
+                obj['col_' + i] = isYes;
+              });
+              return obj;
+            });
+          }
+        } else if (form.img) {
+          Swal.fire({ title: 'AI đang đọc ảnh bảng sự kiện...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const b64 = await compressImageToBase64(form.img, 1400, 0.85);
+          const resp = await fetch(cloudCfg.gasUrl, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'aiAnalyze',
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'Hãy đọc bảng kế hoạch sự kiện trong ảnh và trả về DUY NHẤT JSON hợp lệ dạng {"title":"Tiêu đề nếu có","cols":["N9","N10"],"rows":[{"section":"","time":"","action":"","leader":"","staff":""}]}. Không giải thích thêm.' },
+                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                ]
+              }]
+            })
+          });
+          const d = await resp.json();
+          if (d.status !== 'ok') throw new Error(d.message || 'Lỗi AI đọc ảnh');
+          const clean = String(d.text || '').replace(/```json|```/g, '').trim();
+          const obj = JSON.parse(clean);
+          if (obj.title) appData.eventSheetTitle = obj.title;
+          if (Array.isArray(obj.cols) && obj.cols.length) detectedCols = obj.cols;
+          parsedRows = Array.isArray(obj.rows) ? obj.rows : [];
+        } else if (form.text) {
+          if (form.text.startsWith('[')) {
+            parsedRows = JSON.parse(form.text);
+          } else {
+            parsedRows = form.text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+              const p = l.split(/\s*[|\t]\s*/);
+              return { section: p[0]||'', time: p[1]||'', action: p[2]||p[0]||'', leader: p[3]||'', staff: normalizeStaffString(p[4]||'') };
+            });
+          }
+        } else {
+          return Swal.fire({ icon: 'info', title: 'Chưa chọn file Excel, Ảnh hoặc dán Text!' });
+        }
+
+        if (!parsedRows.length) throw new Error('Không trích xuất được dòng nào.');
+        undoSnapshot = JSON.stringify(appData);
+        if (detectedCols && detectedCols.length) appData.eventDayCols = detectedCols;
+        appData.eventSheetRows = form.mode === 'replace' ? parsedRows : (appData.eventSheetRows || []).concat(parsedRows);
+        saveData();
+        renderEventSheet();
+        Swal.fire({ icon: 'success', title: `Đã nạp ${parsedRows.length} dòng sự kiện!`, timer: 1600, showConfirmButton: false });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi nạp dữ liệu', text: err.message });
+      }
     }
 
     function renderBigEvents() {
-      document.getElementById('bigEventsContainer').innerHTML = (appData.bigEvents || []).map(ev => `<div class="p-3 rounded-xl border bg-orange-50 border-orange-200 text-xs">
-        <div class="font-extrabold text-orange-800">${escapeHtml(ev.title||'')}</div>
-        <div class="text-[11px] text-slate-700 mt-1">${escapeHtml(ev.time||'')} — ${escapeHtml(ev.desc||'')}</div>
-      </div>`).join('');
+      const list = appData.bigEvents || [];
+      document.getElementById('bigEventsContainer').innerHTML = list.length ? list.map((ev, idx) => `<div class="p-3 rounded-xl border bg-orange-50 border-orange-200 text-xs flex items-start justify-between gap-2">
+        <div>
+          <div class="font-extrabold text-orange-800">${escapeHtml(ev.title||'')}</div>
+          <div class="text-[11px] text-slate-700 mt-1">${escapeHtml(ev.time||'')} — ${escapeHtml(ev.desc||'')}</div>
+        </div>
+        ${isAdmin ? `<div class="flex items-center gap-1 shrink-0">
+          <button onclick="openAddEditBigEventModal(${idx})" class="text-blue-600 px-1"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="deleteBigEvent(${idx})" class="text-rose-600 px-1"><i class="fa-solid fa-trash"></i></button>
+        </div>` : ''}
+      </div>`).join('') : '<div class="text-xs text-slate-400 italic col-span-full text-center py-3">Chưa có sự kiện lớn nào.</div>';
     }
 
+    function openAddEditBigEventModal(idx = -1) {
+      if (!isAdmin) return;
+      const isNew = idx < 0;
+      const ev = isNew ? { title: '', time: '', desc: '' } : appData.bigEvents[idx];
+      Swal.fire({
+        title: isNew ? '➕ Thêm điểm nhấn Sự kiện' : '✏️ Sửa Sự kiện',
+        html: `<div class="text-left space-y-2 text-xs">
+          <input id="beTitle" value="${escapeHtml(ev.title||'')}" placeholder="Tên sự kiện" class="w-full border rounded-lg p-2 font-bold" />
+          <input id="beTime" value="${escapeHtml(ev.time||'')}" placeholder="Thời gian diễn ra" class="w-full border rounded-lg p-2" />
+          <textarea id="beDesc" rows="3" placeholder="Mô tả ngắn gọn..." class="w-full border rounded-lg p-2">${escapeHtml(ev.desc||'')}</textarea>
+        </div>`,
+        confirmButtonText: 'Lưu', showCancelButton: true
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        undoSnapshot = JSON.stringify(appData);
+        const obj = { title: document.getElementById('beTitle').value.trim(), time: document.getElementById('beTime').value.trim(), desc: document.getElementById('beDesc').value.trim() };
+        if (isNew) appData.bigEvents.push(obj); else appData.bigEvents[idx] = obj;
+        saveData(); renderBigEvents();
+      });
+    }
+
+    function deleteBigEvent(idx) {
+      undoSnapshot = JSON.stringify(appData);
+      appData.bigEvents.splice(idx, 1);
+      saveData(); renderBigEvents();
+    }
+
+    /**********************************************************************
+     * TAB CHECKLIST: MỞ CỬA / ĐÓNG CỬA / VẬN HÀNH SIÊU THỊ
+     **********************************************************************/
     function renderChecklist() {
       const boards = appData.checklistBoards || [];
       if (!boards.length) {
         document.getElementById('checklistCardsContainer').innerHTML = '<div class="text-xs text-slate-400 italic text-center py-4">Chưa có bảng checklist.</div>';
         return;
       }
-      if (!activeBoardId) activeBoardId = boards[0].id;
+      if (!activeBoardId || !boards.some(x => x.id === activeBoardId)) activeBoardId = boards[0].id;
       const b = boards.find(x => x.id === activeBoardId) || boards[0];
-      document.getElementById('checklistBoardTabs').innerHTML = boards.map(x => `<button onclick="activeBoardId='${x.id}';renderChecklist()" class="px-3 py-1 rounded-full text-[11px] font-bold border ${x.id===b.id?'bg-slate-900 text-amber-300':'bg-white text-slate-700'}">${escapeHtml(x.name)}</button>`).join('');
-      const items = b.items || [];
-      document.getElementById('checklistProgressText').textContent = `${items.filter(i=>i.done).length}/${items.length}`;
-      document.getElementById('checklistCardsContainer').innerHTML = items.map(i => `<div class="p-2.5 rounded-xl border bg-slate-50 flex items-center justify-between text-xs">
-        <div><div class="font-bold">${escapeHtml(i.action||'')}</div><div class="text-[10.5px] text-slate-500">${escapeHtml(i.leader||'')} • ${escapeHtml(i.timing||'')}</div></div>
-        <span class="text-base">${i.done?'✅':'⬜'}</span>
-      </div>`).join('');
+      document.getElementById('checklistBoardTabs').innerHTML = boards.map(x => `<button onclick="activeBoardId='${x.id}';renderChecklist()" class="px-3 py-1.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${x.id===b.id?'bg-slate-900 text-amber-300 border-slate-900':'bg-white text-slate-700 border-slate-300'}">${escapeHtml(x.name)}</button>`).join('');
+
+      const leaders = [...new Set((b.items || []).map(i => i.leader).filter(Boolean))];
+      const lSel = document.getElementById('leaderFilter');
+      const curL = lSel.value;
+      lSel.innerHTML = `<option value="">— Tất cả Leader / Nhóm —</option>` + leaders.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      if (leaders.includes(curL)) lSel.value = curL;
+
+      const filtered = (b.items || []).map((it, idx) => ({ it, idx })).filter(x => !lSel.value || x.it.leader === lSel.value);
+      const doneCnt = (b.items || []).filter(i => i.done).length;
+      document.getElementById('checklistProgressText').textContent = `${doneCnt}/${(b.items || []).length}`;
+
+      document.getElementById('checklistCardsContainer').innerHTML = filtered.length ? filtered.map(({ it, idx }) => `
+        <div class="p-2.5 rounded-xl border ${it.done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2 text-xs">
+          <button onclick="toggleChecklistItemDone('${b.id}', ${idx})" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+            <span class="text-lg shrink-0">${it.done ? '✅' : '⬜'}</span>
+            <div class="min-w-0">
+              <div class="font-bold export-wrap ${it.done ? 'line-through text-emerald-800' : 'text-slate-900'}">${escapeHtml(it.action||'')}</div>
+              <div class="text-[10.5px] text-slate-500">${escapeHtml(it.leader||'Chung')} • ${escapeHtml(it.timing||'')}${it.done && it.doneBy ? ` • <b class="text-emerald-700">${escapeHtml(it.doneBy)} (${escapeHtml(it.doneAt||'')})</b>` : ''}</div>
+            </div>
+          </button>
+          ${isAdmin ? `<button onclick="deleteChecklistItem('${b.id}', ${idx})" class="no-export w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-trash text-[10px]"></i></button>` : ''}
+        </div>`).join('') : '<div class="text-xs text-slate-400 italic text-center py-4">Chưa có hạng mục nào.</div>';
+    }
+
+    function toggleChecklistItemDone(boardId, idx) {
+      const b = (appData.checklistBoards || []).find(x => x.id === boardId);
+      if (!b || !b.items[idx]) return;
+      const it = b.items[idx];
+      it.done = !it.done;
+      if (it.done) {
+        const now = new Date();
+        it.doneBy = document.getElementById('staffFilter').value || 'Chiến Binh';
+        it.doneAt = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      } else {
+        it.doneBy = ''; it.doneAt = '';
+      }
+      saveData();
+      renderChecklist();
+    }
+
+    function openAddChecklistBoardModal() {
+      Swal.fire({ title: '➕ Thêm bảng Checklist mới', input: 'text', inputPlaceholder: 'VD: Kiểm Tra An Ninh / PCCC', showCancelButton: true, confirmButtonText: 'Tạo bảng' }).then(r => {
+        if (!r.value) return;
+        const nb = { id: 'bd-' + Date.now(), name: r.value.trim(), items: [] };
+        appData.checklistBoards.push(nb);
+        activeBoardId = nb.id;
+        saveData(); renderChecklist();
+      });
+    }
+
+    function openAddChecklistItemModal() {
+      const b = (appData.checklistBoards || []).find(x => x.id === activeBoardId);
+      if (!b) return;
+      Swal.fire({
+        title: `➕ Thêm mục vào "${b.name}"`,
+        html: `<div class="text-left space-y-2 text-xs">
+          <input id="ciAct" placeholder="Nội dung công việc cần kiểm tra" class="w-full border rounded-lg p-2" />
+          <input id="ciLead" placeholder="Nhóm / Leader (VD: Ca Sáng, Thu Ngân)" class="w-full border rounded-lg p-2" />
+          <input id="ciTime" placeholder="Khung giờ (VD: 07:30 - 08:00)" class="w-full border rounded-lg p-2" />
+        </div>`,
+        confirmButtonText: 'Thêm mục', showCancelButton: true
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        const act = document.getElementById('ciAct').value.trim();
+        if (!act) return;
+        b.items.push({ id: 'ci-' + Date.now(), action: act, leader: document.getElementById('ciLead').value.trim() || 'Chung', timing: document.getElementById('ciTime').value.trim(), done: false });
+        saveData(); renderChecklist();
+      });
+    }
+
+    function deleteChecklistItem(boardId, idx) {
+      const b = (appData.checklistBoards || []).find(x => x.id === boardId);
+      if (!b) return;
+      b.items.splice(idx, 1);
+      saveData(); renderChecklist();
+    }
+
+    function resetChecklistBoardToday() {
+      const b = (appData.checklistBoards || []).find(x => x.id === activeBoardId);
+      if (!b) return;
+      Swal.fire({ title: `Reset toàn bộ tick bảng "${b.name}"?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Reset', confirmButtonColor: '#e11d48' }).then(r => {
+        if (!r.isConfirmed) return;
+        (b.items || []).forEach(it => { it.done = false; it.doneBy = ''; it.doneAt = ''; });
+        saveData(); renderChecklist();
+      });
     }
 
     function renderMySummary() {
@@ -1655,9 +2344,9 @@
         if (!r.value) return;
         if (sha256Hex(r.value) === (cloudCfg.adminHash || DEFAULT_ADMIN_HASH)) {
           isAdmin = true;
-          document.getElementById('adminToolbar').classList.remove('hidden');
           document.getElementById('adminBtnLabel').textContent = 'Admin ✓';
           document.getElementById('adminLockIcon').className = 'fa-solid fa-lock-open';
+          toggleAdminControlsVisibility();
           renderAll();
         } else {
           Swal.fire({ icon: 'error', title: 'Sai mã PIN!' });
@@ -1667,9 +2356,9 @@
 
     function logoutAdmin() {
       isAdmin = false;
-      document.getElementById('adminToolbar').classList.add('hidden');
       document.getElementById('adminBtnLabel').textContent = 'Quản trị';
       document.getElementById('adminLockIcon').className = 'fa-solid fa-lock';
+      toggleAdminControlsVisibility();
       renderAll();
     }
 
@@ -1691,30 +2380,39 @@
       });
     }
 
-    function openAddEditTaskModal() {
+    function openAddEditTaskModal(editId = '') {
+      const existing = editId ? (appData.tasks || []).find(t => t.id === editId) : null;
+      const def = existing || { day: selectedDay, action: (appData.categories[0]?.name || 'RAO MỜI'), title: '', start: '09:00', end: '09:30', staff: '' };
       Swal.fire({
-        title: '➕ Thêm ca mới',
+        title: existing ? '✏️ Sửa ca công việc' : '➕ Thêm ca mới',
         html: `<div class="space-y-2 text-xs text-left">
-          <select id="tDay" class="w-full border rounded p-2">${WEEKDAYS.map(w=>`<option value="${w.id}" ${w.id===selectedDay?'selected':''}>${w.full}</option>`).join('')}</select>
-          <select id="tAct" class="w-full border rounded p-2">${(appData.categories||[]).map(c=>`<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</select>
-          <input id="tTitle" placeholder="Tiêu đề công việc" class="w-full border rounded p-2" />
-          <div class="grid grid-cols-2 gap-2"><input id="tStart" value="09:00" class="border rounded p-2" /><input id="tEnd" value="09:30" class="border rounded p-2" /></div>
-          <input id="tStaff" placeholder="Chiến Binh (VD: Toàn - Thảo)" class="w-full border rounded p-2" />
+          <select id="tDay" class="w-full border rounded p-2">${WEEKDAYS.map(w=>`<option value="${w.id}" ${w.id===def.day?'selected':''}>${w.full}</option>`).join('')}</select>
+          <select id="tAct" class="w-full border rounded p-2">${(appData.categories||[]).map(c=>`<option value="${escapeHtml(c.name)}" ${c.name===def.action?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}</select>
+          <input id="tTitle" value="${escapeHtml(def.title||'')}" placeholder="Tiêu đề công việc" class="w-full border rounded p-2" />
+          <div class="grid grid-cols-2 gap-2"><input id="tStart" value="${escapeHtml(def.start||'09:00')}" class="border rounded p-2" /><input id="tEnd" value="${escapeHtml(def.end||'09:30')}" class="border rounded p-2" /></div>
+          <input id="tStaff" value="${escapeHtml(def.staff||'')}" placeholder="Chiến Binh (VD: Toàn - Thảo)" class="w-full border rounded p-2" />
         </div>`,
         confirmButtonText: 'Lưu ca', showCancelButton: true,
         preConfirm: () => ({
-          id: 't-' + Date.now(),
+          id: existing ? existing.id : ('t-' + Date.now()),
           day: document.getElementById('tDay').value,
           dateStr: formatDateISO(getDateObjForWeekday(document.getElementById('tDay').value)),
           action: document.getElementById('tAct').value,
           title: document.getElementById('tTitle').value.trim(),
           start: document.getElementById('tStart').value.trim(),
           end: document.getElementById('tEnd').value.trim(),
+          timeLabel: `${document.getElementById('tStart').value.trim()} - ${document.getElementById('tEnd').value.trim()}`,
           staff: normalizeStaffString(document.getElementById('tStaff').value.trim())
         })
       }).then(r => {
         if (!r.value) return;
-        appData.tasks.push(r.value);
+        undoSnapshot = JSON.stringify(appData);
+        if (existing) {
+          const i = appData.tasks.findIndex(t => t.id === existing.id);
+          if (i >= 0) appData.tasks[i] = r.value;
+        } else {
+          appData.tasks.push(r.value);
+        }
         saveData(); renderWeekdayPills(); renderAll();
       });
     }
@@ -1722,11 +2420,12 @@
     function openManageMembersModal() {
       Swal.fire({
         title: '👥 Danh sách Chiến Binh',
-        html: `<textarea id="mbList" rows="6" class="w-full border rounded p-2 text-xs">${escapeHtml((appData.members||[]).join('\n'))}</textarea>`,
+        html: `<textarea id="mbList" rows="8" class="w-full border rounded p-2 text-xs">${escapeHtml((appData.members||[]).join('\n'))}</textarea>`,
         confirmButtonText: 'Lưu danh sách', showCancelButton: true,
         preConfirm: () => document.getElementById('mbList').value.split('\n').map(normalizeWarriorName).filter(Boolean)
       }).then(r => {
         if (!r.value) return;
+        undoSnapshot = JSON.stringify(appData);
         appData.members = [...new Set(r.value)];
         saveData(); populateStaffDropdown(); renderAll();
       });
@@ -1734,17 +2433,26 @@
 
     function openConfigModal() {
       Swal.fire({
-        title: '⚙️ Cấu hình Cloud / Sheet',
+        title: '⚙️ Cấu hình Hệ thống / PIN / Cloud',
         html: `<div class="space-y-2 text-xs text-left">
-          <label class="font-bold">Link Apps Script (/exec):</label>
+          <label class="font-bold block">Tên hiển thị ứng dụng:</label>
+          <input id="cfgTitle" value="${escapeHtml(appData.appTitle||'7266 CHECK LIST')}" class="w-full border rounded p-2 font-bold" />
+          <label class="font-bold block">Link Apps Script (/exec):</label>
           <input id="cfgGas" value="${escapeHtml(cloudCfg.gasUrl||'')}" class="w-full border rounded p-2" />
-          <div class="text-[11px] text-slate-600">Sheet đang chạy: <a href="${TARGET_SHEET_URL}" target="_blank" class="text-blue-600 underline">Mở Google Sheet</a></div>
+          <label class="font-bold block">Đổi mã PIN Admin mới (để trống nếu giữ nguyên):</label>
+          <input id="cfgNewPin" type="password" placeholder="Nhập PIN mới..." class="w-full border rounded p-2" />
+          <div class="text-[11px] text-slate-600 pt-1">Sheet đang chạy: <a href="${TARGET_SHEET_URL}" target="_blank" class="text-blue-600 underline">Mở Google Sheet</a></div>
         </div>`,
         confirmButtonText: 'Lưu & Sync', showCancelButton: true
       }).then(r => {
         if (!r.isConfirmed) return;
+        appData.appTitle = document.getElementById('cfgTitle').value.trim() || '7266 CHECK LIST';
         cloudCfg.gasUrl = document.getElementById('cfgGas').value.trim();
+        const newPin = document.getElementById('cfgNewPin').value.trim();
+        if (newPin) cloudCfg.adminHash = sha256Hex(newPin);
         localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
+        saveData();
+        applyBranding();
         pullFromCloud(true);
       });
     }
@@ -1779,15 +2487,6 @@
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveFeedback', item: { sender: document.getElementById('staffFilter').value || 'Ẩn danh', message: r.value } })
         }).then(() => Swal.fire({ icon: 'success', title: 'Đã gửi góp ý!', timer: 1300, showConfirmButton: false }));
-      });
-    }
-
-    function openAdminAlertCenterModal() {
-      const todayTasks = getTasksForCurrentWeekDay(todayObj.id);
-      const undone = todayTasks.filter(t => !isTaskDone(t.id));
-      Swal.fire({
-        title: `🚨 Cảnh báo hôm nay (${undone.length} ca chưa xong)`,
-        html: `<div class="text-left text-xs space-y-1.5 max-h-[55vh] overflow-y-auto">${undone.map(t=>`<div class="p-2 rounded-lg bg-rose-50 border border-rose-200"><b>${escapeHtml(t.action)}</b> (${escapeHtml(t.timeLabel||'')}) — ${escapeHtml(t.staff)}</div>`).join('') || 'Tuyệt vời! Tất cả ca hôm nay đã xong.'}</div>`
       });
     }
 
@@ -1837,8 +2536,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // MẶC ĐỊNH BAN NGÀY (LIGHT MODE)
       applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'light');
+      applyBranding();
       updateClock();
       setInterval(updateClock, 30000);
       populateStaffDropdown();
