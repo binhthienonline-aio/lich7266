@@ -312,7 +312,7 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <button onclick="openOmniInputModal()" class="bg-slate-900 text-amber-300 rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>Nạp AI/Text/JSON
+          <i class="fa-solid fa-wand-magic-sparkles"></i>Nạp Excel/Ảnh/Text
         </button>
         <button onclick="openAddEditTaskModal()" class="bg-emerald-600 text-white rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
           <i class="fa-solid fa-plus"></i>Thêm ca Ngày
@@ -1181,6 +1181,30 @@
     /**********************************************************************
      * CHỤP ẢNH TỔNG QUAN SẠCH ĐẸP (ẨN 0/1 ẢNH, KỊCH BẢN, ICON PHỤ — CHỮ KHÔNG BỊ CẮT)
      **********************************************************************/
+    function saveCanvasBlobToDevice(blob, dataUrl, fileName) {
+      if (!blob) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1000);
+        return;
+      }
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      }, 3000);
+    }
+
     async function captureFullSchedulePng(elementId, filePrefix) {
       const orig = document.getElementById(elementId);
       if (!orig) {
@@ -1241,26 +1265,56 @@
         document.body.removeChild(clone);
 
         const dataUrl = canvas.toDataURL('image/png');
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         const fileName = `${filePrefix}_${formatDateISO(dObj)}.png`;
+        const canShareFile = Boolean(
+          blob &&
+          typeof File !== 'undefined' &&
+          navigator.canShare &&
+          navigator.canShare({ files: [new File([blob], fileName, { type: 'image/png' })] })
+        );
+
         Swal.fire({
           title: '📸 Ảnh tổng quan đã sẵn sàng!',
           width: 720,
           html: `<div class="space-y-2.5 text-left">
-            <div class="max-h-[62vh] overflow-auto rounded-xl border-2 border-slate-300 bg-slate-100 p-1">
+            <div class="max-h-[58vh] overflow-auto rounded-xl border-2 border-slate-300 bg-slate-100 p-1">
               <img src="${dataUrl}" alt="Lịch tổng quan" class="w-full h-auto rounded-lg" />
             </div>
-            <p class="text-[11px] text-slate-600 text-center">💡 Trên điện thoại: bấm <b>Tải ảnh PNG</b> bên dưới hoặc <b>nhấn giữ vào ảnh → Lưu vào Ảnh</b>.</p>
+            <div class="grid grid-cols-1 ${canShareFile ? 'sm:grid-cols-2' : ''} gap-2">
+              <button type="button" id="btnDirectDownloadPng" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+                <i class="fa-solid fa-download"></i>Tải ảnh PNG về máy
+              </button>
+              ${canShareFile ? `<button type="button" id="btnShareSavePng" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+                <i class="fa-solid fa-share-from-square"></i>Lưu vào Ảnh / Chia sẻ
+              </button>` : ''}
+            </div>
+            <p class="text-[11px] text-slate-600 text-center">💡 Trên iPhone/điện thoại: bấm <b>Lưu vào Ảnh / Chia sẻ</b> hoặc <b>nhấn giữ vào ảnh → Lưu vào Ảnh</b>.</p>
           </div>`,
-          confirmButtonText: '⬇️ Tải ảnh PNG',
-          confirmButtonColor: '#059669',
+          showConfirmButton: false,
           showCancelButton: true,
-          cancelButtonText: 'Đóng'
-        }).then(r => {
-          if (r.isConfirmed) {
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = fileName;
-            a.click();
+          cancelButtonText: 'Đóng',
+          didOpen: () => {
+            const dlBtn = document.getElementById('btnDirectDownloadPng');
+            if (dlBtn) {
+              dlBtn.addEventListener('click', () => {
+                saveCanvasBlobToDevice(blob, dataUrl, fileName);
+                Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'Đã gửi lệnh tải ảnh PNG!', showConfirmButton: false, timer: 1800 });
+              });
+            }
+            const shareBtn = document.getElementById('btnShareSavePng');
+            if (shareBtn && blob) {
+              shareBtn.addEventListener('click', async () => {
+                try {
+                  const file = new File([blob], fileName, { type: 'image/png' });
+                  await navigator.share({ files: [file], title: fileName });
+                } catch (err) {
+                  if (err && err.name !== 'AbortError') {
+                    saveCanvasBlobToDevice(blob, dataUrl, fileName);
+                  }
+                }
+              });
+            }
           }
         });
       } catch (err) {
@@ -1390,64 +1444,271 @@
     /**********************************************************************
      * ADMIN: NẠP LỊCH JSON, QUẢN LÝ DANH MỤC, KỊCH BẢN, THÔNG BÁO GHIM, HỘP GÓP Ý
      **********************************************************************/
-    async function openOmniInputModal() {
-      if (!isAdmin) return Swal.fire({ icon: 'info', title: 'Cần đăng nhập Quản trị!' });
-      const { value: form } = await Swal.fire({
-        title: 'Nạp lịch mới (JSON / Text)',
+    function normalizeDayIdFromAny(rawDay, rawDateStr) {
+      const s = String(rawDay || '').trim().toUpperCase();
+      if (['T2','THỨ 2','THU 2','2','MON','MONDAY'].includes(s)) return 'T2';
+      if (['T3','THỨ 3','THU 3','3','TUE','TUESDAY'].includes(s)) return 'T3';
+      if (['T4','THỨ 4','THU 4','4','WED','WEDNESDAY'].includes(s)) return 'T4';
+      if (['T5','THỨ 5','THU 5','5','THU','THURSDAY'].includes(s)) return 'T5';
+      if (['T6','THỨ 6','THU 6','6','FRI','FRIDAY'].includes(s)) return 'T6';
+      if (['T7','THỨ 7','THU 7','7','SAT','SATURDAY'].includes(s)) return 'T7';
+      if (['CN','CHỦ NHẬT','CHU NHAT','SUN','SUNDAY'].includes(s)) return 'CN';
+      if (rawDateStr && /^\d{4}-\d{2}-\d{2}$/.test(rawDateStr)) {
+        const p = rawDateStr.split('-').map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        const wk = WEEKDAYS.find(w => w.jsDay === d.getDay());
+        if (wk) return wk.id;
+      }
+      return selectedDay || 'T2';
+    }
+
+    function normalizeDateIsoFromAny(rawVal) {
+      if (!rawVal) return '';
+      const s = String(rawVal).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+      return '';
+    }
+
+    async function confirmAndSaveOmniTasks(rawTasks, mode) {
+      const preparedBase = rawTasks.map((x, idx) => {
+        const rawDate = normalizeDateIsoFromAny(x.dateStr || x.date || '');
+        const dayId = normalizeDayIdFromAny(x.day || x.weekday || '', rawDate);
+        const start = String(x.start || '09:00').trim();
+        const end = String(x.end || '09:30').trim();
+        return {
+          id: x.id || (`t-${Date.now()}-${idx}`),
+          day: dayId,
+          originalDateStr: rawDate,
+          start,
+          end,
+          timeLabel: x.timeLabel || `${start} - ${end}`,
+          action: String(x.action || 'RAO MỜI').trim().toUpperCase(),
+          title: String(x.title || x.action || 'Công việc').trim(),
+          staff: normalizeStaffString(x.staff || ''),
+          note: String(x.note || '').trim()
+        };
+      });
+
+      const dayGroups = {};
+      preparedBase.forEach(t => {
+        if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set() };
+        dayGroups[t.day].count++;
+        if (t.originalDateStr) dayGroups[t.day].origDates.add(t.originalDateStr);
+      });
+      const orderedDays = WEEKDAYS.map(w => w.id).filter(d => dayGroups[d]);
+
+      const mappingRowsHtml = orderedDays.map(dayId => {
+        const wObj = WEEKDAYS.find(w => w.id === dayId);
+        const suggestedIso = formatDateISO(getDateObjForWeekday(dayId));
+        const grp = dayGroups[dayId];
+        const origArr = [...grp.origDates];
+        const hasMismatch = origArr.length > 0 && origArr.some(od => od !== suggestedIso);
+        return `<div class="p-2.5 rounded-xl border ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca)</span></span>
+            <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+          </div>
+          ${hasMismatch ? `<div class="text-[10.5px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}). Vui lòng kiểm tra lại!</div>` : `<div class="text-[10px] text-slate-500">Gợi ý ngày tuần này: ${suggestedIso}</div>`}
+        </div>`;
+      }).join('');
+
+      const { value: confirmedMap } = await Swal.fire({
+        title: '📅 Xác nhận Thứ & Ngày tương ứng',
         width: 560,
         html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-[11px] text-slate-800">
-            <div>• <b>Cộng dồn (Append):</b> Giữ nguyên lịch cũ, chỉ thêm ca mới.</div>
-            <div>• <b>Thay thế theo ngày (Replace):</b> Xóa ca cũ của những ngày nạp mới rồi ghi lại.</div>
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-slate-800">
+            <b>Chống lấy lịch cũ đưa lên thứ mới:</b> Kiểm tra kỹ từng Thứ ứng với Ngày nào trước khi bấm nạp nhé! Hệ thống sẽ tự gắn ngày đã xác nhận vào toàn bộ ca của Thứ đó.
           </div>
-          <select id="omniMode" class="w-full border-2 border-slate-300 rounded-lg p-2 font-bold">
-            <option value="append">➕ Cộng dồn (Giữ lịch cũ, thêm ca mới)</option>
-            <option value="replace">♻️ Thay thế (Xóa ca cũ của những ngày nạp mới)</option>
-          </select>
-          <textarea id="omniJson" rows="7" placeholder='[{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
+          <div class="space-y-2 max-h-[42vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
+          <div class="text-[11px] text-slate-600 pt-1">Chế độ nạp: <b>${mode === 'replace' ? '♻️ Thay thế ca cũ của các ngày đã xác nhận' : '➕ Cộng dồn vào lịch hiện có'}</b> • Tổng: <b>${preparedBase.length} ca</b></div>
         </div>`,
-        confirmButtonText: 'Kiểm tra & Nạp', showCancelButton: true, cancelButtonText: 'Đóng',
+        confirmButtonText: '✅ Xác nhận ngày & Nạp lịch',
+        confirmButtonColor: '#059669',
+        showCancelButton: true,
+        cancelButtonText: 'Hủy',
         preConfirm: () => {
-          const mode = document.getElementById('omniMode').value;
-          const raw = document.getElementById('omniJson').value.trim();
-          try {
-            const arr = JSON.parse(raw);
-            if (!Array.isArray(arr) || !arr.length) throw new Error('Dữ liệu phải là mảng JSON khác rỗng.');
-            return { mode, arr };
-          } catch (e) {
-            Swal.showValidationMessage('JSON chưa hợp lệ: ' + e.message);
-            return false;
+          const map = {};
+          document.querySelectorAll('input[data-map-day]').forEach(inp => {
+            map[inp.getAttribute('data-map-day')] = inp.value;
+          });
+          for (const d of orderedDays) {
+            if (!map[d]) {
+              Swal.showValidationMessage(`Chưa chọn ngày cho ${d}!`);
+              return false;
+            }
           }
+          return map;
         }
       });
-      if (!form) return;
+      if (!confirmedMap) return;
 
-      const affectedDateKeys = new Set(form.arr.map(x => `${x.day || ''}|${x.dateStr || ''}`));
+      const finalTasks = preparedBase.map(t => {
+        const chosenDate = confirmedMap[t.day] || formatDateISO(getDateObjForWeekday(t.day));
+        const p = chosenDate.split('-').map(Number);
+        const dObj = new Date(p[0], p[1] - 1, p[2]);
+        const actualWk = WEEKDAYS.find(w => w.jsDay === dObj.getDay());
+        return {
+          id: t.id,
+          day: actualWk ? actualWk.id : t.day,
+          dateStr: chosenDate,
+          start: t.start,
+          end: t.end,
+          timeLabel: t.timeLabel,
+          action: t.action,
+          title: t.title,
+          staff: t.staff,
+          note: t.note
+        };
+      });
+
+      const affectedDateKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}`));
       undoSnapshot = JSON.stringify(appData);
       document.getElementById('btnUndoLast')?.classList.remove('hidden');
 
-      const prepared = form.arr.map((x, idx) => ({
-        id: x.id || (`t-${Date.now()}-${idx}`),
-        day: String(x.day || 'T2').toUpperCase(),
-        dateStr: x.dateStr || formatDateISO(getDateObjForWeekday(x.day || 'T2')),
-        start: x.start || '09:00',
-        end: x.end || '09:30',
-        timeLabel: x.timeLabel || `${x.start || '09:00'} - ${x.end || '09:30'}`,
-        action: String(x.action || 'RAO MỜI').toUpperCase(),
-        title: x.title || x.action || 'Công việc',
-        staff: normalizeStaffString(x.staff || ''),
-        note: x.note || ''
-      }));
-
-      if (form.mode === 'replace') {
-        appData.tasks = (appData.tasks || []).filter(t => !affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).concat(prepared);
+      if (mode === 'replace') {
+        appData.tasks = (appData.tasks || []).filter(t => !affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).concat(finalTasks);
       } else {
-        appData.tasks = (appData.tasks || []).concat(prepared);
+        appData.tasks = (appData.tasks || []).concat(finalTasks);
       }
       saveData();
       renderWeekdayPills();
       renderAll();
-      Swal.fire({ icon: 'success', title: `Đã nạp xong ${prepared.length} ca!`, timer: 1600, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: `Đã nạp xong ${finalTasks.length} ca!`, text: 'Ngày và thứ đã được xác nhận đồng bộ.', timer: 1800, showConfirmButton: false });
+    }
+
+    async function openOmniInputModal() {
+      if (!isAdmin) return Swal.fire({ icon: 'info', title: 'Cần đăng nhập Quản trị!' });
+      const { value: form } = await Swal.fire({
+        title: 'Nạp lịch mới (Excel / Ảnh / Text)',
+        width: 580,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-[11px] text-slate-800">
+            <div>• Hỗ trợ <b>Excel (.xlsx/.csv)</b>, <b>Ảnh chụp lịch (AI tự đọc)</b>, hoặc <b>Text/JSON</b>.</div>
+            <div>• Sau khi đọc dữ liệu, hệ thống sẽ bắt buộc <b>xác nhận lại Ngày tương ứng cho từng Thứ</b> để không lấy lịch cũ đưa lên thứ mới.</div>
+          </div>
+          <select id="omniMode" class="w-full border-2 border-slate-300 rounded-lg p-2 font-bold">
+            <option value="append">➕ Cộng dồn (Giữ lịch cũ, thêm ca mới)</option>
+            <option value="replace">♻️ Thay thế (Xóa ca cũ của những ngày xác nhận nạp mới)</option>
+          </select>
+          <div>
+            <label class="font-bold block mb-1">1. Tải file Excel (.xlsx / .csv):</label>
+            <input id="omniExcel" type="file" accept=".xlsx,.xls,.csv" class="w-full border rounded-lg p-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold block mb-1">2. Hoặc tải Ảnh chụp lịch hành động (AI OCR):</label>
+            <input id="omniImg" type="file" accept="image/*" class="w-full border rounded-lg p-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold block mb-1">3. Hoặc dán Text / JSON:</label>
+            <textarea id="omniJson" rows="5" placeholder='JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]
+Hoặc Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toàn - Thảo' class="w-full border rounded-lg p-2 font-mono text-[11px]"></textarea>
+          </div>
+        </div>`,
+        confirmButtonText: 'Phân tích & Xác nhận ngày',
+        confirmButtonColor: '#4f46e5',
+        showCancelButton: true,
+        cancelButtonText: 'Đóng',
+        preConfirm: () => ({
+          mode: document.getElementById('omniMode').value,
+          excel: document.getElementById('omniExcel').files[0] || null,
+          img: document.getElementById('omniImg').files[0] || null,
+          raw: document.getElementById('omniJson').value.trim()
+        })
+      });
+      if (!form) return;
+
+      let parsedTasks = [];
+      try {
+        if (form.excel) {
+          Swal.fire({ title: 'Đang đọc file Excel...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const buf = await form.excel.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1 });
+          if (aoa.length > 1) {
+            const headers = aoa[0].map(h => String(h || '').trim().toLowerCase());
+            const findCol = (kws, fallback) => {
+              const i = headers.findIndex(h => kws.some(k => h.includes(k)));
+              return i >= 0 ? i : fallback;
+            };
+            const cDay = findCol(['thứ','thu','day'], 0);
+            const cDate = findCol(['ngày','ngay','date'], -1);
+            const cStart = findCol(['bắt đầu','bat dau','start','giờ'], 1);
+            const cEnd = findCol(['kết thúc','ket thuc','end'], 2);
+            const cAct = findCol(['nhóm','nhom','hành động','hanh dong','action'], 3);
+            const cTitle = findCol(['tiêu đề','tieu de','title','công việc','cong viec'], 4);
+            const cStaff = findCol(['chiến binh','chien binh','nhân sự','nhan su','staff'], 5);
+            const cNote = findCol(['ghi chú','ghi chu','note'], 6);
+            parsedTasks = aoa.slice(1).filter(r => r.some(v => String(v || '').trim())).map(r => {
+              let start = String(r[cStart] || '09:00').trim();
+              let end = String(r[cEnd] || '09:30').trim();
+              if (start.includes('-') && (!r[cEnd] || cEnd === cStart)) {
+                const sp = start.split('-').map(x => x.trim());
+                start = sp[0] || '09:00';
+                end = sp[1] || '09:30';
+              }
+              return {
+                day: String(r[cDay] || selectedDay).trim(),
+                dateStr: cDate >= 0 ? String(r[cDate] || '').trim() : '',
+                start,
+                end,
+                action: String(r[cAct] || 'RAO MỜI').trim(),
+                title: String(r[cTitle] || r[cAct] || 'Công việc').trim(),
+                staff: String(r[cStaff] || '').trim(),
+                note: String(r[cNote] || '').trim()
+              };
+            });
+          }
+        } else if (form.img) {
+          Swal.fire({ title: 'AI đang đọc ảnh lịch hành động...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const b64 = await compressImageToBase64(form.img, 1400, 0.85);
+          const resp = await fetch(cloudCfg.gasUrl, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'aiAnalyze',
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Tên công việc","staff":"Toàn - Thảo","note":""}]. Chú ý chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN.' },
+                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                ]
+              }]
+            })
+          });
+          const d = await resp.json();
+          if (d.status !== 'ok') throw new Error(d.message || 'Lỗi AI đọc ảnh');
+          const clean = String(d.text || '').replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(clean);
+          parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+        } else if (form.raw) {
+          if (form.raw.startsWith('[') || form.raw.startsWith('{')) {
+            const parsed = JSON.parse(form.raw);
+            parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+          } else {
+            parsedTasks = form.raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+              const p = l.split(/\s*[|\t]\s*/);
+              return {
+                day: p[0] || selectedDay,
+                start: p[1] || '09:00',
+                end: p[2] || '09:30',
+                action: p[3] || 'RAO MỜI',
+                title: p[4] || p[3] || 'Công việc',
+                staff: p[5] || '',
+                note: p[6] || ''
+              };
+            });
+          }
+        } else {
+          return Swal.fire({ icon: 'info', title: 'Chưa chọn file Excel, Ảnh hoặc dán Text/JSON!' });
+        }
+
+        if (!parsedTasks.length) throw new Error('Không trích xuất được ca công việc nào từ dữ liệu đầu vào.');
+        await confirmAndSaveOmniTasks(parsedTasks, form.mode);
+      } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Lỗi phân tích dữ liệu', text: e.message });
+      }
     }
 
     function openManageCategoriesModal() {
