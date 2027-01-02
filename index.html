@@ -20,9 +20,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
@@ -3019,7 +3019,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
           line1: `ĐMX 7266 • ${categoryName} • ${getNowVnFormatted()}`,
           line2: `NV: ${form.reporter} | ${taskTitle}${form.note ? ' — ' + form.note : ''}`
         };
-        const base64 = await compressImageToBase64(form.files[i], 1280, 0.80, wmInfo);
+        const base64 = await compressImageToBase64(form.files[i], 1280, 0.72, wmInfo);
         try {
           const r = await fetch(cloudCfg.gasUrl, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3574,8 +3574,10 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       if (cloudCfg.gasUrl) {
         pullFromCloud(false);
         realtimeIntervalId = setInterval(() => {
-          if (!document.hidden && cloudCfg.gasUrl) pullFromCloud(false);
-        }, 10000);
+          if (document.visibilityState === 'visible' && navigator.onLine !== false && !isPullingCloud && cloudCfg.gasUrl) {
+            pullFromCloud(false);
+          }
+        }, 15000);
       }
       document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromCloud(false); });
       window.addEventListener('focus', () => pullFromCloud(false));
