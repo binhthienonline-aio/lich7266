@@ -98,7 +98,7 @@
       color: #ffffff !important; border-color: #047857 !important;
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
     }
-    /* Snapshot mode cho html2canvas: căn giữa tuyệt đối theo chiều dọc, chữ rõ nét, KHÔNG lệch */
+    /* Snapshot mode cho html2canvas: dùng table/table-cell & block để chữ CĂN GIỮA TUYỆT ĐỐI, KHÔNG lệch xuống dưới */
     .png-export-mode * { animation: none !important; transition: none !important; box-sizing: border-box !important; }
     .png-export-mode .no-export { display: none !important; }
     .png-export-mode .export-wrap {
@@ -106,61 +106,98 @@
       overflow: visible !important;
       text-overflow: unset !important;
       word-break: break-word !important;
-      line-height: 1.38 !important;
+      line-height: 1.35 !important;
     }
     .png-export-mode .task-card-compact {
-      display: flex !important;
-      align-items: stretch !important;
-      min-height: 70px !important;
+      display: table !important;
+      width: 100% !important;
+      table-layout: fixed !important;
+      min-height: 76px !important;
       box-shadow: none !important;
       border: 1.5px solid #94a3b8 !important;
+      border-radius: 12px !important;
       background: #ffffff !important;
       opacity: 1 !important;
+      overflow: hidden !important;
     }
     .png-export-mode .task-card-compact .task-badge-col {
-      min-width: 108px !important;
-      max-width: 116px !important;
-      padding: 10px 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
+      display: table-cell !important;
+      vertical-align: middle !important;
+      width: 118px !important;
+      min-width: 118px !important;
+      max-width: 118px !important;
+      padding: 10px 8px 13px 8px !important;
       text-align: center !important;
-      line-height: 1.3 !important;
+      line-height: 1.25 !important;
+    }
+    .png-export-mode .task-card-compact .task-badge-col i {
+      display: block !important;
+      margin: 0 auto 4px auto !important;
+      line-height: 1 !important;
     }
     .png-export-mode .task-card-compact .task-badge-col > div {
-      line-height: 1.3 !important;
+      display: block !important;
+      text-align: center !important;
+      line-height: 1.25 !important;
+      margin: 2px auto 0 auto !important;
     }
     .png-export-mode .task-card-compact .task-body-col {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-      align-items: stretch !important;
-      padding: 10px 14px !important;
-      gap: 0 !important;
+      display: table-cell !important;
+      vertical-align: middle !important;
+      width: auto !important;
+      padding: 10px 14px 12px 14px !important;
     }
     .png-export-mode .task-card-compact .task-body-col > div {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 10px !important;
+      display: table !important;
       width: 100% !important;
+      table-layout: fixed !important;
     }
     .png-export-mode .task-card-compact .task-body-col > div > div {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-      gap: 2px !important;
+      display: table-cell !important;
+      vertical-align: middle !important;
+      padding-right: 10px !important;
+      line-height: 1.35 !important;
+    }
+    .png-export-mode .export-status-cell {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      width: 92px !important;
+      text-align: right !important;
     }
     .png-export-mode .export-status-badge {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      line-height: 1.25 !important;
-      padding: 5px 10px !important;
-      min-height: 24px !important;
+      display: inline-block !important;
+      line-height: 1.2 !important;
+      padding: 4px 11px 7px 11px !important;
+      border-radius: 9999px !important;
       text-align: center !important;
-      align-self: center !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+    }
+    .png-export-mode .export-period-header {
+      display: table !important;
+      width: 100% !important;
+      padding: 8px 14px 10px 14px !important;
+    }
+    .png-export-mode .export-period-header > span:first-child {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      text-align: left !important;
+      line-height: 1.25 !important;
+    }
+    .png-export-mode .export-period-header > span:last-child {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      text-align: right !important;
+      width: 100px !important;
+    }
+    .png-export-mode .export-period-pill {
+      display: inline-block !important;
+      padding: 4px 10px 7px 10px !important;
+      border-radius: 9999px !important;
+      line-height: 1.15 !important;
+      vertical-align: middle !important;
     }
     .export-status-badge { display: none; }
   </style>
@@ -657,7 +694,8 @@
       monthEvents: [],
       eventSheetRows: [],
       bigEvents: [],
-      checklistBoards: DEFAULT_CHECKLIST_BOARDS
+      checklistBoards: DEFAULT_CHECKLIST_BOARDS,
+      excludedLeaderboardDates: []
     };
 
     const MOTIVATION_QUOTES = [
@@ -868,6 +906,7 @@
           if (!p.bigEvents) p.bigEvents = [];
           if (!p.checklistBoards || !p.checklistBoards.length) p.checklistBoards = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_BOARDS));
           if (!p.eventDayCols || !p.eventDayCols.length) p.eventDayCols = ['N9', 'N10', 'N11', 'N12'];
+          if (!Array.isArray(p.excludedLeaderboardDates)) p.excludedLeaderboardDates = [];
           return p;
         }
       } catch (e) {}
@@ -1202,18 +1241,20 @@
       return (v && typeof v === 'object') ? v : null;
     }
 
-    function getPhotoKey(category, taskTitle) {
-      return `${getTodayDateStr()}|${category}|${taskTitle || category}`;
+    function getPhotoKey(category, taskTitle, taskId = '') {
+      // Tách riêng số ảnh theo từng ca (taskId) để các ca RAO MỜI cùng tiêu đề KHÔNG bị cộng nhầm
+      const slot = taskId ? String(taskId) : String(taskTitle || category);
+      return `${getTodayDateStr()}|${category}|${slot}`;
     }
 
-    function getPhotoEntry(category, taskTitle) {
-      return photoLog[getPhotoKey(category, taskTitle)] || null;
+    function getPhotoEntry(category, taskTitle, taskId = '') {
+      return photoLog[getPhotoKey(category, taskTitle, taskId)] || null;
     }
 
-    // FIX 5: Chỉ tính số ảnh của RIÊNG nhân viên đó up (từ byUser), KHÔNG cộng dồn cả thư mục Drive chung
+    // FIX 5: Chỉ tính số ảnh của RIÊNG ca này (taskId) và RIÊNG nhân viên đó up (từ byUser)
     function getPhotoCountForTask(taskObj, preferredStaff = '') {
       if (!taskObj) return 0;
-      const pl = getPhotoEntry(taskObj.action, taskObj.title || taskObj.action);
+      const pl = getPhotoEntry(taskObj.action, taskObj.title || taskObj.action, taskObj.id || '');
       if (!pl || typeof pl !== 'object') return 0;
       const byUser = (pl.byUser && typeof pl.byUser === 'object') ? pl.byUser : null;
       const assigned = getAssignedStaffList(taskObj.staff);
@@ -1287,7 +1328,7 @@
             showCancelButton: true, cancelButtonText: 'Đóng',
             confirmButtonText: '📸 Nộp thêm ảnh', confirmButtonColor: '#059669'
           }).then(r => {
-            if (r.isConfirmed && taskObj) openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff));
+            if (r.isConfirmed && taskObj) openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff), taskObj.id || '');
           });
           return;
         }
@@ -1325,7 +1366,7 @@
               confirmButtonColor: '#059669',
               showCancelButton: true, cancelButtonText: 'Đóng'
             }).then(r => {
-              if (r.isConfirmed) openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff));
+              if (r.isConfirmed) openPhotoReportModal(taskObj.action, taskObj.title || taskObj.action, normalizeStaffString(taskObj.staff), taskObj.id || '');
             });
             return;
           }
@@ -1427,10 +1468,10 @@
         });
 
         const banner = document.createElement('div');
-        banner.style.cssText = 'background:#0f172a;color:#fde047;padding:12px 16px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;line-height:1.3;';
+        banner.style.cssText = 'background:#0f172a;color:#fde047;padding:11px 16px 14px 16px;border-radius:12px;margin-bottom:12px;display:table;width:100%;font-weight:800;font-size:14px;line-height:1.25;';
         const dObj = getDateObjForWeekday(selectedDay);
         const periodTag = elementId === 'dayMorningBlock' ? ' — BUỔI SÁNG' : (elementId === 'dayAfternoonBlock' ? ' — BUỔI CHIỀU' : '');
-        banner.innerHTML = `<span>${escapeHtml(appData.appTitle || '7266 CHECK LIST')} • ${WEEKDAYS.find(w=>w.id===selectedDay)?.full || selectedDay} (${formatDateShort(dObj)}/${dObj.getFullYear()})${periodTag}</span><span style="color:#ffffff;font-size:11px;">Xuất lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span>`;
+        banner.innerHTML = `<span style="display:table-cell;vertical-align:middle;text-align:left;">${escapeHtml(appData.appTitle || '7266 CHECK LIST')} • ${WEEKDAYS.find(w=>w.id===selectedDay)?.full || selectedDay} (${formatDateShort(dObj)}/${dObj.getFullYear()})${periodTag}</span><span style="display:table-cell;vertical-align:middle;text-align:right;color:#ffffff;font-size:11px;width:130px;">Xuất lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span>`;
         clone.prepend(banner);
 
         document.body.appendChild(clone);
@@ -1531,7 +1572,7 @@
                 <div class="font-extrabold text-amber-900">${escapeHtml(t.start || '--:--')} • ${escapeHtml(t.action)}</div>
                 <div class="text-[11px] text-slate-700">${escapeHtml(t.title || t.action)} — <b>${escapeHtml(normalizeStaffString(t.staff))}</b></div>
               </div>
-              <button onclick="Swal.close();openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-900 text-[10px] font-extrabold shrink-0">
+              <button onclick="Swal.close();openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}','${escapeHtml(t.id || '')}')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-900 text-[10px] font-extrabold shrink-0">
                 ${curCnt}/${reqMin} ảnh
               </button>
             </div>`;
@@ -1564,7 +1605,89 @@
     /**********************************************************************
      * BẢNG VÀNG
      **********************************************************************/
-    function openLeaderboardModal() {
+    function getMonthWeekRanges(year, monthIdx) {
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const weeks = [];
+      let startDay = 1;
+      let wNum = 1;
+      while (startDay <= daysInMonth) {
+        const endDay = Math.min(startDay + 6, daysInMonth);
+        weeks.push({ week: wNum, startDay, endDay, label: `Tuần ${wNum} (${startDay}-${endDay})` });
+        startDay += 7;
+        wNum++;
+      }
+      return { daysInMonth, weeks };
+    }
+
+    function openLeaderboardExcludeDatesModal(returnWeek) {
+      if (!isAdmin) return;
+      const now = new Date();
+      const yr = now.getFullYear();
+      const mo = now.getMonth();
+      const moStr = String(mo + 1).padStart(2, '0');
+      const { daysInMonth } = getMonthWeekRanges(yr, mo);
+      const excludedSet = new Set(Array.isArray(appData.excludedLeaderboardDates) ? appData.excludedLeaderboardDates : []);
+      const dataDates = new Set();
+      Object.values(doneMap || {}).forEach(v => {
+        if (v && typeof v === 'object' && v.dateStr && v.dateStr.startsWith(`${yr}-${moStr}-`)) {
+          dataDates.add(v.dateStr);
+        }
+      });
+
+      const itemsHtml = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${yr}-${moStr}-${String(d).padStart(2, '0')}`;
+        const hasData = dataDates.has(iso);
+        const isEx = excludedSet.has(iso);
+        const dObj = new Date(yr, mo, d);
+        const wkName = ['CN','T2','T3','T4','T5','T6','T7'][dObj.getDay()];
+        itemsHtml.push(`<label class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-bold cursor-pointer ${isEx ? 'bg-rose-50 border-rose-400 text-rose-800' : (hasData ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600')}">
+          <input type="checkbox" data-ex-date="${iso}" ${isEx ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
+          <span>${String(d).padStart(2,'0')}/${moStr} (${wkName})${hasData ? ' •' : ''}</span>
+        </label>`);
+      }
+
+      Swal.fire({
+        title: `🗑️ Chọn ngày BỎ TÍNH bảng vàng (T${mo + 1}/${yr})`,
+        width: 520,
+        html: `<div class="text-left space-y-2 text-xs">
+          <div class="p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-900">
+            Tích chọn những ngày <b>không muốn tính</b> vào Bảng vàng (ngày có dấu <b>•</b> là có dữ liệu). Dữ liệu gốc vẫn giữ nguyên trên Sheet.
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[50vh] overflow-y-auto pr-1">${itemsHtml.join('')}</div>
+        </div>`,
+        confirmButtonText: '💾 Lưu & Cập nhật Bảng vàng',
+        confirmButtonColor: '#e11d48',
+        showCancelButton: true,
+        cancelButtonText: 'Hủy'
+      }).then(r => {
+        if (!r.isConfirmed) return openLeaderboardModal(returnWeek);
+        const otherMonths = (appData.excludedLeaderboardDates || []).filter(ds => !String(ds).startsWith(`${yr}-${moStr}-`));
+        const picked = [];
+        document.querySelectorAll('input[data-ex-date]:checked').forEach(cb => picked.push(cb.getAttribute('data-ex-date')));
+        appData.excludedLeaderboardDates = otherMonths.concat(picked).sort();
+        saveData({
+          eventType: 'ADMIN_BO_NGAY_BANG_VANG',
+          actionName: 'BẢNG VÀNG',
+          taskTitle: `Bỏ tính ${picked.length} ngày trong T${mo + 1}/${yr}`,
+          status: 'Đã lưu',
+          note: picked.join(', ')
+        });
+        openLeaderboardModal(returnWeek);
+      });
+    }
+
+    function openLeaderboardModal(selectedWeek) {
+      const now = new Date();
+      const yr = now.getFullYear();
+      const mo = now.getMonth();
+      const moStr = String(mo + 1).padStart(2, '0');
+      const { weeks } = getMonthWeekRanges(yr, mo);
+      const currentWeekNum = Math.min(weeks.length, Math.max(1, Math.ceil(now.getDate() / 7)));
+      const activeWeek = (selectedWeek === 0 || (selectedWeek >= 1 && selectedWeek <= weeks.length)) ? selectedWeek : currentWeekNum;
+      const activeWeekObj = activeWeek === 0 ? null : weeks.find(w => w.week === activeWeek);
+      const excludedSet = new Set(Array.isArray(appData.excludedLeaderboardDates) ? appData.excludedLeaderboardDates : []);
+
       const statsMap = {};
       const ensure = (name) => {
         const k = normalizeWarriorName(name);
@@ -1573,13 +1696,23 @@
         return statsMap[k];
       };
       (appData.members || []).forEach(ensure);
+
       Object.values(doneMap || {}).forEach(v => {
-        if (v && typeof v === 'object' && v.done && v.by) {
-          const st = ensure(v.by);
-          if (!st) return;
-          st.done++;
-          if (v.late) st.late++; else st.onTime++;
+        if (!(v && typeof v === 'object' && v.done && v.by)) return;
+        const dStr = String(v.dateStr || '').trim();
+        if (dStr && /^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+          if (!dStr.startsWith(`${yr}-${moStr}-`)) return;
+          if (excludedSet.has(dStr)) return;
+          const dayNum = Number(dStr.slice(8, 10));
+          if (activeWeekObj && (dayNum < activeWeekObj.startDay || dayNum > activeWeekObj.endDay)) return;
+        } else {
+          // Bản ghi cũ không có dateStr: chỉ tính ở tuần hiện tại hoặc cả tháng
+          if (activeWeek !== 0 && activeWeek !== currentWeekNum) return;
         }
+        const st = ensure(v.by);
+        if (!st) return;
+        st.done++;
+        if (v.late) st.late++; else st.onTime++;
       });
 
       const all = Object.values(statsMap);
@@ -1601,17 +1734,29 @@
           </div>
         </div>`;
 
+      const weekPillsHtml = weeks.map(w => `<button type="button" onclick="openLeaderboardModal(${w.week})" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold border whitespace-nowrap ${activeWeek === w.week ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">${w.label}</button>`).join('')
+        + `<button type="button" onclick="openLeaderboardModal(0)" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold border whitespace-nowrap ${activeWeek === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">Cả tháng</button>`;
+
+      const monthExcluded = [...excludedSet].filter(d => d.startsWith(`${yr}-${moStr}-`)).sort().map(d => `${d.slice(8,10)}/${moStr}`);
+      const periodLabel = activeWeekObj ? `${activeWeekObj.label} (T${mo + 1}/${yr})` : `Cả tháng ${mo + 1}/${yr}`;
+
       Swal.fire({
         title: '🏆 Bảng Vàng Thi Đua',
-        width: 500,
-        html: `<div class="text-left space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+        width: 520,
+        html: `<div class="text-left space-y-2.5 max-h-[68vh] overflow-y-auto pr-1">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${weekPillsHtml}</div>
+          <div class="flex items-center justify-between gap-2 text-[10.5px] bg-slate-100 rounded-lg px-2.5 py-1.5">
+            <span class="font-bold text-slate-700">Đang xem: <b>${periodLabel}</b></span>
+            ${isAdmin ? `<button type="button" onclick="openLeaderboardExcludeDatesModal(${activeWeek})" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-extrabold text-[10px] shrink-0"><i class="fa-solid fa-calendar-xmark mr-1"></i>Chọn ngày bỏ tính</button>` : ''}
+          </div>
+          ${monthExcluded.length ? `<div class="text-[10.5px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1">Đã loại trừ: ${monthExcluded.join(', ')}</div>` : ''}
           <div>
             <div class="text-[11px] font-extrabold text-rose-700 uppercase mb-1">⚠️ Top 3 Trễ Việc Nhiều Nhất</div>
-            <div class="space-y-1.5">${topLate.length ? topLate.map(x => renderRow(x, '⚠️', 'bg-rose-50 border-rose-300 text-rose-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có ai trễ hạn hôm nay! 🎉</div>'}</div>
+            <div class="space-y-1.5">${topLate.length ? topLate.map(x => renderRow(x, '⚠️', 'bg-rose-50 border-rose-300 text-rose-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có ai trễ hạn trong kỳ này! 🎉</div>'}</div>
           </div>
           <div>
             <div class="text-[11px] font-extrabold text-amber-700 uppercase mb-1">🏅 Top 3 Làm Tốt Nhất</div>
-            <div class="space-y-1.5">${topGood.length ? topGood.map((x, i) => renderRow(x, ['🥇','🥈','🥉'][i] || '🏅', 'bg-amber-50 border-amber-300 text-slate-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có dữ liệu hoàn tất hôm nay.</div>'}</div>
+            <div class="space-y-1.5">${topGood.length ? topGood.map((x, i) => renderRow(x, ['🥇','🥈','🥉'][i] || '🏅', 'bg-amber-50 border-amber-300 text-slate-900')).join('') : '<div class="text-xs text-slate-500 italic px-2 py-1">Chưa có dữ liệu hoàn tất trong kỳ này.</div>'}</div>
           </div>
           <div>
             <div class="text-[11px] font-extrabold text-slate-600 uppercase mb-1">Danh Sách Còn Lại</div>
@@ -2135,7 +2280,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       const done = isTaskDone(t.id);
       const doneMeta = getTaskDoneMeta(t.id);
       const textCls = meta.textDark ? 'text-slate-900' : 'text-white';
-      const pl = getPhotoEntry(t.action, t.title || t.action);
+      const pl = getPhotoEntry(t.action, t.title || t.action, t.id || '');
       const link = (pl && pl.folderUrl) ? pl.folderUrl : meta.driveUrl;
       const reqMin = getRequiredMinPhotos(t);
       // FIX 5: Chỉ tính số ảnh riêng của nhân viên đó up
@@ -2158,14 +2303,14 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
               </div>
               ${done ? `<div class="text-[9.5px] ${doneMeta && doneMeta.late ? 'text-rose-600' : 'text-emerald-700'} font-bold mt-0.5">✓ Xong ${escapeHtml((doneMeta && doneMeta.at) || '--:--')} • ${escapeHtml((doneMeta && doneMeta.by) || '')}${doneMeta && doneMeta.late ? ` (Trễ ${doneMeta.lateMin}p)` : ''}</div>` : ''}
             </div>
-            <span class="export-status-badge px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${done ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-slate-100 text-slate-600 border border-slate-300'}">${done ? '✓ Xong' : 'Chưa xong'}</span>
+            <span class="export-status-cell"><span class="export-status-badge px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${done ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-slate-100 text-slate-600 border border-slate-300'}">${done ? '✓ Xong' : 'Chưa xong'}</span></span>
             <button onclick="toggleTaskDone('${t.id}')" class="no-export w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-300'}">
               <i class="fa-solid ${done && !isAdmin ? 'fa-lock text-[10px]' : 'fa-check text-[11px]'}"></i>
             </button>
           </div>
           <div class="no-export task-action-bar flex items-center justify-between gap-1 border-t border-slate-100 dark:border-slate-800 flex-wrap">
             <div class="flex items-center gap-1 flex-wrap">
-              ${meta.enablePhoto !== false ? `<button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}')" class="px-1.5 py-0.5 rounded-md ${curCnt>=reqMin?'bg-emerald-50 text-emerald-700 border-emerald-300':'bg-rose-50 text-rose-700 border-rose-300'} border text-[9.5px] font-extrabold flex items-center gap-1"><i class="fa-solid fa-camera text-[9px]"></i>${reqMin>0?`${curCnt}/${reqMin} ảnh`:`${curCnt} ảnh`}</button>` : ''}
+              ${meta.enablePhoto !== false ? `<button onclick="openPhotoReportModal('${escapeHtml(t.action)}','${escapeHtml(t.title || t.action)}','${escapeHtml(normalizeStaffString(t.staff))}','${escapeHtml(t.id || '')}')" class="px-1.5 py-0.5 rounded-md ${curCnt>=reqMin?'bg-emerald-50 text-emerald-700 border-emerald-300':'bg-rose-50 text-rose-700 border-rose-300'} border text-[9.5px] font-extrabold flex items-center gap-1"><i class="fa-solid fa-camera text-[9px]"></i>${reqMin>0?`${curCnt}/${reqMin} ảnh`:`${curCnt} ảnh`}</button>` : ''}
               ${(meta.enableScript !== false && meta.script) ? `<button onclick="openScriptModal('${escapeHtml(t.action)}')" class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[9.5px] font-extrabold"><i class="fa-solid fa-scroll text-[9px] mr-0.5"></i>Kịch bản</button>` : ''}
               ${(meta.enableDrive !== false && link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="w-5 h-5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-[9px]"><i class="fa-brands fa-google-drive"></i></a>` : ''}
             </div>
@@ -2216,18 +2361,18 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       const parts = [];
       if (morning.length) {
         parts.push(`<div id="dayMorningBlock" class="rounded-2xl overflow-hidden border-2 border-amber-300 bg-amber-50/70 shadow-sm">
-          <div class="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-orange-300 text-slate-900 flex items-center justify-between text-xs font-extrabold">
+          <div class="export-period-header px-3 py-1.5 bg-gradient-to-r from-amber-400 to-orange-300 text-slate-900 flex items-center justify-between text-xs font-extrabold">
             <span><i class="fa-solid fa-sun text-orange-600 mr-1"></i>BUỔI SÁNG (07:30 – 15:00)</span>
-            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px]">${morning.filter(t=>isTaskDone(t.id)).length}/${morning.length} xong</span>
+            <span><span class="export-period-pill px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px]">${morning.filter(t=>isTaskDone(t.id)).length}/${morning.length} xong</span></span>
           </div>
           <div class="p-2 grid grid-cols-1 md:grid-cols-2 gap-1.5">${morning.map(t => buildTaskCardHtml(t, selectedStaff)).join('')}</div>
         </div>`);
       }
       if (afternoon.length) {
         parts.push(`<div id="dayAfternoonBlock" class="rounded-2xl overflow-hidden border-2 border-indigo-400 bg-indigo-50/70 shadow-sm">
-          <div class="px-3 py-1.5 bg-gradient-to-r from-indigo-700 to-sky-500 text-white flex items-center justify-between text-xs font-extrabold">
+          <div class="export-period-header px-3 py-1.5 bg-gradient-to-r from-indigo-700 to-sky-500 text-white flex items-center justify-between text-xs font-extrabold">
             <span><i class="fa-solid fa-cloud-sun text-amber-300 mr-1"></i>BUỔI CHIỀU (15:00 – 21:00)</span>
-            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">${afternoon.filter(t=>isTaskDone(t.id)).length}/${afternoon.length} xong</span>
+            <span><span class="export-period-pill px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">${afternoon.filter(t=>isTaskDone(t.id)).length}/${afternoon.length} xong</span></span>
           </div>
           <div class="p-2 grid grid-cols-1 md:grid-cols-2 gap-1.5">${afternoon.map(t => buildTaskCardHtml(t, selectedStaff)).join('')}</div>
         </div>`);
@@ -2728,7 +2873,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
     /**********************************************************************
      * BÁO CÁO ẢNH CÓ WATERMARK (FIX 4) & LƯU THEO TỪNG NHÂN VIÊN (FIX 5)
      **********************************************************************/
-    async function openPhotoReportModal(categoryName, taskTitle, taskStaff) {
+    async function openPhotoReportModal(categoryName, taskTitle, taskStaff, taskId = '') {
       const cat = getCatMeta(categoryName);
       const todayStr = getTodayDateStr();
       const myName = document.getElementById('staffFilter').value || normalizeWarriorName(taskStaff) || 'Chiến Binh';
@@ -2751,7 +2896,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       });
       if (!form) return;
       Swal.fire({ title: `Đang đóng watermark & tải ${form.files.length} ảnh...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      const photoKey = getPhotoKey(categoryName, taskTitle);
+      const photoKey = getPhotoKey(categoryName, taskTitle, taskId);
       let ok = 0;
       for (let i = 0; i < form.files.length; i++) {
         const wmInfo = {
