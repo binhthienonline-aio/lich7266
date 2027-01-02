@@ -1902,22 +1902,85 @@
       return '';
     }
 
+    function normalizeTextKey(s) {
+      return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function matchTaskMemberNames(rawStaff) {
+      const normalized = normalizeStaffString(rawStaff || '');
+      if (!normalized) return '';
+      const hasPG = /kết hợp PGs/i.test(rawStaff || '');
+      const memberMap = {};
+      (appData.members || []).forEach(m => {
+        const clean = normalizeWarriorName(m);
+        if (clean) memberMap[normalizeTextKey(clean)] = clean;
+      });
+      const parts = normalized
+        .replace(/kết hợp PGs/gi, '')
+        .split(/[-–,/+]/)
+        .map(p => normalizeWarriorName(p))
+        .filter(Boolean)
+        .map(p => memberMap[normalizeTextKey(p)] || p);
+      const joined = [...new Set(parts)].join(' - ');
+      return hasPG ? (joined ? `${joined} kết hợp PGs` : 'PGs') : joined;
+    }
+
+    function isSameSubTaskInAction(oldTask, newTask) {
+      if (!oldTask || !newTask) return false;
+      const sameDay = (oldTask.day === newTask.day) && (
+        (oldTask.dateStr && newTask.dateStr && oldTask.dateStr === newTask.dateStr) ||
+        (!oldTask.dateStr && isTaskInCurrentWeek(oldTask))
+      );
+      if (!sameDay) return false;
+      const oldAct = normalizeTextKey(oldTask.action);
+      const newAct = normalizeTextKey(newTask.action);
+      if (!oldAct || oldAct !== newAct) return false;
+
+      const oldStart = String(oldTask.start || '').trim();
+      const oldEnd = String(oldTask.end || '').trim();
+      const newStart = String(newTask.start || '').trim();
+      const newEnd = String(newTask.end || '').trim();
+      if (oldStart && newStart && oldStart === newStart && (!oldEnd || !newEnd || oldEnd === newEnd)) {
+        return true;
+      }
+
+      const oldTitle = normalizeTextKey(oldTask.title);
+      const newTitle = normalizeTextKey(newTask.title);
+      if (oldTitle && newTitle && oldTitle === newTitle && newTitle !== newAct) {
+        return true;
+      }
+      return false;
+    }
+
     async function confirmAndSaveOmniTasks(rawTasks, mode) {
+      // mode: 'sub_replace' (mặc định - đè đúng hành động nhỏ trong cùng hành động lớn), 'replace' (đè cả hành động lớn), 'append' (bổ sung)
+      const effectiveMode = mode || 'sub_replace';
       const preparedBase = rawTasks.map((x, idx) => {
         const rawDate = normalizeDateIsoFromAny(x.dateStr || x.date || '');
         const dayId = normalizeDayIdFromAny(x.day || x.weekday || '', rawDate);
         const start = String(x.start || '09:00').trim();
         const end = String(x.end || '09:30').trim();
+        const action = String(x.action || 'RAO MỜI').trim().toUpperCase();
         return {
+          _idx: idx,
           id: x.id || (`t-${Date.now()}-${idx}`),
           day: dayId,
           originalDateStr: rawDate,
+          dateStr: formatDateISO(getDateObjForWeekday(dayId)),
           start,
           end,
           timeLabel: x.timeLabel || `${start} - ${end}`,
-          action: String(x.action || 'RAO MỜI').trim().toUpperCase(),
-          title: String(x.title || x.action || 'Công việc').trim(),
-          staff: normalizeStaffString(x.staff || ''),
+          action,
+          title: String(x.title || action || 'Công việc').trim(),
+          staff: matchTaskMemberNames(x.staff || ''),
           note: String(x.note || '').trim()
         };
       });
@@ -1926,7 +1989,7 @@
       preparedBase.forEach(t => {
         if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set(), actions: new Set() };
         dayGroups[t.day].count++;
-        dayGroups[t.day].actions.add(String(t.action || '').trim().toUpperCase());
+        dayGroups[t.day].actions.add(t.action);
         if (t.originalDateStr) dayGroups[t.day].origDates.add(t.originalDateStr);
       });
       const orderedDays = WEEKDAYS.map(w => w.id).filter(d => dayGroups[d]);
@@ -1938,35 +2001,106 @@
         const origArr = [...grp.origDates];
         const actArr = [...grp.actions].filter(Boolean);
         const hasMismatch = origArr.length > 0 && origArr.some(od => od !== suggestedIso);
-        const existingSameActCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || (!t.dateStr && isTaskInCurrentWeek(t))) && grp.actions.has(String(t.action || '').trim().toUpperCase())).length;
-        const existingKeepCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || (!t.dateStr && isTaskInCurrentWeek(t))) && !grp.actions.has(String(t.action || '').trim().toUpperCase())).length;
-        return `<div class="p-3 rounded-xl border-2 ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1.5">
+        const dayNewTasks = preparedBase.filter(t => t.day === dayId).map(t => ({ ...t, dateStr: suggestedIso }));
+        const dayOldTasks = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || (!t.dateStr && isTaskInCurrentWeek(t))));
+
+        let overwriteCnt = 0;
+        let keepCnt = dayOldTasks.length;
+        if (effectiveMode === 'sub_replace') {
+          overwriteCnt = dayOldTasks.filter(ot => dayNewTasks.some(nt => isSameSubTaskInAction(ot, nt))).length;
+          keepCnt = Math.max(0, dayOldTasks.length - overwriteCnt);
+        } else if (effectiveMode === 'replace') {
+          overwriteCnt = dayOldTasks.filter(ot => grp.actions.has(String(ot.action || '').trim().toUpperCase())).length;
+          keepCnt = Math.max(0, dayOldTasks.length - overwriteCnt);
+        }
+
+        const modeDetail = effectiveMode === 'sub_replace'
+          ? `<div class="text-[10.5px] font-bold text-indigo-800">🎯 CHỈ ĐÈ ${overwriteCnt} ca nhỏ trùng giờ/tên trong: <span class="underline">${escapeHtml(actArr.join(', '))}</span> • <span class="text-emerald-700">Giữ nguyên ${keepCnt} ca khác</span></div>`
+          : (effectiveMode === 'replace'
+            ? `<div class="text-[10.5px] font-bold text-rose-700">♻️ ĐÈ TOÀN BỘ hành động lớn: <span class="underline">${escapeHtml(actArr.join(', '))}</span> (${overwriteCnt} ca)${keepCnt > 0 ? ` • <span class="text-emerald-700">Giữ nguyên ${keepCnt} ca nhóm khác</span>` : ''}</div>`
+            : `<div class="text-[10.5px] font-bold text-emerald-700">➕ Bổ sung mới vào: ${escapeHtml(actArr.join(', '))} (giữ nguyên toàn bộ ${keepCnt} ca cũ)</div>`);
+
+        return `<div class="p-2.5 rounded-xl border-2 ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <label class="flex items-center gap-2 font-extrabold text-slate-900 cursor-pointer">
-              ${mode === 'replace' ? `<input type="checkbox" data-overwrite-day="${dayId}" checked class="w-4 h-4 accent-rose-600 rounded" />` : ''}
-              <span>${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca mới${mode === 'replace' ? ` / đè ${existingSameActCnt} ca trùng nhóm` : ''})</span></span>
+              ${effectiveMode !== 'append' ? `<input type="checkbox" data-overwrite-day="${dayId}" checked class="w-4 h-4 accent-indigo-600 rounded" />` : ''}
+              <span>${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca đọc được)</span></span>
             </label>
-            <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1.5 text-xs font-bold bg-white" />
+            <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
           </div>
-          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">♻️ CHỈ ĐÈ hành động lớn: <span class="underline">${escapeHtml(actArr.join(', '))}</span>${existingKeepCnt > 0 ? ` • <span class="text-emerald-700">Giữ nguyên ${existingKeepCnt} ca nhóm khác</span>` : ''}</div>` : `<div class="text-[10.5px] font-bold text-emerald-700">➕ Nhóm thêm mới: ${escapeHtml(actArr.join(', '))}</div>`}
-          ${hasMismatch ? `<div class="text-[10px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}). Vui lòng kiểm tra lại!</div>` : `<div class="text-[10px] text-slate-500">Gợi ý ngày tuần này: ${suggestedIso}</div>`}
+          ${modeDetail}
+          ${hasMismatch ? `<div class="text-[10px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}).</div>` : ''}
         </div>`;
       }).join('');
 
-      const { value: confirmResult } = await Swal.fire({
-        title: mode === 'replace' ? '♻️ Xác nhận từng ngày NẠP ĐÈ (theo hành động lớn)' : '➕ Xác nhận ngày NẠP BỔ SUNG',
-        width: 580,
-        html: `<div class="text-left space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl ${mode === 'replace' ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border text-[11px] text-slate-800">
-            ${mode === 'replace'
-              ? '<b>Chế độ NẠP ĐÈ AN TOÀN:</b> Chỉ thay thế các ca <b>cùng ngày &amp; cùng hành động lớn</b> (ví dụ: nạp RAO MỜI chỉ đè RAO MỜI, giữ nguyên LIVE/GIAO HÀNG...). Có thể hoàn tác trong 60 phút.'
-              : '<b>Chế độ NẠP BỔ SUNG:</b> Hệ thống sẽ <b>giữ nguyên các hành động cũ</b> và thêm các ca mới vào đúng ngày xác nhận (có thể hoàn tác trong 60 phút).'}
+      const previewItemsHtml = preparedBase.map(t => {
+        const meta = getCatMeta(t.action);
+        const willOverwrite = effectiveMode === 'sub_replace'
+          ? (appData.tasks || []).some(ot => isSameSubTaskInAction(ot, t))
+          : (effectiveMode === 'replace'
+            ? (appData.tasks || []).some(ot => ot.day === t.day && (ot.dateStr === t.dateStr || (!ot.dateStr && isTaskInCurrentWeek(ot))) && normalizeTextKey(ot.action) === normalizeTextKey(t.action))
+            : false);
+        const badgeHtml = effectiveMode === 'append'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold shrink-0">➕ Mới</span>'
+          : (willOverwrite
+            ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9.5px] font-extrabold shrink-0">♻️ Đè ca cũ</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9.5px] font-extrabold shrink-0">➕ Thêm vào nhóm</span>');
+
+        return `<label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer text-[11px]">
+          <input type="checkbox" data-pick-task="${t._idx}" checked class="mt-0.5 w-3.5 h-3.5 accent-indigo-600 shrink-0" />
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1 flex-wrap min-w-0">
+                <span class="font-extrabold text-slate-900">${t.day}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold" style="background:${meta.color};color:${meta.textDark?'#0f172a':'#fff'}">${escapeHtml(t.action)}</span>
+                <span class="font-bold text-slate-700">${escapeHtml(t.timeLabel)}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="font-bold text-slate-900 truncate">${escapeHtml(t.title)}</div>
+            <div class="text-[10.5px] text-blue-700 font-semibold">${escapeHtml(t.staff || 'Chưa gắn tên')}${t.note ? ` • <span class="text-slate-500">${escapeHtml(t.note)}</span>` : ''}</div>
           </div>
-          <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
-          <div class="text-[11px] text-slate-600 pt-1">Tổng dữ liệu đọc được: <b>${preparedBase.length} ca</b></div>
+        </label>`;
+      }).join('');
+
+      const titleMap = {
+        sub_replace: '🎯 Xác nhận NẠP ĐÈ ĐÚNG HÀNH ĐỘNG NHỎ',
+        replace: '♻️ Xác nhận NẠP ĐÈ CẢ HÀNH ĐỘNG LỚN',
+        append: '➕ Xác nhận NẠP BỔ SUNG'
+      };
+      const btnTextMap = {
+        sub_replace: '🎯 Lưu (chỉ đè ca nhỏ trùng)',
+        replace: '♻️ Đè cả nhóm & Lưu Cloud',
+        append: '➕ Bổ sung & Lưu Cloud'
+      };
+      const btnColorMap = {
+        sub_replace: '#4f46e5',
+        replace: '#e11d48',
+        append: '#059669'
+      };
+
+      const { value: confirmResult } = await Swal.fire({
+        title: titleMap[effectiveMode],
+        width: 620,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="p-2 rounded-xl border ${effectiveMode==='sub_replace'?'bg-indigo-50 border-indigo-200':(effectiveMode==='replace'?'bg-rose-50 border-rose-200':'bg-emerald-50 border-emerald-200')} text-[11px] text-slate-800">
+            ${effectiveMode === 'sub_replace'
+              ? '<b>Chế độ thông minh (mặc định):</b> Chỉ đè ca nhỏ <b>cùng Ngày + cùng Hành động lớn + trùng giờ hoặc trùng tên</b>. Các ca nhỏ khác trong cùng hành động lớn (VD: ca sáng/ca chiều khác giờ) được <b>giữ nguyên 100%</b>.'
+              : (effectiveMode === 'replace'
+                ? '<b>Chế độ đè toàn bộ nhóm:</b> Thay thế tất cả các ca thuộc <b>cùng Ngày &amp; cùng Hành động lớn</b>.'
+                : '<b>Chế độ bổ sung:</b> Giữ nguyên toàn bộ lịch cũ và thêm các ca đã chọn.')}
+          </div>
+          <div class="space-y-1.5 max-h-[24vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
+          <div class="border-t border-slate-200 pt-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-extrabold text-slate-800 text-[11px]">👁️ Xem trước chi tiết (${preparedBase.length} ca — bỏ tích nếu đọc sai):</span>
+              <button type="button" onclick="const cbs=[...document.querySelectorAll('input[data-pick-task]')];const allChecked=cbs.every(c=>c.checked);cbs.forEach(c=>c.checked=!allChecked);" class="text-[10px] font-bold text-indigo-700 underline">Chọn/Bỏ hết</button>
+            </div>
+            <div class="space-y-1.5 max-h-[28vh] overflow-y-auto pr-1">${previewItemsHtml}</div>
+          </div>
         </div>`,
-        confirmButtonText: mode === 'replace' ? '♻️ Xác nhận ĐÈ & Lưu Cloud' : '➕ Xác nhận BỔ SUNG & Lưu Cloud',
-        confirmButtonColor: mode === 'replace' ? '#e11d48' : '#059669',
+        confirmButtonText: btnTextMap[effectiveMode],
+        confirmButtonColor: btnColorMap[effectiveMode],
         showCancelButton: true,
         cancelButtonText: 'Hủy',
         preConfirm: () => {
@@ -1975,16 +2109,24 @@
           document.querySelectorAll('input[data-map-day]').forEach(inp => {
             const d = inp.getAttribute('data-map-day');
             map[d] = inp.value;
-            if (mode === 'replace') {
+            if (effectiveMode !== 'append') {
               const cb = document.querySelector(`input[data-overwrite-day="${d}"]`);
               selectedDays[d] = cb ? cb.checked : true;
             } else {
               selectedDays[d] = true;
             }
           });
+          const pickedIdx = new Set();
+          document.querySelectorAll('input[data-pick-task]:checked').forEach(cb => {
+            pickedIdx.add(Number(cb.getAttribute('data-pick-task')));
+          });
           const activeList = orderedDays.filter(d => selectedDays[d]);
           if (!activeList.length) {
             Swal.showValidationMessage('Bạn chưa tích chọn ngày nào để nạp!');
+            return false;
+          }
+          if (!pickedIdx.size) {
+            Swal.showValidationMessage('Bạn chưa chọn ca công việc nào để lưu!');
             return false;
           }
           for (const d of activeList) {
@@ -1993,16 +2135,17 @@
               return false;
             }
           }
-          return { map, selectedDays };
+          return { map, selectedDays, pickedIdx: [...pickedIdx] };
         }
       });
       if (!confirmResult) return;
 
       const confirmedMap = confirmResult.map;
       const selectedDaysMap = confirmResult.selectedDays;
+      const pickedSet = new Set(confirmResult.pickedIdx || []);
 
       const finalTasks = preparedBase
-        .filter(t => selectedDaysMap[t.day])
+        .filter(t => selectedDaysMap[t.day] && pickedSet.has(t._idx))
         .map(t => {
           const chosenDate = confirmedMap[t.day] || formatDateISO(getDateObjForWeekday(t.day));
           const p = chosenDate.split('-').map(Number);
@@ -2022,65 +2165,114 @@
           };
         });
 
-      const affectedActionKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}|${String(x.action || '').trim().toUpperCase()}`));
-      const affectedDayActionLegacyKeys = new Set(finalTasks.map(x => `${x.day}|${String(x.action || '').trim().toUpperCase()}`));
       const affectedDaysLabel = [...new Set(finalTasks.map(x => `${x.day} (${x.dateStr})`))].join(', ');
       const affectedActionsLabel = [...new Set(finalTasks.map(x => String(x.action || '').trim().toUpperCase()))].join(', ');
-      saveUndoSnapshot(mode === 'replace' ? `Nạp đè [${affectedActionsLabel}] ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`);
+      saveUndoSnapshot(
+        effectiveMode === 'sub_replace'
+          ? `Nạp đè ca nhỏ [${affectedActionsLabel}] ${affectedDaysLabel}`
+          : (effectiveMode === 'replace' ? `Nạp đè nhóm [${affectedActionsLabel}] ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`)
+      );
 
-      if (mode === 'replace') {
+      let overwrittenCount = 0;
+      if (effectiveMode === 'sub_replace') {
+        appData.tasks = (appData.tasks || []).filter(oldTask => {
+          const hit = finalTasks.some(newTask => isSameSubTaskInAction(oldTask, newTask));
+          if (hit) overwrittenCount++;
+          return !hit;
+        }).concat(finalTasks);
+      } else if (effectiveMode === 'replace') {
+        const affectedActionKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}|${normalizeTextKey(x.action)}`));
+        const affectedDayActionLegacyKeys = new Set(finalTasks.map(x => `${x.day}|${normalizeTextKey(x.action)}`));
         appData.tasks = (appData.tasks || []).filter(t => {
-          const tAct = String(t.action || '').trim().toUpperCase();
+          const tAct = normalizeTextKey(t.action);
           const tKey = `${t.day || ''}|${t.dateStr || ''}|${tAct}`;
-          if (affectedActionKeys.has(tKey)) return false;
-          if (!t.dateStr && isTaskInCurrentWeek(t) && affectedDayActionLegacyKeys.has(`${t.day || ''}|${tAct}`)) return false;
+          if (affectedActionKeys.has(tKey) || (!t.dateStr && isTaskInCurrentWeek(t) && affectedDayActionLegacyKeys.has(`${t.day || ''}|${tAct}`))) {
+            overwrittenCount++;
+            return false;
+          }
           return true;
         }).concat(finalTasks);
       } else {
         appData.tasks = (appData.tasks || []).concat(finalTasks);
       }
+
       saveData({
-        eventType: mode === 'replace' ? 'ADMIN_NAP_DE_LICH' : 'ADMIN_NAP_BO_SUNG_LICH',
+        eventType: effectiveMode === 'sub_replace' ? 'ADMIN_NAP_DE_CA_NHO' : (effectiveMode === 'replace' ? 'ADMIN_NAP_DE_LICH' : 'ADMIN_NAP_BO_SUNG_LICH'),
         actionName: 'NẠP LỊCH',
         taskTitle: `${finalTasks.length} ca • ${affectedDaysLabel}`,
-        status: mode === 'replace' ? 'Nạp đè' : 'Nạp bổ sung',
-        note: `Có thể hoàn tác trong 60 phút`
+        status: effectiveMode === 'sub_replace' ? `Đè ${overwrittenCount} ca nhỏ` : (effectiveMode === 'replace' ? `Đè ${overwrittenCount} ca nhóm` : 'Nạp bổ sung'),
+        note: `Nhóm: ${affectedActionsLabel} • Hoàn tác được trong 60p`
       });
       renderWeekdayPills();
       renderAll();
-      Swal.fire({ icon: 'success', title: `Đã ${mode === 'replace' ? 'nạp đè' : 'nạp bổ sung'} ${finalTasks.length} ca!`, text: 'Đã lưu Sheet & có thể hoàn tác trong 60 phút.', timer: 2000, showConfirmButton: false });
+      Swal.fire({
+        icon: 'success',
+        title: `Đã lưu ${finalTasks.length} ca!`,
+        html: effectiveMode === 'sub_replace'
+          ? `🎯 Đã đè đúng <b>${overwrittenCount} ca nhỏ</b> trùng giờ/tên trong cùng hành động lớn.<br/>Các ca còn lại được giữ nguyên &amp; có thể hoàn tác trong 60 phút.`
+          : 'Đã lưu Google Sheet &amp; có thể hoàn tác trong 60 phút.',
+        timer: 2600,
+        showConfirmButton: false
+      });
     }
 
     async function openOmniInputModal() {
       if (!isAdmin) return Swal.fire({ icon: 'info', title: 'Cần đăng nhập Quản trị!' });
+      let pastedImageFile = null;
+      const onPasteHandler = (ev) => {
+        const items = (ev.clipboardData && ev.clipboardData.items) ? [...ev.clipboardData.items] : [];
+        const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
+        if (!imgItem) return;
+        const file = imgItem.getAsFile();
+        if (!file) return;
+        ev.preventDefault();
+        pastedImageFile = file;
+        const nameEl = document.getElementById('omniImgName');
+        const prevEl = document.getElementById('omniImgPreview');
+        if (nameEl) nameEl.textContent = `✓ Đã dán ảnh từ bộ nhớ tạm (${Math.round(file.size / 1024)} KB)`;
+        if (prevEl) {
+          const url = URL.createObjectURL(file);
+          prevEl.src = url;
+          prevEl.classList.remove('hidden');
+        }
+      };
+
       const { value: form } = await Swal.fire({
         title: 'Nạp lịch hành động (Ảnh → Text → Excel)',
-        width: 600,
-        html: `<div class="text-left space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="cursor-pointer rounded-xl border-2 border-rose-400 bg-rose-50 p-3 flex items-start gap-2.5 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-rose-500 has-[:checked]:bg-rose-100">
-              <input type="radio" name="omniModeRadio" value="replace" checked class="mt-0.5 w-4 h-4 accent-rose-600 shrink-0" />
+        width: 620,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <label class="cursor-pointer rounded-xl border-2 border-indigo-400 bg-indigo-50 p-2.5 flex items-start gap-2 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-indigo-500 has-[:checked]:bg-indigo-100">
+              <input type="radio" name="omniModeRadio" value="sub_replace" checked class="mt-0.5 w-3.5 h-3.5 accent-indigo-600 shrink-0" />
               <div>
-                <div class="font-extrabold text-rose-800 text-xs">♻️ 1. NẠP ĐÈ (Thay thế cũ)</div>
-                <div class="text-[10.5px] text-rose-700 leading-snug mt-0.5">Tự động thay thế hành động cũ. Cho chọn từng ngày đè xác nhận lại.</div>
+                <div class="font-extrabold text-indigo-900 text-[11px]">🎯 ĐÈ CA NHỎ</div>
+                <div class="text-[9.5px] text-indigo-700 leading-snug mt-0.5">Chỉ đè ca trùng giờ/tên trong cùng nhóm lớn.</div>
               </div>
             </label>
-            <label class="cursor-pointer rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3 flex items-start gap-2.5 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-emerald-500 has-[:checked]:bg-emerald-100">
-              <input type="radio" name="omniModeRadio" value="append" class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0" />
+            <label class="cursor-pointer rounded-xl border-2 border-rose-400 bg-rose-50 p-2.5 flex items-start gap-2 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-rose-500 has-[:checked]:bg-rose-100">
+              <input type="radio" name="omniModeRadio" value="replace" class="mt-0.5 w-3.5 h-3.5 accent-rose-600 shrink-0" />
               <div>
-                <div class="font-extrabold text-emerald-800 text-xs">➕ 2. NẠP BỔ SUNG (Giữ cũ)</div>
-                <div class="text-[10.5px] text-emerald-700 leading-snug mt-0.5">Thêm hành động mới, vẫn giữ nguyên các hành động đang có.</div>
+                <div class="font-extrabold text-rose-800 text-[11px]">♻️ ĐÈ CẢ NHÓM</div>
+                <div class="text-[9.5px] text-rose-700 leading-snug mt-0.5">Thay hết các ca trong cùng hành động lớn.</div>
+              </div>
+            </label>
+            <label class="cursor-pointer rounded-xl border-2 border-emerald-400 bg-emerald-50 p-2.5 flex items-start gap-2 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-emerald-500 has-[:checked]:bg-emerald-100">
+              <input type="radio" name="omniModeRadio" value="append" class="mt-0.5 w-3.5 h-3.5 accent-emerald-600 shrink-0" />
+              <div>
+                <div class="font-extrabold text-emerald-800 text-[11px]">➕ BỔ SUNG</div>
+                <div class="text-[9.5px] text-emerald-700 leading-snug mt-0.5">Giữ nguyên toàn bộ lịch cũ, chỉ thêm mới.</div>
               </div>
             </label>
           </div>
 
           <div class="rounded-xl border-2 border-indigo-400 bg-indigo-50/60 p-2.5 space-y-1.5">
-            <label for="omniImg" class="w-full py-3.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-[0.98] transition">
+            <label for="omniImg" class="w-full py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-[0.98] transition">
               <i class="fa-solid fa-camera text-base"></i>
-              <span>1. CHỌN ẢNH LỊCH (Ưu tiên số 1 • AI đọc)</span>
+              <span>1. CHỌN ẢNH / DÁN ẢNH (Ctrl+V • AI đọc)</span>
             </label>
-            <input id="omniImg" type="file" accept="image/*" class="hidden" onchange="document.getElementById('omniImgName').textContent = this.files[0] ? ('✓ Đã chọn ảnh: ' + this.files[0].name) : 'Chưa chọn ảnh nào'" />
-            <div id="omniImgName" class="text-[11px] font-bold text-indigo-800 text-center">Chưa chọn ảnh nào</div>
+            <input id="omniImg" type="file" accept="image/*" class="hidden" onchange="const f=this.files[0];document.getElementById('omniImgName').textContent=f?('✓ Đã chọn ảnh: '+f.name):'Chưa chọn ảnh nào (Có thể bấm Ctrl+V để dán ảnh chụp)';const p=document.getElementById('omniImgPreview');if(f&&p){p.src=URL.createObjectURL(f);p.classList.remove('hidden');}else if(p){p.classList.add('hidden');}" />
+            <div id="omniImgName" class="text-[10.5px] font-bold text-indigo-800 text-center">Chưa chọn ảnh nào (Có thể bấm Ctrl+V để dán ảnh chụp màn hình)</div>
+            <img id="omniImgPreview" alt="Xem trước ảnh" class="hidden max-h-36 mx-auto rounded-lg border border-indigo-300 shadow-sm object-contain bg-white" />
           </div>
 
           <div class="rounded-xl border-2 border-amber-400 bg-amber-50/60 p-2.5 space-y-1.5">
@@ -2088,29 +2280,31 @@
               <i class="fa-solid fa-align-left text-amber-600"></i>2. DÁN TEXT / JSON (Ưu tiên số 2)
             </div>
             <textarea id="omniJson" rows="4" placeholder='Text mỗi dòng: T6 | 09:00 | 09:30 | RAO MỜI | Rao mời sáng | Toàn - Thảo
-Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border-2 border-amber-300 rounded-xl p-2.5 font-mono text-[11px] bg-white focus:outline-none focus:border-amber-500"></textarea>
+Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Rao mời sáng","staff":"Toàn - Thảo"}]' class="w-full border-2 border-amber-300 rounded-xl p-2 font-mono text-[11px] bg-white focus:outline-none focus:border-amber-500"></textarea>
           </div>
 
           <div class="rounded-xl border-2 border-teal-400 bg-teal-50/60 p-2.5 space-y-1.5">
-            <label for="omniExcel" class="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow active:scale-[0.98] transition">
+            <label for="omniExcel" class="w-full py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer shadow active:scale-[0.98] transition">
               <i class="fa-solid fa-file-excel text-base"></i>
               <span>3. CHỌN FILE EXCEL (.xlsx / .csv)</span>
             </label>
             <input id="omniExcel" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="document.getElementById('omniExcelName').textContent = this.files[0] ? ('✓ Đã chọn Excel: ' + this.files[0].name) : 'Chưa chọn file Excel nào'" />
-            <div id="omniExcelName" class="text-[11px] font-bold text-teal-800 text-center">Chưa chọn file Excel nào</div>
+            <div id="omniExcelName" class="text-[10.5px] font-bold text-teal-800 text-center">Chưa chọn file Excel nào</div>
           </div>
 
-          <div class="text-[10.5px] text-slate-600 text-center">⏱️ Sau khi nạp, Admin có thể <b>Hoàn tác trong vòng 60 phút</b> nếu nhầm.</div>
+          <div class="text-[10px] text-slate-600 text-center">👁️ Bước sau sẽ hiện <b>bảng xem trước</b> từng ca (đè / thêm mới) &amp; cho <b>Hoàn tác 60 phút</b>.</div>
         </div>`,
-        confirmButtonText: '🚀 PHÂN TÍCH & XÁC NHẬN NGÀY',
+        confirmButtonText: '🚀 PHÂN TÍCH & XEM TRƯỚC',
         confirmButtonColor: '#4f46e5',
         showCancelButton: true,
         cancelButtonText: 'Đóng',
+        didOpen: () => document.addEventListener('paste', onPasteHandler),
+        willClose: () => document.removeEventListener('paste', onPasteHandler),
         preConfirm: () => {
           const checked = document.querySelector('input[name="omniModeRadio"]:checked');
           return {
-            mode: checked ? checked.value : 'replace',
-            img: document.getElementById('omniImg').files[0] || null,
+            mode: checked ? checked.value : 'sub_replace',
+            img: document.getElementById('omniImg').files[0] || pastedImageFile || null,
             raw: document.getElementById('omniJson').value.trim(),
             excel: document.getElementById('omniExcel').files[0] || null
           };
@@ -2123,6 +2317,8 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
         if (form.img) {
           Swal.fire({ title: 'AI đang đọc ảnh lịch hành động...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
           const b64 = await compressImageToBase64(form.img, 1400, 0.85, null);
+          const catListStr = (appData.categories || []).map(c => c.name).join(', ');
+          const memberListStr = (appData.members || []).join(', ');
           const resp = await fetch(cloudCfg.gasUrl, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
@@ -2130,7 +2326,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
               contents: [{
                 role: 'user',
                 parts: [
-                  { text: 'Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","timeLabel":"Sáng hoặc Chiều hoặc khung giờ","action":"RAO MỜI","title":"Tên công việc","staff":"Toàn - Thảo","note":""}]. Chú ý chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN. Với Giao Hàng và Admin Online có ghi Sáng/Chiều thì ghi rõ vào timeLabel.' },
+                  { text: `Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","timeLabel":"Sáng hoặc Chiều hoặc khung giờ","action":"RAO MỜI","title":"Tên hành động nhỏ cụ thể","staff":"Toàn - Thảo","note":""}].\nQuy tắc bắt buộc:\n1. Chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN (nếu ảnh không ghi thứ thì dùng ${selectedDay}).\n2. action là hành động lớn, ưu tiên khớp danh sách: ${catListStr}.\n3. title là hành động nhỏ cụ thể bên trong nhóm đó (không bỏ sót dòng nào).\n4. staff đối chiếu tên Chiến Binh chuẩn: ${memberListStr}.\n5. Với Giao Hàng và Admin Online có ghi Sáng/Chiều thì ghi rõ vào timeLabel.` },
                   { inlineData: { mimeType: 'image/jpeg', data: b64 } }
                 ]
               }]
@@ -2200,7 +2396,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
             });
           }
         } else {
-          return Swal.fire({ icon: 'info', title: 'Chưa chọn Ảnh, dán Text/JSON hoặc chọn file Excel!' });
+          return Swal.fire({ icon: 'info', title: 'Chưa chọn/dán Ảnh, dán Text/JSON hoặc chọn file Excel!' });
         }
 
         if (!parsedTasks.length) throw new Error('Không trích xuất được ca công việc nào từ dữ liệu đầu vào.');
