@@ -1558,6 +1558,73 @@
       return '';
     }
 
+    function normalizeActionCategory_(rawAction, contextText = '') {
+      const a = String(rawAction || '').trim().toUpperCase();
+      const ctx = (String(rawAction || '') + ' ' + String(contextText || '')).toLowerCase();
+      const available = (appData.categories || []).map(c => String(c.name || '').trim().toUpperCase());
+
+      // Ưu tiên khớp chính xác nhóm có sẵn trong hệ thống
+      if (available.includes(a)) {
+        // Riêng LIVE: nếu raw là LIVE FACEBOOK nhưng text có tiktok thì đổi sang LIVE TIKTOK
+        if (a === 'LIVE FACEBOOK' && /tiktok|tik\s*tok/i.test(ctx) && available.includes('LIVE TIKTOK')) return 'LIVE TIKTOK';
+        return a;
+      }
+
+      // Quy tắc nhận diện thông minh theo từ khóa
+      if (/tik\s*tok/i.test(ctx)) return available.includes('LIVE TIKTOK') ? 'LIVE TIKTOK' : 'LIVE TIKTOK';
+      if (/live\s*stream|livestream|live\s*fb|live\s*facebook|live\s*event/i.test(ctx)) {
+        return available.includes('LIVE FACEBOOK') ? 'LIVE FACEBOOK' : 'LIVE FACEBOOK';
+      }
+      if (/giao\s*hàng|giao\s*hang|giao\s*lắp|vận\s*chuyển/i.test(ctx)) {
+        return available.includes('GIAO HÀNG') ? 'GIAO HÀNG' : 'GIAO HÀNG';
+      }
+      if (/admin\s*zalo|admin\s*online|zalo\s*oa|fanpage|đăng\s*bài|trực\s*page|inbox/i.test(ctx)) {
+        return available.includes('ADMIN ONLINE') ? 'ADMIN ONLINE' : 'ADMIN ONLINE';
+      }
+      if (/road\s*show|roadshow|chạy\s*cờ|loa\s*kéo/i.test(ctx)) {
+        return available.includes('ROADSHOW') ? 'ROADSHOW' : 'ROADSHOW';
+      }
+      if (/rao\s*mời|rao\s*moi/i.test(ctx)) {
+        return available.includes('RAO MỜI') ? 'RAO MỜI' : 'RAO MỜI';
+      }
+      return a || 'RAO MỜI';
+    }
+
+    function buildOmniAiPrompt_(isImage = false) {
+      const catList = (appData.categories || []).map(c => String(c.name || '').toUpperCase()).join(', ') || 'GIAO HÀNG, ADMIN ONLINE, RAO MỜI, LIVE FACEBOOK, LIVE TIKTOK, ROADSHOW';
+      const mon = getMondayOfCurrentWeek();
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const weekHint = `Tuần hiện tại trên web là từ ${formatDateISO(mon)} (T2) đến ${formatDateISO(sun)} (CN). Năm hiện tại: ${mon.getFullYear()}.`;
+      return `Bạn là AI phân tích lịch làm việc siêu thông minh cho siêu thị Điện máy XANH 7266.
+${weekHint}
+Hãy đọc toàn bộ lịch trong ${isImage ? 'ẢNH' : 'VĂN BẢN'} và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm markdown, không kèm giải thích) theo cấu trúc:
+[{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","timeLabel":"","action":"TÊN NHÓM LỚN","title":"Mô tả ngắn gọn","staff":"Tên - Tên","note":""}]
+
+QUY TẮC BẮT BUỘC:
+1. PHÂN LOẠI ĐÚNG HÀNH ĐỘNG LỚN (trường "action") chỉ dùng đúng các nhóm: ${catList}
+   - Nếu có chữ "Giao hàng" / "Lịch giao hàng" => "GIAO HÀNG"
+   - Nếu có chữ "Admin Zalo" / "Fanpage" / "Zalo OA" / "Đăng bài" / "Admin Online" => "ADMIN ONLINE"
+   - Nếu chỉ ghi "Livestream" / "Live Event" / "Live Facebook" (KHÔNG có chữ TikTok) => "LIVE FACEBOOK"
+   - Chỉ khi nói rõ "TikTok" / "Live TikTok" / "Livestream TikTok" => "LIVE TIKTOK"
+   - Nếu có chữ "Rao mời" => "RAO MỜI"
+   - Nếu có chữ "Roadshow" / "Roadshow độc lập" => "ROADSHOW"
+
+2. CHUẨN HÓA THỨ & NGÀY:
+   - Trường "day" CHỈ được là một trong: "T2", "T3", "T4", "T5", "T6", "T7", "CN" (T2 = Thứ 2, CN = Chủ nhật).
+   - Nếu có ghi ngày cụ thể (vd: "28/12 - 03/01", "Ngày 2/1", "Ngày 3/1", "T7 Ngày 2/1", "CN Ngày 3/1"), suy ra đúng "dateStr" theo định dạng YYYY-MM-DD (chú ý chuyển năm nếu 28/12 sang 03/01).
+   - Nếu ảnh chỉ ghi "NGÀY 2", "NGÀY 3" mà không ghi tháng, giữ "dateStr":"" và điền "day" gần nhất (hoặc theo ngày trong tuần).
+
+3. QUY TẮC TÁCH CA & GIỜ THEO TỪNG LOẠI LỊCH:
+   - GIAO HÀNG: Nếu "T2: Toàn" => 1 ca cả ngày ("start":"08:00","end":"18:00","timeLabel":"Cả ngày"). Nếu "Sáng Nhật - Chiều Cường" => tách 2 ca: Sáng ("08:00"-"12:00", "timeLabel":"Sáng") và Chiều ("13:30"-"18:00", "timeLabel":"Chiều").
+   - ADMIN ONLINE (Fanpage / Zalo OA): Nếu "Sáng Nhật - Chiều Tân" => tách 2 ca: Sáng ("08:00"-"12:00", "timeLabel":"Sáng") và Chiều ("13:30"-"18:00", "timeLabel":"Chiều").
+   - LIVE TIKTOK: "L1" là lần 1 trước 12h ("start":"09:00","end":"11:30","timeLabel":"L1 (trước 12h)","title":"Live TikTok L1"). "L2" là lần 2 trước 18h ("start":"15:00","end":"17:30","timeLabel":"L2 (trước 18h)","title":"Live TikTok L2").
+   - LIVE FACEBOOK (Livestream Event): Đọc đúng từng khung giờ như 10h ("10:00"-"10:45"), 11h ("11:00"-"11:45"), 14h ("14:00"-"14:45"), 15h ("15:00"-"15:45"), 17h ("17:00"-"17:45"), 18h ("18:00"-"18:45"). Giữ "kết hợp PGs" trong trường "staff" hoặc "note".
+   - RAO MỜI: Đọc đúng khung giờ như "9h - 9h30" ("09:00"-"09:30"), "16h30 - 17h" ("16:30"-"17:00"). CHÚ Ý Ô GỘP (merged cell): nếu 1 nhóm nhân sự gộp 2 dòng giờ (vd 16h30-17h và 17h-17h30 chung "Toàn - Cường - Lượng"), phải gán đúng nhân sự đó cho CẢ 2 khung giờ.
+   - ROADSHOW ĐỘC LẬP: Mỗi lượt (Lượt 1, Lượt 2...) là 1 ca. "SÁNG" trước 10h ("start":"08:00","end":"10:00","timeLabel":"Sáng (trước 10h)"). "CHIỀU" trước 18h ("start":"15:30","end":"18:00","timeLabel":"Chiều (trước 18h)"). Đưa ĐỊA ĐIỂM (vd: Phước Lâm, Phú Thọ 3, Đa Ngư, Hòa Vinh KP5...) vào "title" (vd: "Roadshow Lượt 1 - Phước Lâm") và "note".
+
+4. TÊN NHÂN SỰ: Bỏ các từ xưng hô như "Anh", "Chị", "Cô", "Chú", "Em" ở đầu tên; nối nhiều người bằng " - " (ví dụ: "Nhung - Loan").`;
+    }
+
     async function confirmAndSaveOmniTasks(rawTasks, mode) {
       const preparedBase = rawTasks.map((x, idx) => {
         const rawDate = normalizeDateIsoFromAny(x.dateStr || x.date || '');
@@ -1571,7 +1638,7 @@
           start,
           end,
           timeLabel: x.timeLabel || `${start} - ${end}`,
-          action: String(x.action || 'RAO MỜI').trim().toUpperCase(),
+          action: normalizeActionCategory_(x.action || '', (x.title || '') + ' ' + (x.note || '')),
           title: String(x.title || x.action || 'Công việc').trim(),
           staff: normalizeStaffString(x.staff || ''),
           note: String(x.note || '').trim()
@@ -1580,8 +1647,9 @@
 
       const dayGroups = {};
       preparedBase.forEach(t => {
-        if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set() };
+        if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set(), actions: new Set() };
         dayGroups[t.day].count++;
+        dayGroups[t.day].actions.add(String(t.action || '').toUpperCase());
         if (t.originalDateStr) dayGroups[t.day].origDates.add(t.originalDateStr);
       });
       const orderedDays = WEEKDAYS.map(w => w.id).filter(d => dayGroups[d]);
@@ -1601,7 +1669,8 @@
             </label>
             <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1.5 text-xs font-bold bg-white" />
           </div>
-          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">☑ Tích chọn để NẠP ĐÈ (thay thế ca cũ của ngày này). Bỏ tích nếu không muốn nạp ngày này.</div>` : ''}
+          <div class="flex items-center gap-1 flex-wrap pt-0.5">${[...grp.actions].map(a => `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">${escapeHtml(a)}</span>`).join('')}</div>
+          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">☑ CHỈ thay thế các ca cũ cùng hành động lớn (<b>${[...grp.actions].map(escapeHtml).join(', ')}</b>) trong ngày này. Các nhóm lớn khác giữ nguyên!</div>` : ''}
           ${hasMismatch ? `<div class="text-[10.5px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}). Vui lòng kiểm tra lại!</div>` : `<div class="text-[10px] text-slate-500">Gợi ý ngày tuần này: ${suggestedIso}</div>`}
         </div>`;
       }).join('');
@@ -1612,7 +1681,7 @@
         html: `<div class="text-left space-y-2.5 text-xs">
           <div class="p-2.5 rounded-xl ${mode === 'replace' ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border text-[11px] text-slate-800">
             ${mode === 'replace'
-              ? '<b>Chế độ NẠP ĐÈ:</b> Chọn từng ngày bạn muốn ghi đè. Hệ thống sẽ <b>tự động thay thế các hành động cũ</b> của những ngày đã tích chọn (có thể hoàn tác trong 60 phút).'
+              ? '<b>Chế độ NẠP ĐÈ:</b> Chọn từng ngày bạn muốn ghi đè. Hệ thống <b>CHỈ thay thế các hành động cũ có CHUNG hành động lớn</b> trong ngày đã tích chọn — các hành động lớn khác được giữ nguyên (có thể hoàn tác trong 60 phút).'
               : '<b>Chế độ NẠP BỔ SUNG:</b> Hệ thống sẽ <b>giữ nguyên các hành động cũ</b> và thêm các ca mới vào đúng ngày xác nhận (có thể hoàn tác trong 60 phút).'}
           </div>
           <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
@@ -1675,12 +1744,17 @@
           };
         });
 
-      const affectedDateKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}`));
+      // CHỈ được phép thay thế hành động có CHUNG HÀNH ĐỘNG LỚN trong cùng ngày
+      const affectedActionKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}|${String(x.action || '').toUpperCase()}`));
       const affectedDaysLabel = [...new Set(finalTasks.map(x => `${x.day} (${x.dateStr})`))].join(', ');
-      saveUndoSnapshot(mode === 'replace' ? `Nạp đè ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`);
+      const affectedActionsLabel = [...new Set(finalTasks.map(x => String(x.action || '').toUpperCase()))].join(', ');
+      saveUndoSnapshot(mode === 'replace' ? `Nạp đè [${affectedActionsLabel}] ${affectedDaysLabel}` : `Nạp bổ sung [${affectedActionsLabel}] ${affectedDaysLabel}`);
 
       if (mode === 'replace') {
-        appData.tasks = (appData.tasks || []).filter(t => !affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).concat(finalTasks);
+        appData.tasks = (appData.tasks || []).filter(t => {
+          const k = `${t.day || ''}|${t.dateStr || ''}|${String(t.action || '').toUpperCase()}`;
+          return !affectedActionKeys.has(k);
+        }).concat(finalTasks);
       } else {
         appData.tasks = (appData.tasks || []).concat(finalTasks);
       }
@@ -1708,7 +1782,7 @@
               <input type="radio" name="omniModeRadio" value="replace" checked class="mt-0.5 w-4 h-4 accent-rose-600 shrink-0" />
               <div>
                 <div class="font-extrabold text-rose-800 text-xs">♻️ 1. NẠP ĐÈ (Thay thế cũ)</div>
-                <div class="text-[10.5px] text-rose-700 leading-snug mt-0.5">Tự động thay thế hành động cũ. Cho chọn từng ngày đè xác nhận lại.</div>
+                <div class="text-[10.5px] text-rose-700 leading-snug mt-0.5">CHỈ thay thế ca cũ có chung hành động lớn. Nhóm khác giữ nguyên.</div>
               </div>
             </label>
             <label class="cursor-pointer rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3 flex items-start gap-2.5 shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-emerald-500 has-[:checked]:bg-emerald-100">
@@ -1780,7 +1854,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
               contents: [{
                 role: 'user',
                 parts: [
-                  { text: 'Hãy đọc toàn bộ lịch hành động mỗi ngày trong ảnh và trả về DUY NHẤT một mảng JSON hợp lệ (không kèm giải thích hay markdown) theo mẫu: [{"day":"T2","dateStr":"YYYY-MM-DD hoặc để trống","start":"09:00","end":"09:30","action":"RAO MỜI","title":"Tên công việc","staff":"Toàn - Thảo","note":""}]. Chú ý chuẩn hóa day thành T2, T3, T4, T5, T6, T7 hoặc CN.' },
+                  { text: buildOmniAiPrompt_(true) },
                   { inlineData: { mimeType: 'image/jpeg', data: b64 } }
                 ]
               }]
@@ -1796,18 +1870,40 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
             const parsed = JSON.parse(form.raw);
             parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
           } else {
-            parsedTasks = form.raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-              const p = l.split(/\s*[|\t]\s*/);
-              return {
-                day: p[0] || selectedDay,
-                start: p[1] || '09:00',
-                end: p[2] || '09:30',
-                action: p[3] || 'RAO MỜI',
-                title: p[4] || p[3] || 'Công việc',
-                staff: p[5] || '',
-                note: p[6] || ''
-              };
-            });
+            const lines = form.raw.split('\n').map(l => l.trim()).filter(Boolean);
+            const looksPipeFormat = lines.length > 0 && lines.every(l => l.includes('|') || l.includes('\t'));
+            if (looksPipeFormat) {
+              parsedTasks = lines.map(l => {
+                const p = l.split(/\s*[|\t]\s*/);
+                const rawAct = p[3] || 'RAO MỜI';
+                return {
+                  day: p[0] || selectedDay,
+                  start: p[1] || '09:00',
+                  end: p[2] || '09:30',
+                  action: normalizeActionCategory_(rawAct, p[4] || ''),
+                  title: p[4] || rawAct || 'Công việc',
+                  staff: p[5] || '',
+                  note: p[6] || ''
+                };
+              });
+            } else {
+              Swal.fire({ title: 'AI đang phân tích nội dung lịch...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+              const resp = await fetch(cloudCfg.gasUrl, {
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'aiAnalyze',
+                  contents: [{
+                    role: 'user',
+                    parts: [{ text: buildOmniAiPrompt_(false) + '\n\nNỘI DUNG CẦN PHÂN TÍCH:\n' + form.raw }]
+                  }]
+                })
+              });
+              const d = await resp.json();
+              if (d.status !== 'ok') throw new Error(d.message || 'Lỗi AI phân tích văn bản');
+              const clean = String(d.text || '').replace(/```json|```/g, '').trim();
+              const parsed = JSON.parse(clean);
+              parsedTasks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : []);
+            }
           }
         } else if (form.excel) {
           Swal.fire({ title: 'Đang đọc file Excel...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
