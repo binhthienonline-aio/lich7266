@@ -245,7 +245,7 @@
     <div class="bg-slate-800/95 border-t border-slate-700/80">
       <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center gap-2">
         <span class="text-[11px] font-bold text-amber-300 shrink-0"><i class="fa-solid fa-user-check mr-1"></i>Tôi là:</span>
-        <select id="staffFilter" onchange="onStaffFilterChange()" class="hidden">
+        <select id="staffFilter" onchange="onStaffFilterChange(true)" class="hidden">
           <option value="">— Xem tất cả Chiến Binh —</option>
         </select>
         <button id="btnOpenStaffPicker" type="button" onclick="openStaffPickerModal()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-xl px-3 py-1.5 border-2 border-amber-400/80 focus:outline-none flex items-center justify-between gap-2 shadow-sm active:scale-[0.98] transition">
@@ -705,6 +705,99 @@
       'Làm gọn từng việc nhỏ, kết quả lớn tự khắc đến.',
       'Nụ cười tươi và sự tận tâm luôn là bí quyết giữ khách tốt nhất.'
     ];
+
+    // 50 câu động viên cá nhân hóa Điện máy XANH 7266
+    const DMX_DONE_QUOTES_50 = [
+      'Tuyệt vời quá {name}! Hoàn tất {action} chuẩn chỉnh, xứng danh Chiến Binh ĐMX 7266!',
+      'Đỉnh cao phong độ {name} ơi! Ca {action} gọn gàng, khách hàng chắc chắn hài lòng.',
+      'Cảm ơn {name} đã giữ vững tinh thần Tận Tâm của Điện máy XANH trong ca {action}!',
+      'Quá nhanh, quá chuẩn! {name} vừa ghi thêm một điểm sáng cho đội ngũ ĐMX 7266.',
+      'Năng lượng tích cực của {name} làm cả siêu thị bừng sáng! Xong {action} thật xuất sắc.',
+      'Mỗi việc nhỏ làm tốt tạo nên thương hiệu lớn — cảm ơn {name} đã hoàn thành {action}!',
+      'Chuẩn 5 sao luôn {name} ơi! {action} đã về đích an toàn và đầy trách nhiệm.',
+      'Tinh thần chủ động của {name} là niềm tự hào của Điện máy XANH Hòa Hiệp Trung!',
+      'Một ca {action} nữa lại hoàn tất! {name} cứ giữ phong độ này là KPI tự xanh nhé!',
+      'Khách hàng là Người Thân — {name} đã phục vụ {action} bằng cả sự chu đáo.',
+      'Rất đáng khen {name}! Hoàn tất {action} đúng tinh thần chiến binh MWG.',
+      'Cảm ơn sự kỷ luật và trách nhiệm của {name} trong ca {action} hôm nay!',
+      'Sức mạnh của ĐMX 7266 đến từ những con người tận tụy như {name}. Tuyệt vời!',
+      'Thêm một bước tiến vững chắc cho siêu thị mình — cảm ơn {name} đã xong {action}!',
+      'Hoàn hảo {name} ơi! {action} xong sớm, tinh thần thoải mái, chốt đơn tới tấp nhé!',
+      'Làm tốt từng việc nhỏ, doanh số lớn tự khắc về! Hoan hô {name}!',
+      'Chuyên nghiệp từ tác phong đến hành động — {name} đúng chuẩn ngôi sao ĐMX 7266!',
+      'Ghi nhận sự nỗ lực không ngừng nghỉ của {name} ở ca {action}. Cố lên nhé!',
+      'Đội ngũ 7266 tự hào có một đồng đội nhiệt huyết như {name}!',
+      'Xong {action} rồi! Chúc {name} tiếp tục bùng nổ doanh số trong ca này nha!',
+      'Tốc độ và chất lượng song hành — {name} xử lý {action} quá mượt mà!',
+      'Cứ đều đặn làm tốt thế này, cuối tháng bảng vàng chắc chắn gọi tên {name}!',
+      'Cảm ơn {name} đã luôn sẵn sàng vì tập thể Điện máy XANH 7266!',
+      'Sự chỉn chu của {name} trong {action} chính là bí quyết giữ chân khách hàng.',
+      'Hoàn tất {action} thật gọn ghẽ! Chúc {name} gặp toàn khách dễ thương, chốt đơn nhanh!',
+      'Nụ cười tươi và sự nhiệt tình của {name} là tài sản quý nhất của siêu thị!',
+      'Mỗi tick xanh của {name} là thêm một viên gạch xây nên thành công của 7266!',
+      'Giữ vững ngọn lửa đam mê nhé {name}! Ca {action} hôm nay bạn làm rất tốt.',
+      'Tuyệt vời! {name} luôn hoàn thành {action} với thái độ tích cực nhất.',
+      'Không gì làm khó được Chiến Binh {name}! {action} đã được chinh phục!',
+      'Đúng giờ, đúng việc, đúng tinh thần MWG — {name} quá xứng đáng nhận 10 điểm!',
+      'Cảm ơn {name} đã đồng hành hết mình để siêu thị 7266 ngày càng lớn mạnh!',
+      'Hành động tạo ra kết quả — {name} vừa chứng minh điều đó qua ca {action}!',
+      'Mỗi ngày một tiến bộ, mỗi ca một niềm vui. Cảm ơn {name} rất nhiều!',
+      'Phong độ ổn định, tinh thần thép! {name} là chỗ dựa vững chắc của team.',
+      'Xong {action} mượt như nhung! Chúc {name} một ngày làm việc tràn đầy năng lượng!',
+      'Tận tâm với từng việc, khách hàng sẽ nhớ mãi thương hiệu Điện máy XANH và {name}!',
+      'Cứ giữ năng lượng tuyệt vời này nhé {name}, thành công lớn đang chờ phía trước!',
+      'Quá xuất sắc! {name} đã biến {action} thành một điểm cộng lớn cho cửa hàng.',
+      'Đồng đội nhìn vào {name} là có thêm động lực liền! Cảm ơn bạn nhiều nhé!',
+      'Từng chi tiết nhỏ đều được {name} chăm chút kỹ lưỡng. Rất nể tinh thần của bạn!',
+      'Hoàn thành {action} đầy thuyết phục! Chúc {name} chốt thật nhiều đơn giá trị cao!',
+      'Thái độ tốt hơn trình độ, mà {name} lại có cả hai! Đỉnh của chóp!',
+      'Góp sức nhỏ, thành công lớn — ĐMX 7266 biết ơn đóng góp của {name} hôm nay!',
+      'Một lần nữa {name} lại khẳng định bản lĩnh Chiến Binh 7266. Quá tuyệt!',
+      'Sẵn sàng bứt phá nhé {name}! Xong {action} rồi, tiến thẳng tới mục tiêu thôi!',
+      'Sự nhiệt huyết của {name} lan tỏa tích cực đến cả ca trực. Cảm ơn bạn!',
+      'Đỉnh lắm {name} ơi! Giữ vững nhịp độ này, cả team 7266 cùng về đích sớm!',
+      'Cảm ơn {name} đã không ngại khó, luôn hoàn thành tốt {action}!',
+      'Điện máy XANH 7266 gửi một lời cảm ơn chân thành nhất đến Chiến Binh {name}!'
+    ];
+
+    // 20 câu hóm hỉnh, hài hước cá nhân hóa
+    const DMX_FUNNY_QUOTES_20 = [
+      'U là trời! {name} làm {action} nhanh hơn tốc độ chốt đơn của người yêu cũ đổi ý luôn!',
+      'Báo động đỏ: {name} đang quá chăm chỉ, máy tính công ty sắp không theo kịp tốc độ tick xanh!',
+      'Xong {action} rồi đó {name}! Đề nghị quản lý cộng ngay một ly trà sữa tinh thần (nếu còn quỹ)!',
+      '{name} ơi, làm giỏi quá trời giỏi vậy rồi mấy bạn khác lấy gì thi đua đây hả?',
+      'Tick xanh phát sáng như ánh đèn LED bảng hiệu ĐMX — {name} quá là rực rỡ luôn!',
+      'Nghe đồn ai tick xong {action} như {name} là lát nữa có khách vô mua nguyên dàn tivi tủ lạnh!',
+      'Hệ thống vừa chấm điểm 10/10 cho {name} vì độ uy tín cao hơn cả gói bảo hành mở rộng!',
+      'Chúc mừng {name}! Bạn vừa hoàn thành {action} mà không cần dùng tới quyền trợ giúp gọi điện cho người thân!',
+      'Này {name}, bớt giỏi lại chút đi chứ cứ thế này cuối tháng lên hình bảng vàng hoài ngại lắm!',
+      'Xong {action} nhanh như cách anh giao hàng phóng xe đi lắp máy lạnh giữa trưa nắng!',
+      '{name} xử lý {action} mượt hơn cả kem đánh răng, khách nhìn là muốn mua liền!',
+      'Một tràng pháo tay không thành tiếng dành cho tốc độ bàn thờ của Chiến Binh {name}!',
+      'Ai đó cho {name} một cái ôm từ xa đi nào, xong {action} gọn ơ không một vết xước!',
+      'Sếp mà thấy {name} chăm chỉ cỡ này chắc cười tít mắt quên luôn giờ về quá!',
+      'Thành tựu mở khóa: "Thần Tick Xanh" {name} vừa chinh phục xong thử thách {action}!',
+      'Đỉnh quá {name} ơi! Hết ca nhớ uống miếng nước lấy sức mai lại tỏa sáng tiếp nha!',
+      'Cảnh báo: Độ đẹp trai/xinh gái tăng 200% mỗi khi {name} hoàn thành xong {action}!',
+      'Xong {action} rồi thì đứng thẳng lưng, ưỡn ngực, cười một cái cho đời thêm tươi nào {name}!',
+      'Hệ thống xác nhận: {name} không phải người bình thường, {name} là siêu nhân của ĐMX 7266!',
+      'Tick xong {action} nhẹ lòng tựa lông hồng — {name} đúng là idol trong lòng toàn thể anh em!'
+    ];
+
+    function getRandomDoneMessage(staffName, actionLabel) {
+      const name = staffName || 'Chiến Binh';
+      const action = actionLabel || 'công việc';
+      const pool = [
+        ...DMX_DONE_QUOTES_50.map(t => ({ text: t, isFunny: false })),
+        ...DMX_FUNNY_QUOTES_20.map(t => ({ text: t, isFunny: true }))
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      return {
+        text: pick.text.replace(/\{name\}/g, name).replace(/\{action\}/g, action),
+        isFunny: pick.isFunny
+      };
+    }
+
 
     let appData = loadData();
     let doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY_DONE) || '{}');
@@ -1196,14 +1289,17 @@
             cloudCfg.apiKeyHint = serverApiKeyHint;
             localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cloudCfg));
           }
+          const hasNewer = !lastCloudUpdatedAt || !d.updatedAt || Number(d.updatedAt) !== Number(lastCloudUpdatedAt);
           if (d.updatedAt) lastCloudUpdatedAt = d.updatedAt;
           const now = new Date();
           setCloudStatus('ok', `Sync ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
-          applyBranding();
-          populateStaffDropdown();
-          renderWeekdayPills();
-          renderCategoryPills();
-          renderAll();
+          if (hasNewer || showToast) {
+            applyBranding();
+            populateStaffDropdown();
+            renderWeekdayPills();
+            renderCategoryPills();
+            renderAll();
+          }
           if (showToast) Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'Đã đồng bộ dữ liệu mới nhất!', showConfirmButton: false, timer: 1300 });
         }
       } catch (e) {
@@ -1399,7 +1495,16 @@
       if (typeof confetti === 'function') confetti({ particleCount: 40, spread: 60, origin: { y: 0.78 } });
       renderAll();
       flushPendingDoneOps();
-      Swal.fire({ toast: true, position: 'top', icon: isLate ? 'warning' : 'success', title: isLate ? `⏰ Đã hoàn tất (trễ ${lateMin}p) — đang lưu Cloud` : '✅ Đã hoàn tất & đang đồng bộ Cloud!', showConfirmButton: false, timer: 2200 });
+      const _doneMsg = getRandomDoneMessage(by, taskObj ? (taskObj.action || taskObj.title || 'công việc') : 'công việc');
+      Swal.fire({
+        icon: isLate ? 'warning' : 'success',
+        title: isLate ? `⏰ Đã hoàn tất (trễ ${lateMin}p)` : (_doneMsg.isFunny ? '😄 Hoàn tất cực đỉnh!' : '🎉 Hoàn tất xuất sắc!'),
+        html: `<div class="text-sm leading-relaxed font-semibold text-slate-700">${escapeHtml(_doneMsg.text)}</div><div class="text-[11px] text-emerald-700 font-bold mt-2">✓ Đã lưu & đang đồng bộ Cloud</div>`,
+        confirmButtonText: 'Tiếp tục bứt phá 🚀',
+        confirmButtonColor: isLate ? '#d97706' : '#059669',
+        timer: 4800,
+        timerProgressBar: true
+      });
     }
 
     /**********************************************************************
@@ -1819,8 +1924,9 @@
 
       const dayGroups = {};
       preparedBase.forEach(t => {
-        if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set() };
+        if (!dayGroups[t.day]) dayGroups[t.day] = { count: 0, origDates: new Set(), actions: new Set() };
         dayGroups[t.day].count++;
+        dayGroups[t.day].actions.add(String(t.action || '').trim().toUpperCase());
         if (t.originalDateStr) dayGroups[t.day].origDates.add(t.originalDateStr);
       });
       const orderedDays = WEEKDAYS.map(w => w.id).filter(d => dayGroups[d]);
@@ -1830,28 +1936,30 @@
         const suggestedIso = formatDateISO(getDateObjForWeekday(dayId));
         const grp = dayGroups[dayId];
         const origArr = [...grp.origDates];
+        const actArr = [...grp.actions].filter(Boolean);
         const hasMismatch = origArr.length > 0 && origArr.some(od => od !== suggestedIso);
-        const existingCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || isTaskInCurrentWeek(t))).length;
+        const existingSameActCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || (!t.dateStr && isTaskInCurrentWeek(t))) && grp.actions.has(String(t.action || '').trim().toUpperCase())).length;
+        const existingKeepCnt = (appData.tasks || []).filter(t => t.day === dayId && (t.dateStr === suggestedIso || (!t.dateStr && isTaskInCurrentWeek(t))) && !grp.actions.has(String(t.action || '').trim().toUpperCase())).length;
         return `<div class="p-3 rounded-xl border-2 ${hasMismatch ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-slate-50'} space-y-1.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <label class="flex items-center gap-2 font-extrabold text-slate-900 cursor-pointer">
               ${mode === 'replace' ? `<input type="checkbox" data-overwrite-day="${dayId}" checked class="w-4 h-4 accent-rose-600 rounded" />` : ''}
-              <span>${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca mới${mode === 'replace' ? ` / ${existingCnt} ca cũ` : ''})</span></span>
+              <span>${wObj ? wObj.full : dayId} <span class="text-[10.5px] font-bold text-blue-700">(${grp.count} ca mới${mode === 'replace' ? ` / đè ${existingSameActCnt} ca trùng nhóm` : ''})</span></span>
             </label>
             <input type="date" data-map-day="${dayId}" value="${suggestedIso}" class="border-2 border-blue-400 rounded-lg px-2 py-1.5 text-xs font-bold bg-white" />
           </div>
-          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">☑ Tích chọn để NẠP ĐÈ (thay thế ca cũ của ngày này). Bỏ tích nếu không muốn nạp ngày này.</div>` : ''}
+          ${mode === 'replace' ? `<div class="text-[10.5px] font-bold text-rose-700">♻️ CHỈ ĐÈ hành động lớn: <span class="underline">${escapeHtml(actArr.join(', '))}</span>${existingKeepCnt > 0 ? ` • <span class="text-emerald-700">Giữ nguyên ${existingKeepCnt} ca nhóm khác</span>` : ''}</div>` : `<div class="text-[10.5px] font-bold text-emerald-700">➕ Nhóm thêm mới: ${escapeHtml(actArr.join(', '))}</div>`}
           ${hasMismatch ? `<div class="text-[10px] font-bold text-amber-800">⚠️ File có ngày cũ: ${origArr.join(', ')} → Đã gợi ý ngày tuần này (${suggestedIso}). Vui lòng kiểm tra lại!</div>` : `<div class="text-[10px] text-slate-500">Gợi ý ngày tuần này: ${suggestedIso}</div>`}
         </div>`;
       }).join('');
 
       const { value: confirmResult } = await Swal.fire({
-        title: mode === 'replace' ? '♻️ Xác nhận từng ngày NẠP ĐÈ' : '➕ Xác nhận ngày NẠP BỔ SUNG',
+        title: mode === 'replace' ? '♻️ Xác nhận từng ngày NẠP ĐÈ (theo hành động lớn)' : '➕ Xác nhận ngày NẠP BỔ SUNG',
         width: 580,
         html: `<div class="text-left space-y-2.5 text-xs">
           <div class="p-2.5 rounded-xl ${mode === 'replace' ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border text-[11px] text-slate-800">
             ${mode === 'replace'
-              ? '<b>Chế độ NẠP ĐÈ:</b> Chọn từng ngày bạn muốn ghi đè. Hệ thống sẽ <b>tự động thay thế các hành động cũ</b> của những ngày đã tích chọn (có thể hoàn tác trong 60 phút).'
+              ? '<b>Chế độ NẠP ĐÈ AN TOÀN:</b> Chỉ thay thế các ca <b>cùng ngày &amp; cùng hành động lớn</b> (ví dụ: nạp RAO MỜI chỉ đè RAO MỜI, giữ nguyên LIVE/GIAO HÀNG...). Có thể hoàn tác trong 60 phút.'
               : '<b>Chế độ NẠP BỔ SUNG:</b> Hệ thống sẽ <b>giữ nguyên các hành động cũ</b> và thêm các ca mới vào đúng ngày xác nhận (có thể hoàn tác trong 60 phút).'}
           </div>
           <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${mappingRowsHtml}</div>
@@ -1914,12 +2022,20 @@
           };
         });
 
-      const affectedDateKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}`));
+      const affectedActionKeys = new Set(finalTasks.map(x => `${x.day}|${x.dateStr}|${String(x.action || '').trim().toUpperCase()}`));
+      const affectedDayActionLegacyKeys = new Set(finalTasks.map(x => `${x.day}|${String(x.action || '').trim().toUpperCase()}`));
       const affectedDaysLabel = [...new Set(finalTasks.map(x => `${x.day} (${x.dateStr})`))].join(', ');
-      saveUndoSnapshot(mode === 'replace' ? `Nạp đè ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`);
+      const affectedActionsLabel = [...new Set(finalTasks.map(x => String(x.action || '').trim().toUpperCase()))].join(', ');
+      saveUndoSnapshot(mode === 'replace' ? `Nạp đè [${affectedActionsLabel}] ${affectedDaysLabel}` : `Nạp bổ sung ${affectedDaysLabel}`);
 
       if (mode === 'replace') {
-        appData.tasks = (appData.tasks || []).filter(t => !affectedDateKeys.has(`${t.day || ''}|${t.dateStr || ''}`)).concat(finalTasks);
+        appData.tasks = (appData.tasks || []).filter(t => {
+          const tAct = String(t.action || '').trim().toUpperCase();
+          const tKey = `${t.day || ''}|${t.dateStr || ''}|${tAct}`;
+          if (affectedActionKeys.has(tKey)) return false;
+          if (!t.dateStr && isTaskInCurrentWeek(t) && affectedDayActionLegacyKeys.has(`${t.day || ''}|${tAct}`)) return false;
+          return true;
+        }).concat(finalTasks);
       } else {
         appData.tasks = (appData.tasks || []).concat(finalTasks);
       }
@@ -2980,10 +3096,89 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       if (lbl) lbl.textContent = sel.value ? `Chiến Binh ${sel.value}` : '— Xem tất cả Chiến Binh —';
     }
 
-    function onStaffFilterChange() {
-      localStorage.setItem(STORAGE_KEY_STAFF, document.getElementById('staffFilter').value);
+    function formatCountdownVi(diffMins) {
+      const absM = Math.max(0, Math.round(diffMins));
+      const h = Math.floor(absM / 60);
+      const m = absM % 60;
+      if (h > 0 && m > 0) return `${h} tiếng ${m} phút`;
+      if (h > 0) return `${h} tiếng`;
+      return `${m} phút`;
+    }
+
+    function showNearestTaskPopup(staffName) {
+      const name = normalizeWarriorName(staffName);
+      if (!name) return;
+      const now = new Date();
+      const myWeekTasks = (appData.tasks || [])
+        .filter(t => isTaskInCurrentWeek(t) && isMyTask(t.staff, name) && !isTaskDone(t.id));
+
+      const scored = myWeekTasks.map(t => {
+        const dObj = getDateObjForWeekday(t.day, now);
+        const sMin = timeToMinutes(t.start);
+        const eMin = timeToMinutes(t.end);
+        const startDt = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate(), sMin >= 0 ? Math.floor(sMin / 60) : 8, sMin >= 0 ? sMin % 60 : 0, 0);
+        const endDt = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate(), eMin >= 0 ? Math.floor(eMin / 60) : (startDt.getHours() + 1), eMin >= 0 ? eMin % 60 : startDt.getMinutes(), 0);
+        return { t, startDt, endDt, dObj, diffStartMin: (startDt - now) / 60000, diffEndMin: (endDt - now) / 60000 };
+      });
+
+      const ongoing = scored.filter(x => x.diffStartMin <= 0 && x.diffEndMin > 0).sort((a, b) => a.diffEndMin - b.diffEndMin);
+      const upcoming = scored.filter(x => x.diffStartMin > 0).sort((a, b) => a.diffStartMin - b.diffStartMin);
+
+      let pick = null;
+      let statusHtml = '';
+      if (ongoing.length > 0) {
+        pick = ongoing[0];
+        statusHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold animate-pulse">🔥 ĐANG DIỄN RA • còn ${formatCountdownVi(pick.diffEndMin)} kết thúc</span>`;
+      } else if (upcoming.length > 0) {
+        pick = upcoming[0];
+        statusHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">⏳ Còn ${formatCountdownVi(pick.diffStartMin)} nữa tới giờ</span>`;
+      }
+
+      if (!pick) {
+        Swal.fire({
+          icon: 'success',
+          title: `👋 Xin chào ${escapeHtml(name)}!`,
+          html: `<div class="text-xs text-slate-700 leading-relaxed">Hiện bạn <b>không còn ca nào chưa hoàn tất</b> sắp diễn ra trong tuần này. Tuyệt vời lắm! 🎉</div>`,
+          confirmButtonText: 'Xem lịch ngay',
+          confirmButtonColor: '#059669',
+          timer: 4500,
+          timerProgressBar: true
+        });
+        return;
+      }
+
+      const wObj = WEEKDAYS.find(w => w.id === pick.t.day);
+      const meta = getCatMeta(pick.t.action);
+      Swal.fire({
+        title: `👋 Chào ${escapeHtml(name)}!`,
+        html: `<div class="text-left space-y-2.5 text-xs">
+          <div class="text-center">${statusHtml}</div>
+          <div class="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md font-extrabold text-[10.5px]" style="background:${meta.color};color:${meta.textDark?'#0f172a':'#fff'}">${escapeHtml(pick.t.action)}</span>
+              <span class="font-extrabold text-slate-700">${escapeHtml(wObj ? wObj.full : pick.t.day)} (${formatDateShort(pick.dObj)})</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">${escapeHtml(pick.t.title || pick.t.action)}</div>
+            <div class="text-[11.5px] font-bold text-blue-700">⏰ Khung giờ: ${escapeHtml(pick.t.timeLabel || `${pick.t.start} - ${pick.t.end}`)}</div>
+            ${pick.t.note ? `<div class="text-[11px] text-slate-600">📝 ${escapeHtml(pick.t.note)}</div>` : ''}
+          </div>
+          <div class="text-[10.5px] text-center text-slate-500">Chúc bạn một ca làm việc tràn đầy năng lượng nhé! 💪✨</div>
+        </div>`,
+        confirmButtonText: 'Đã rõ, vào ca thôi! 🚀',
+        confirmButtonColor: '#059669',
+        showCancelButton: true,
+        cancelButtonText: 'Đóng'
+      });
+    }
+
+    function onStaffFilterChange(showPopup = false) {
+      const val = document.getElementById('staffFilter').value;
+      localStorage.setItem(STORAGE_KEY_STAFF, val);
       populateStaffDropdown();
       renderAll();
+      if (showPopup && val) {
+        setTimeout(() => showNearestTaskPopup(val), 120);
+      }
     }
 
     function openStaffPickerModal() {
@@ -2992,7 +3187,7 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
       Swal.fire({
         title: '👥 Chọn tên Chiến Binh',
         html: `<div class="grid grid-cols-3 gap-2 max-h-[55vh] overflow-y-auto p-1">
-          ${list.map(n => `<button onclick="document.getElementById('staffFilter').value='${escapeHtml(n)}';onStaffFilterChange();Swal.close();" class="staff-pick-btn py-2.5 rounded-xl border-2 text-xs font-extrabold ${cur===n?'staff-pick-btn-active':'bg-white border-slate-200'}">${escapeHtml(n)}</button>`).join('')}
+          ${list.map(n => `<button onclick="document.getElementById('staffFilter').value='${escapeHtml(n)}';onStaffFilterChange(true);Swal.close();" class="staff-pick-btn py-2.5 rounded-xl border-2 text-xs font-extrabold ${cur===n?'staff-pick-btn-active':'bg-white border-slate-200'}">${escapeHtml(n)}</button>`).join('')}
         </div>`,
         showConfirmButton: false, showCloseButton: true
       });
@@ -3295,23 +3490,62 @@ Hoặc JSON: [{"day":"T6","dateStr":"2027-01-01","start":"09:00","end":"09:30","
     }
     function handleAiChatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAdminAiChat(); } }
     function quickAskAi(q) { document.getElementById('aiChatInput').value = q; sendAdminAiChat(); }
+    function formatAiChatReply(rawText) {
+      let s = escapeHtml(String(rawText || ''));
+      // Chuyển **in đậm** thành <b>in đậm</b>
+      s = s.replace(/\*\*(.+?)\*\*/g, '<b class="text-indigo-900 dark:text-amber-300">$1</b>');
+      const lines = s.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      if (!lines.length) return '✨ Trợ lý đã nhận được câu hỏi nhưng chưa có nội dung phản hồi.';
+      const hasLeadingIcon = (txt) => /^[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u.test(txt);
+      const formatted = lines.map(line => {
+        if (/^[-*•]\s+/.test(line)) {
+          const clean = line.replace(/^[-*•]\s+/, '').trim();
+          const icon = hasLeadingIcon(clean) ? '' : '🔹 ';
+          return `<div class="pl-3 flex items-start gap-1 leading-relaxed"><span>${icon}</span><span class="flex-1">${clean}</span></div>`;
+        }
+        if (/^\d+[.)]\s+/.test(line)) {
+          return `<div class="pl-2 leading-relaxed font-semibold">${line}</div>`;
+        }
+        const icon = hasLeadingIcon(line) ? '' : '✨ ';
+        return `<div class="leading-relaxed">${icon}${line}</div>`;
+      }).join('<div class="h-1"></div>');
+      return formatted;
+    }
+
     async function sendAdminAiChat() {
       const inp = document.getElementById('aiChatInput');
       const q = inp.value.trim();
       if (!q) return;
       inp.value = '';
       const box = document.getElementById('aiChatMessages');
-      box.innerHTML += `<div class="p-2 rounded-xl bg-slate-200 ml-8">${escapeHtml(q)}</div>`;
+      box.innerHTML += `<div class="p-2.5 rounded-2xl bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white ml-8 leading-relaxed shadow-sm">👤 ${escapeHtml(q)}</div>`;
+      const loadingId = 'ai-load-' + Date.now();
+      box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 mr-6 text-indigo-700 dark:text-indigo-200 flex items-center gap-2"><i class="fa-solid fa-robot animate-bounce"></i><span>Trợ lý đang suy nghĩ...</span></div>`;
+      box.scrollTop = box.scrollHeight;
       try {
         const sender = document.getElementById('staffFilter').value || 'Chiến Binh';
+        const sysPrompt = 'Bạn là Trợ Lý AI dễ thương của siêu thị Điện máy XANH 7266. Hãy trả lời ngắn gọn, chính xác bằng tiếng Việt, LUÔN xuống dòng bài bản theo từng ý và đặt icon dễ thương hợp lý ở đầu mỗi dòng (ví dụ: 📅, ⏰, 👤, 🔄, 💡, ✨, 🎉). Không dùng ký tự markdown thô rườm rà.';
         const r = await fetch(cloudCfg.gasUrl, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'aiChat', contents: [{ role: 'user', parts: [{ text: `Người hỏi: ${sender}. Lịch tuần này: ${JSON.stringify((appData.tasks||[]).filter(t=>isTaskInCurrentWeek(t)))}. Câu hỏi: ${q}` }] }] })
+          body: JSON.stringify({
+            action: 'aiChat',
+            systemInstruction: sysPrompt,
+            contents: [{ role: 'user', parts: [{ text: `Người hỏi: ${sender}. Lịch tuần này: ${JSON.stringify((appData.tasks||[]).filter(t=>isTaskInCurrentWeek(t)))}. Câu hỏi: ${q}` }] }]
+          })
         });
         const d = await r.json();
-        box.innerHTML += `<div class="p-2 rounded-xl bg-indigo-50 border border-indigo-200 mr-6">${escapeHtml(d.text || d.message || 'Lỗi AI')}</div>`;
+        const loadEl = document.getElementById(loadingId);
+        const replyHtml = `<div class="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 mr-4 shadow-sm space-y-1">
+          <div class="text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1"><i class="fa-solid fa-robot"></i>Trợ Lý AI ĐMX 7266</div>
+          <div class="text-xs text-slate-800 dark:text-slate-100 space-y-0.5">${formatAiChatReply(d.text || d.message || 'Lỗi AI')}</div>
+        </div>`;
+        if (loadEl) loadEl.outerHTML = replyHtml;
+        else box.innerHTML += replyHtml;
         box.scrollTop = box.scrollHeight;
-      } catch (e) {}
+      } catch (e) {
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.outerHTML = `<div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 mr-6 text-rose-700 text-xs">⚠️ Không kết nối được Trợ Lý AI, vui lòng thử lại sau!</div>`;
+      }
     }
 
     function updateClock() {
